@@ -8,8 +8,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from nyxuri.system.env import Colors
-from nyxuri.system.width import display_width, truncate_display
+from nyxuri.core import Colors
+from nyxuri.tui import display_width, render_check_row, render_menu_item, truncate_display
 
 
 def _reference_width(text: str) -> int:
@@ -56,9 +56,25 @@ class TestTruncateDisplay(unittest.TestCase):
         self.assertEqual(truncate_display("abc", 5), "abc")
 
 
+class TestRowRendering(unittest.TestCase):
+    def _row(self, fn, *args, **kwargs):
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            fn(*args, **kwargs)
+        return buffer.getvalue().split("\n")[0].replace("\033[K", "")
+
+    def test_rows_never_exceed_terminal_width(self):
+        label = "中文🙂\u200d mixed label"
+        for cols in (1, 2, 3, 4, 6, 9, 12, 20, 80):
+            row = self._row(render_check_row, True, "[✓]", label, cols=cols)
+            self.assertLessEqual(display_width(row), cols, f"check row at cols={cols}")
+            row = self._row(render_menu_item, 0, label, 0, cols=cols)
+            self.assertLessEqual(display_width(row), cols, f"menu row at cols={cols}")
+
+
 class TestCleanHelpers(unittest.TestCase):
     def test_tilde_only_shortens_paths_actually_below_home(self):
-        import nyxuri.system.clean as clean
+        import nyxuri.desktop.clean as clean
 
         with patch.object(clean, "HOME", Path("/home/user")):
             self.assertEqual(clean.tilde("/home/user/.cache"), "~/.cache")
@@ -68,7 +84,7 @@ class TestCleanHelpers(unittest.TestCase):
             self.assertEqual(clean.tilde("/home/users/data"), "/home/users/data")
 
     def test_interactive_helpers_survive_stdin_without_fileno(self):
-        import nyxuri.system.clean as clean
+        import nyxuri.desktop.clean as clean
 
         class NoFileno:
             def isatty(self):

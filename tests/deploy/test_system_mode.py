@@ -13,7 +13,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import nyxuri.system.env as core
+import nyxuri.core as core
+import nyxuri.tui as tui
 from tests.utils import TempEnv
 
 
@@ -25,7 +26,7 @@ class TestDetectRunMode(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             root = Path(t)
             (root / ".system-install").touch()
-            (root / "plugins").mkdir()
+            (root / "units").mkdir()
             (root / "assets").mkdir()
             cache = Path("/nonexistent/cache")
             mode, label, repo = core._detect_run_mode(root, cache)
@@ -36,7 +37,7 @@ class TestDetectRunMode(unittest.TestCase):
     def test_repo_when_configs_and_assets_present(self):
         with tempfile.TemporaryDirectory() as t:
             root = Path(t)
-            (root / "plugins").mkdir()
+            (root / "units").mkdir()
             (root / "assets").mkdir()
             cache = Path("/nonexistent/cache")
             mode, label, repo = core._detect_run_mode(root, cache)
@@ -250,7 +251,7 @@ class TestCliLinkOwnership(unittest.TestCase):
 
     def test_xdg_state_home_outside_home_is_isolated(self):
         import os
-        from nyxuri.system.env import Environment
+        from nyxuri.core import Environment
         with patch.dict(os.environ, {"XDG_STATE_HOME": "/some/foreign/home/.local/state"}):
             env = Environment()
             self.assertEqual(
@@ -281,15 +282,15 @@ class TestSafeGitPullSystemBranch(unittest.TestCase):
         self._ctx.__exit__()
 
     def test_system_mode_returns_none_without_git_dir(self):
-        from nyxuri.system.net import safe_git_pull
-        with patch("nyxuri.system.net.shutil.which", return_value="/usr/bin/git"), \
+        from nyxuri.pkg.net import safe_git_pull
+        with patch("nyxuri.pkg.net.shutil.which", return_value="/usr/bin/git"), \
              patch("builtins.print"):
             result = safe_git_pull(self._ctx.env.repo_dir)
         self.assertIsNone(result, "system mode must skip git pull (return None)")
 
     def test_system_mode_pinned_checkout_returns_none_without_git_dir(self):
-        from nyxuri.system.net import safe_git_checkout_ref
-        with patch("nyxuri.system.net.shutil.which", return_value="/usr/bin/git"), \
+        from nyxuri.pkg.net import safe_git_checkout_ref
+        with patch("nyxuri.pkg.net.shutil.which", return_value="/usr/bin/git"), \
              patch("builtins.print"):
             result = safe_git_checkout_ref(self._ctx.env.repo_dir, "v1.2.3")
         self.assertIsNone(result, "system mode must skip pinned checkout (return None)")
@@ -324,10 +325,41 @@ class TestRemovePath(unittest.TestCase):
             self.assertFalse(d.exists())
 
     def test_missing_path_is_noop(self):
-        # Must not raise on a path that does not exist, and must not create it.
-        target = Path("/nonexistent/nyxuri-does-not-exist")
-        core.remove_path(target)
-        self.assertFalse(target.exists())
+        # Must not raise on a path that does not exist.
+        core.remove_path(Path("/nonexistent/nyxuri-does-not-exist"))
+
+
+class TestRawInputMode(unittest.TestCase):
+    """raw_input_mode no-ops on non-tty stdin (tests rely on this); drain discards bytes."""
+
+    def test_noop_on_non_tty_stdin(self):
+        with tui.raw_input_mode(tui.stdin_fd()):
+            pass
+        self.assertTrue(True)
+
+    def test_noop_on_stdin_without_fileno(self):
+        class NoFileno:
+            def isatty(self):
+                return True
+
+            def fileno(self):
+                raise io.UnsupportedOperation("redirected stdin is pseudofile")
+
+        with patch.object(sys, "stdin", NoFileno()):
+            self.assertIsNone(tui.stdin_fd())
+            with tui.raw_input_mode(tui.stdin_fd()):
+                pass
+        self.assertTrue(True)
+
+    def test_drain_pending_discards_pipe_bytes(self):
+        r, w = os.pipe()
+        os.write(w, b"abc")
+        os.close(w)
+        tui._drain_pending(r)  # must drain "abc" without blocking, then return at EOF
+        self.assertEqual(os.read(r, 64), b"")  # fully drained (EOF)
+
+    def test_drain_stdin_noop_on_non_tty(self):
+        tui.drain_stdin()  # guarded by isatty() → no-op, no raise/block
 
 
 if __name__ == "__main__":

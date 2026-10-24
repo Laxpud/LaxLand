@@ -1,50 +1,114 @@
-# Nyxuri Roadmap
+# Nyxuri 活跃演进路线
 
-> 全库唯一推进面（硬上限 120 行，进行中 ≤3 项，测试门禁）。
-> 分区即状态；复杂持久契约进 [llms-wiki](llms-wiki/llms.txt)，完成即压缩 1 行进 `archive/`。
+> 本页只保留跨域活跃待办与长期目标；Shell 阶段台账、当前阶段与门禁见
+> [shell/ROADMAP.md](shell/ROADMAP.md)。主线「插件市场化改造」KM0–KM5 已全数
+> 落地收口，整卷台账冻结于 [archive/roadmap-history](llms-wiki/archive/roadmap-history.md)；
+> 设计哲学与五条简洁标准见 [vision](llms-wiki/vision.md)。
 
-## 进行中
+## 主线收口
 
-### D5 跨表面统一 / M3 Expressive（[design-system](llms-wiki/shell/design-system.md)）
-- 红线：新代码只消费 `M3Tokens`/`M3Motion`/`M3Surface`/`M3StateLayer`，旧债棘轮只减不增
-- [x] Phase 0：引入官方 M3E 技能与 21 篇规范（`.agents/skills/m3-expressive/`）+ 克隆 `QmlMaterial` + 棘轮门禁
-- [x] Phase 1：`M3Tokens`（可自定义 `densityScale`）/ `M3Motion` 双 Scheme / 基础原语 / 双模式离屏展板
-- [x] Phase 2：L3 M3E 正典控件套件（Button XS–XL / ButtonGroup / SplitButton / Switch / Slider / Loading）
-- [x] Phase 3：动效与出生律大改（收口 419 处裸 `NumberAnimation` 与统一弹层生长容器）
-- [x] Phase 4（Settings 首站）+ Phase 5 变体旋钮：Android 16 响应式主从壳、实时搜索、原子套件换血、`ThemePage` 密度/动效/减弱动效旋钮
-- [ ] Phase 4 续：逐表面换血清账（Sidebars → Launcher → Lock → Bar）
+「桌面插件市场」产品形态成立：内核（registry · resolver · transaction · ledger）+
+目录（万物皆单元）+ 市场界面（4 动词 + TUI 工坊），安装器退役为一次性引导。
+术语四词（单元 / 内核 / 源 / manifest）与内核契约的唯一权威在
+[unit-model](llms-wiki/unit-model.md)，此处不复述。
 
-### qs-rs 运行时切换（[delayed-decisions](llms-wiki/delayed-decisions.md)）
-- [x] 实机隔离跑通（bar/wallpaper/dock/IPC）
-- [ ] 补齐 5 项缺口（IdleInhibitor / parentWindow / TransformWatcher / ElapsedTimer / startSystemMove）
-- [ ] 全量 Shell 探针回归后切换默认运行时
+## 活跃路线（执行序即优先级）
 
-### A6/A8 性能收尾（[performance-plan](llms-wiki/shell/performance-plan.md)）
-- [ ] 完成剩余资源治理收尾并补齐容器基线
-
-## 待验收（实机过目，勾完归档）
-
-- [ ] **T2 新 TUI**：裸 `nyxuri` 四工作区排版、外部工具挂起恢复、旧界面零残留（[tui-design-system](llms-wiki/tui-design-system.md)）
-- [ ] **Bar 重整 & D4 存量**：外形六配方、竖置翻边、多 bar、智能隐藏、溢出与右键菜单（[bar-config](llms-wiki/shell/bar-config.md)）
-- [ ] **侧栏 M3 Shade**：一体化浮层与内嵌详情弹窗、空通知折叠（[design-system](llms-wiki/shell/design-system.md)）
-- [ ] **多合成器 & 电源插件**：Niri/Umbriel 按会话自动激活；电源空闲、全屏渐隐与防休眠
-- [ ] **T4 可控与透明**：启动失败反馈、`doctor`/`shell status` 诊断、插件崩溃熔断
-- [ ] **历史基线（B9 / D1–D2 / T3 / P4）**：壁纸切主题、系统图标、媒体宽度钳制（[b9-baseline-matrix](llms-wiki/archive/b9-baseline-matrix.md)）
-
-## 待办队列
-
-| 项 | 域 | 范围 |
+| 站 | 交付 | 状态 |
 | --- | --- | --- |
-| Settings 优化 | Shell | Settings 界面继续优化 |
-| 桌面表面 | Shell | Launcher、桌面小部件（Dock 已落地） |
-| M3 审查 | Shell | Material Design（M3）标准符合性审查 |
-| 代码重整 | 全局 | 剩余死代码清理与解耦（首批已落地） |
-| 硬件测试 | 全局 | 涉及硬件功能的实机测试 |
-| README | 文档 | 丰富说明与视觉素材（保留原意） |
-| P6 整体验收 | Shell | D 卷收官后验收离线、缺设备、锁屏、崩溃恢复与多合成器 |
+| T0 | 终端体验修复：复制粘贴终审 + 终端程序启动失败可见 | 进行中 |
+| T1 | 上架 AUR：单包全量 nyxuri-git | 进行中 |
+| T2 | TUI 重做：正经 TUI 库重写市场界面 | 待开始 |
+| T3 | 设置界面替换：Caelestia 式默认 + Dashboard 双轨 | 待开始 |
+| T4 | Shell 可控性与透明化 | 待开始 |
+| T5 | 多合成器 (Multi-WM) 架构解耦（门禁触发） | 待开始 |
 
-## 归档与挂起
+### T0 终端体验修复（复制粘贴最终之战）
 
-- **已交付**：KM0–KM5 / G0–S1 / P0–P5（[roadmap-history](llms-wiki/archive/roadmap-history.md)）· Shell R1–R12 / D0–D4h（[shell-roadmap-ledger](llms-wiki/archive/shell-roadmap-ledger.md)）
-- **暂缓**：D3 撑大岛试点（[delayed-decisions](llms-wiki/delayed-decisions.md)）· 设置内搜索直通 · `legacy/ubuntu-support` 分支（PR #148）
-- **储备（不承诺）**：第三方目录站与签名 · 安全 Downdate 体系
+- **复制粘贴终审（已定案：正统方案）**：`Ctrl+Shift+C/V` 为唯一复制粘贴路径，
+  零劫持——kitty 三处 Windows 式劫持（`ctrl+c` 智能中断、`ctrl+v` 粘贴、
+  `ctrl+a` 全选复制）全部退役，右键粘贴随 `ctrl+v` 同块一并退役（定案扩充），
+  Ctrl+C/V 还给终端程序；`copy_on_select no` 保留为显式复制语义。
+  **已落地（2026-10-18）**：两份 kitty.conf + 回归护栏测试；剩 fish/vim/fzf/htop
+  全矩阵实机验收。一次定案，此后不再翻烧饼。
+- **终端程序启动失败可见**：msedit/micro 等 `Terminal=true` 桌面项当前无声失败
+  （从启动器/文件管理打开 → 什么都没有）。实机诊断根因（xdg-terminal-exec
+  在位性、默认终端登记、`gio open` 行为）→ 补终端桥与默认终端登记 →
+  Shell 侧启动失败给通知反馈。终态：任何文件要么打开，要么给得出
+  「为什么没打开」。**系统侧已修（2026-10-18）**：`xdg-terminal-exec` 入位
+  （extra 0.14.3-2），shell 启动器 / GLib（≥2.76）/ key-cli 三条打开路径的
+  汇合桥补齐；Shell 侧失败通知反馈降级为待办（现 `execDetached` 即发即忘，
+  非阻塞项，留待需要时或 T4 一并做）。
+
+### T1 上架 AUR（已定案：单包全量）
+
+- **已落地（2026-10-18，含实机冒烟）**：PKGBUILD 重构——source 加 `pkgname::` 重命名修复
+  克隆目录断裂（原 PKGBUILD 从未通过 makepkg，实测实锤）；单包全量
+  `shell/` 树同船（`shell.*` 单元包模式下激活，实机 `nyxuri list`/`doctor` 验证）
+  + 剪枝（tests、scripts/dev、过程文档；references/ 由 .gitignore 天然隔离）+
+  `CHANGELOG.md` 进包（系统模式 `get_version` 真实化）+ `/usr/bin/nyxuri-shell`
+  系统入口 + 双 LICENSE + `.install` 升级提示（升级不自动重部署，`nyxuri list`
+  对账、`nyxuri install full` 显式应用）。依赖策略翻转：`depends=('python')`
+  引擎运行时唯一，全部单元包 + CORE/AUR 会话工具链 + `ENGINE_OPTDEPENDS`
+  （quickshell）转 optdepends——pacman 不再强塞桌面，干净 chroot 从此可解；
+  catalog.toml 与 PKGBUILD 脱钩（只喂 `deps apps` 菜单）。
+  实机冒烟全过：`/usr/bin/nyxuri` 系统模式识别、update 拒 git pull 提示 pacman
+  （顺带修复系统包无 `.git` 时误报「更新失败」的短路顺序 bug）、doctor 三态对账、
+  包版 shell 冷启动 IPC ready + 零包目录写入 + qmlcache/.qsb 全落用户缓存、
+  `--stop` 干净退出不扰原会话。
+  key-cli 暂缓：Clavis 上游独立后端，登记 [shell/KNOWN-ISSUES](shell/KNOWN-ISSUES.md)，
+  待收回仓库内化后再落依赖。
+- 阻断（2026-10-18）：AUR 注册官方暂停（arch 论坛账号 ≠ AUR 账号），上架搁置。
+  代码与验证已全数收口：makepkg 实测、干净 chroot 构建、namcap E 清零
+  （假阳性定性见 [packaging/README](packaging/README.md)）。注册恢复后按
+  [packaging/README](packaging/README.md) 三步上架，再回填 README/humans-wiki
+  安装段——CHANGELOG 的 AUR 条目已相应移回 Unreleased，发布不挂空招牌。
+
+### T2 TUI 重做（正经 TUI 库）
+
+- 用正经 TUI 库重写市场界面（单元浏览 / 开关 / doctor 报告 / 预设管理）；
+  库选型开工时定（候选：Textual 首推、urwid 备选）。
+- 契约修订（无论选型）：invariant「纯标库零依赖」收窄为「引擎核心零依赖，
+  TUI 层为唯一声明依赖」，AGENTS 与对应 wiki 同步。
+- CLI 四动词不动：TUI 是同一张开关真相的投影，不新增第二条事务路径。
+- 吸收原储备项「TUI 视觉风格化」：Alternate Screen 保护终端历史、
+  DEC 2025 协议消除高刷频闪、单行微动 Zen Spinner 就地收拢滚屏日志。
+
+### T3 设置界面替换（Caelestia 式）
+
+- 以 Caelestia Shell（https://github.com/caelestia-dots/shell）的设置界面形态
+  替换现 Default + Minimal 两个面板样式并成为默认；Dashboard 保留——
+  `settingsPanelStyle` 轴三值收敛两值（已定案）。
+- 只换皮：settings 模型、路由、搜索、动作与持久化
+  （SettingsBackend / settings-routes.json）不动，不复制业务。
+
+### T4 Shell 可控性与透明化
+
+- 开工时立细则。方向：单元运行态可观测（进程 / 资源 / 副作用）、doctor 对账
+  接入 Shell、日志与诊断直通——每样能力答得出「它为什么在这」。
+
+### T5 多合成器解耦（门禁触发）
+
+- 第三个合成器（Hyprland/Sway）接入前必须执行：`CompositorDriver` 驱动抽象
+  收编过渡形态——`SUPPORTED_WMS` 硬编码元组、组件菜单 WM 特判、doctor 三处
+  合成器字面量（债务登记见 [delayed-decisions](llms-wiki/delayed-decisions.md)）。
+- 热重载、浮动便签与屏幕探测跨合成器适配，`doctor` 诊断与 `greeter` 会话自适应。
+
+## Shell 侧
+
+阶段台账、P4 验收与 P6 整体验收门禁唯一见 [shell/ROADMAP.md](shell/ROADMAP.md)，
+此处不复述。未收口项（壁纸域取色内生、matugen 退役）随 Shell 阶段推进。
+
+## 全局门禁（每阶段验收都过）
+
+1. 五原则验收给可复现证据（真诚透明 / 绝对主权 / 骨架包容 / 轻盈生长 /
+   通用自然，见 [vision](llms-wiki/vision.md)）。
+2. 单一开关真相与单元边界不变量的唯一权威在
+   [unit-model](llms-wiki/unit-model.md) 与 [AGENTS.md](AGENTS.md)，
+   此处只链接不复述。
+3. 架构 / 命令 / manifest 变更同步对应 wiki 页与台账（路由见 AGENTS.md）。
+
+## 储备（不承诺）
+
+- 第三方源信任分级与签名。
+- 安全 Downdate 体系：现场快照优先还原 + Git 逆向检出的安全版本回退。

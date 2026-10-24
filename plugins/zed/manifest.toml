@@ -1,8 +1,0 @@
-# Zed — ships config AND stays optional (apps menu + optdepends)
-schemaVersion = 1
-id = "zed"
-kinds = ["config"]
-optional = true
-label = "Zed"
-category = "dev"
-description = { zh = "Zed 编辑器配置与主题联动", en = "Zed editor config & theme integration" }

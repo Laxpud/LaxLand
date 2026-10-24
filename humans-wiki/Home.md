@@ -1,13 +1,5 @@
 Nyxuri is a Material You desktop suite and management engine for Arch Linux / CachyOS.
-Start with the root README to install Nyxuri. This Wiki covers configuration, forms, keybindings, CLI commands, and troubleshooting.
-
-### Install from the AUR (Arch / CachyOS, recommended)
-
-```bash
-paru -S nyxuri-git        # the nyxuri tool itself, no desktop apps
-nyxuri                    # open the panel, pick plugins to install
-```
-> Installing enters system-package mode: updates are handled by pacman. Desktop apps are not bundled — enabling a plugin installs only what that plugin needs.
+The root README serves as a minimal storefront and bootstrap entrypoint. This Wiki houses the full configuration layout, preset details, complete keybindings, CLI tooling matrix, and troubleshooting guides.
 
 ---
 
@@ -15,8 +7,8 @@ nyxuri                    # open the panel, pick plugins to install
 
 | Topic | Summary | Reference |
 | :--- | :--- | :--- |
-| Plugins, Configs & Customization | Directory tree, personal-change preservation, hooks architecture | [Read guide](Configuration) |
-| Forms & Slot Axes | Official Kitty/Niri forms, slot axes, private forms | [Read guide](Forms) |
+| Units, Configs & Customization | Directory tree, Dunder protocol preservation, hooks architecture | [Read guide](Configuration) |
+| Presets & Modular Parts | Official Kitty/Niri presets, Parts slots, custom presets | [Read guide](Presets) |
 | Complete Keybindings | Window & column navigation, shell action gateway, nyxhelp | [Read guide](Keybindings) |
-| CLI Reference Manual | Plugins, install, update, snapshot rollback, doctor, uninstall commands | [Read guide](CLI-Reference) |
+| CLI Reference Manual | Units, install, update, snapshot rollback, doctor, uninstall matrix | [Read guide](CLI-Reference) |
 | Troubleshooting Guide | DDC bus conflict, hybrid GPU video artifacts, CSS cleanups | [Read guide](Troubleshooting) |

@@ -19,9 +19,9 @@ ENGINE_DIR = REPO_ROOT / "nyxuri"
 
 
 def _scan_targets():
-    """Engine modules + plugin hook scripts (KM3: hooks are product code)."""
+    """Engine modules + unit hook scripts (KM3: hooks are product code)."""
     yield from ENGINE_DIR.rglob("*.py")
-    hooks = REPO_ROOT / "plugins"
+    hooks = REPO_ROOT / "units"
     for path in sorted(hooks.glob("*/hooks/*")):
         if path.is_file():
             yield path
@@ -68,6 +68,8 @@ def _collect_prompt_confirm_calls() -> set:
 # Key prefixes built at runtime via f-strings (AST scan cannot see them).
 # Must point at the construction site when adding a new prefix.
 DYNAMIC_KEY_PREFIXES = (
+    "app_",         # nyxuri/deps.py: msg(f"app_{app.replace('-', '_')}")
+    "apps_cat_",    # nyxuri/deps.py: msg(f"apps_cat_{cat}")
     "preset_src_",  # nyxuri/deploy/preset.py: msg(f"preset_src_{source}")
 )
 
@@ -143,7 +145,7 @@ class TestTemplateSubstitution(unittest.TestCase):
         self.addCleanup(self.env.__exit__, None, None, None)
 
     def test_catalog_languages_and_arguments(self):
-        from nyxuri.system.i18n import TRANSLATIONS
+        from nyxuri.core import TRANSLATIONS
         formatter = string.Formatter()
         self.assertTrue(TRANSLATIONS)
         for key, entry in TRANSLATIONS.items():
@@ -158,7 +160,7 @@ class TestTemplateSubstitution(unittest.TestCase):
                 self.assertEqual(*fields)
 
     def test_language_switch_and_fallback(self):
-        from nyxuri.system import i18n
+        from nyxuri import core as i18n
         self.addCleanup(i18n.set_lang, i18n.get_lang())
         for language in ("zh", "en", "zh"):
             i18n.set_lang(language)
@@ -168,7 +170,7 @@ class TestTemplateSubstitution(unittest.TestCase):
         self.assertEqual(i18n.msg("unknown_key", "sample"), "unknown_key (sample)")
 
     def test_no_double_brace_residual(self):
-        from nyxuri.system.i18n import TRANSLATIONS
+        from nyxuri.core import TRANSLATIONS
         offenders = []
         for key, entry in TRANSLATIONS.items():
             for lang, val in entry.items():

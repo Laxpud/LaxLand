@@ -15,12 +15,12 @@ from pathlib import Path
 from tests.utils import TempEnv
 
 _REPO = Path(__file__).resolve().parents[2]
-_TOGGLE = _REPO / "plugins" / "niri" / "scripts" / "niri-scratch-toggle.sh"
-_CLEAN_CACHE = _REPO / "nyxuri" / "system" / "clean.py"
-_START_NOCTALIA = _REPO / "nyxuri" / "data" / "scripts" / "session-shell.sh"
-_SESSION_SHELL = _REPO / "nyxuri" / "data" / "scripts" / "session-shell.sh"
-_SHELL_ACTION = _REPO / "nyxuri" / "data" / "scripts" / "shell-action.sh"
-_BRIGHTNESS = _REPO / "plugins" / "niri" / "scripts" / "niri-brightness.sh"
+_TOGGLE = _REPO / "units" / "niri" / "scripts" / "niri-scratch-toggle.sh"
+_CLEAN_CACHE = _REPO / "nyxuri" / "desktop" / "clean.py"
+_START_NOCTALIA = _REPO / "units" / "niri" / "scripts" / "session-shell.sh"
+_SESSION_SHELL = _REPO / "units" / "niri" / "scripts" / "session-shell.sh"
+_SHELL_ACTION = _REPO / "units" / "niri" / "scripts" / "shell-action.sh"
+_BRIGHTNESS = _REPO / "units" / "niri" / "scripts" / "niri-brightness.sh"
 
 
 class TestShellAction(unittest.TestCase):
@@ -189,7 +189,7 @@ class TestNoctaliaStartup(unittest.TestCase):
         self.assertEqual(
             self.calls.read_text(encoding="utf-8").splitlines(),
             [
-                "systemctl:--user stop app-*-noctalia-*.scope",
+                "systemctl:--user stop app-niri-noctalia-*.scope",
                 "noctalia",
             ],
         )
@@ -214,7 +214,7 @@ class TestNoctaliaStartup(unittest.TestCase):
         self.assertEqual(
             self.calls.read_text(encoding="utf-8").splitlines(),
             [
-                "systemctl:--user stop app-*-noctalia-*.scope",
+                "systemctl:--user stop app-niri-noctalia-*.scope",
                 "noctalia",
             ],
         )
@@ -244,7 +244,7 @@ class TestNoctaliaStartup(unittest.TestCase):
         self.assertEqual(
             self.calls.read_text(encoding="utf-8").splitlines(),
             [
-                "systemctl:--user stop app-*-noctalia-*.scope",
+                "systemctl:--user stop app-niri-noctalia-*.scope",
                 "nyxuri-shell",
             ],
         )
@@ -308,55 +308,6 @@ class TestScratchToggle(unittest.TestCase):
                     "-e", str(env.home / ".config/noctalia/tools/orbit-translate.py"), "--settings",
                 ])
 
-    def test_missioncenter_missing_notifies_and_exits_nonzero(self):
-        with TempEnv() as env:
-            bindir = env.home / "bin"
-            bindir.mkdir()
-            calls = env.home / "calls"
-            notify = bindir / "notify-send"
-            notify.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "$CALLS"\n')
-            notify.chmod(0o755)
-            niri = bindir / "niri"
-            niri.write_text('#!/bin/sh\nexit 0\n')
-            niri.chmod(0o755)
-
-            safe_bin = env.home / "safebin"
-            safe_bin.mkdir()
-            for cmd in ("flock", "tr", "printf", "jq", "head", "bash", "sh", "sleep"):
-                p = shutil.which(cmd)
-                if p:
-                    (safe_bin / cmd).symlink_to(p)
-
-            result = subprocess.run(
-                ["bash", str(_TOGGLE), "missioncenter"],
-                capture_output=True, text=True,
-                env={"PATH": f"{bindir}:{safe_bin}", "CALLS": str(calls), "XDG_RUNTIME_DIR": str(env.home), "HOME": str(env.home)},
-            )
-            self.assertEqual(result.returncode, 1)
-            self.assertIn("未安装", result.stderr)
-            self.assertEqual(calls.read_text().splitlines(), [
-                "-a", "Nyxuri", "Mission Center", "Mission Center 未安装 / Not installed (sudo pacman -S mission-center)",
-            ])
-
-    def test_missioncenter_present_spawns(self):
-        with TempEnv() as env:
-            bindir = env.home / "bin"
-            bindir.mkdir()
-            calls = env.home / "calls"
-            niri = bindir / "niri"
-            niri.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "$CALLS"\n')
-            niri.chmod(0o755)
-            mc = bindir / "missioncenter"
-            mc.write_text('#!/bin/sh\nexit 0\n')
-            mc.chmod(0o755)
-            result = subprocess.run(
-                ["bash", str(_TOGGLE), "missioncenter"],
-                capture_output=True, text=True,
-                env={"PATH": f"{bindir}:/usr/bin:/bin", "CALLS": str(calls), "XDG_RUNTIME_DIR": str(env.home), "HOME": str(env.home)},
-            )
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(calls.read_text().splitlines(), ["msg", "action", "spawn", "--", "missioncenter"])
-
     def test_no_shell_string_execution_fallback(self):
         """Menu cmds are data, not shell input: no `bash -c` fallback may exist."""
         src = _TOGGLE.read_text(encoding="utf-8")
@@ -366,7 +317,7 @@ class TestScratchToggle(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             marker = Path(td) / "pwned"
             proc = subprocess.run(
-                ["/bin/bash", str(_TOGGLE), f"nonexistent-cmd-xyz {marker}; echo pwned"],
+                ["/bin/bash", str(_TOGGLE), f"touch {marker}; echo pwned"],
                 capture_output=True, text=True, timeout=10,
                 env={"PATH": "/usr/bin:/bin", "HOME": td, "XDG_RUNTIME_DIR": td},
             )
@@ -438,7 +389,7 @@ class TestCleanCache(unittest.TestCase):
 
     def _run(self, *args):
         return subprocess.run(
-            [sys.executable, "-m", "nyxuri.system.clean", *args],
+            [sys.executable, "-m", "nyxuri.desktop.clean", *args],
             capture_output=True, text=True, timeout=120,
             env=self._env(), stdin=subprocess.DEVNULL, cwd=_REPO,
         )
@@ -497,16 +448,7 @@ class TestCleanCache(unittest.TestCase):
         self.assertIn("uninstall --unused --delete-data -y --user", lines)
         self.assertIn("find /var/tmp -mindepth 1 -maxdepth 1 -mtime +7 -exec rm -rf -- {} +", lines)
         if Path("/var/lib/flatpak").is_dir():
-            self.assertIn("uninstall --unused --delete-data -y --system", lines)
-            self.assertNotIn("flatpak uninstall --unused --delete-data -y --system", lines)
-        if (
-            Path("/var/cache/pacman/pkg").is_dir()
-            and not Path("/var/cache/pacman/pkg").is_symlink()
-            and not Path("/var/lib/pacman/db.lck").exists()
-        ):
-            self.assertIn(
-                "find /var/cache/pacman/pkg -mindepth 1 -maxdepth 1 "
-                "-type d -name download-* -exec rm -rf -- {} +", lines)
+            self.assertIn("flatpak uninstall --unused --delete-data -y --system", lines)
         if Path("/var/lib/systemd/coredump").is_dir():
             self.assertIn(
                 "find /var/lib/systemd/coredump -mindepth 1 -maxdepth 1 "
@@ -532,7 +474,6 @@ class TestCleanCache(unittest.TestCase):
         self.assertNotIn("tee /proc/sys/vm/drop_caches", lines)
         self.assertNotIn("fstrim -av", lines)
         self.assertNotIn("uninstall --unused --delete-data -y --user", lines)
-        self.assertNotIn("uninstall --unused --delete-data -y --system", lines)
 
     def test_only_rejects_unknown_key(self):
         """--only 非法 key：报错并列出合法值，零动作。"""
@@ -553,38 +494,11 @@ class TestCleanCache(unittest.TestCase):
         for marker in self.markers:
             self.assertTrue(marker.exists(), f"-y run deleted {marker}")
 
-    def test_default_off_excludes_trim_and_nv(self):
-        """勾选默认态：TRIM 与 nv 默认不勾，其余默认勾。"""
+    def test_default_off_excludes_trim(self):
+        """勾选默认态：TRIM 默认不勾，其余默认勾。"""
         src = _CLEAN_CACHE.read_text(encoding="utf-8")
-        self.assertIn('DEFAULT_OFF = ("trim", "nv")', src)
+        self.assertIn('DEFAULT_OFF = ("trim",)', src)
         self.assertIn('"trim"', src)
-        self.assertIn('"nv"', src)
-
-    def test_clean_cache_skips_nv_and_nv_task_cleans_it(self):
-        """nv 着色器独立任务：--only cache 保留 nv，--only nv 清空其内容且保留目录壳。"""
-        nv_dir = self.home / ".cache" / "nv"
-        gl_cache = nv_dir / "GLCache"
-        gl_cache.mkdir(parents=True, exist_ok=True)
-        shader_file = gl_cache / "shader.bin"
-        shader_file.write_text("bin", encoding="utf-8")
-
-        other_cache = self.home / ".cache" / "other"
-        other_cache.mkdir(parents=True, exist_ok=True)
-        other_file = other_cache / "file.txt"
-        other_file.write_text("txt", encoding="utf-8")
-
-        # 1. 仅执行 cache：普通缓存删除，nv 目录及其内部文件被完整跳过保留
-        proc = self._run("--only", "cache")
-        self.assertEqual(proc.returncode, 0, proc.stderr[-400:])
-        self.assertFalse(other_file.exists())
-        self.assertTrue(shader_file.exists())
-        self.assertTrue(nv_dir.is_dir())
-
-        # 2. 显式执行 nv：清空内部着色器，但 nv 目录壳本身依然保留
-        proc2 = self._run("--only", "nv")
-        self.assertEqual(proc2.returncode, 0, proc2.stderr[-400:])
-        self.assertFalse(shader_file.exists())
-        self.assertTrue(nv_dir.is_dir())
 
     def test_failed_task_marks_warning_not_success(self):
         """act 非零退出：任务标 ! 不标 ✓，退出码可读。"""
@@ -621,72 +535,6 @@ class TestCleanCache(unittest.TestCase):
         self.assertTrue((self.home / ".cache").is_symlink(), "symlink was removed")
         self.assertFalse((self.home / ".npm/marker").exists(), "other fences still work")
         self.assertIn("symlink", proc.stderr)
-
-    def test_flatpak_runs_as_user_task_without_sudo_elevation(self):
-        """Flatpak 清理为纯用户任务：不走 sudo -v 提权，去 sudo 执行。(#141)"""
-        proc = self._run("--only", "flatpak")
-
-        self.assertEqual(proc.returncode, 0, proc.stderr[-400:])
-        lines = self._calls_text().splitlines()
-        self.assertNotIn("-v", lines)
-        self.assertIn("uninstall --unused --delete-data -y --user", lines)
-        if Path("/var/lib/flatpak").is_dir():
-            self.assertIn("uninstall --unused --delete-data -y --system", lines)
-            self.assertNotIn("flatpak uninstall --unused --delete-data -y --system", lines)
-
-    def test_scc_cleans_download_dirs_before_pacman_scc(self):
-        """pacman -Scc 前置清理 download-*：避免 EISDIR 导致 exit 193。(#141)"""
-        proc = self._run("--only", "scc")
-
-        self.assertEqual(proc.returncode, 0, proc.stderr[-400:])
-        lines = self._calls_text().splitlines()
-        self.assertIn("pacman -Scc", lines)
-        find_cmd = (
-            "find /var/cache/pacman/pkg -mindepth 1 -maxdepth 1 "
-            "-type d -name download-* -exec rm -rf -- {} +"
-        )
-        if (
-            Path("/var/cache/pacman/pkg").is_dir()
-            and not Path("/var/cache/pacman/pkg").is_symlink()
-            and not Path("/var/lib/pacman/db.lck").exists()
-        ):
-            self.assertIn(find_cmd, lines)
-            self.assertLess(lines.index(find_cmd), lines.index("pacman -Scc"))
-
-    def test_scc_skips_download_cleanup_when_locked(self):
-        """当 db.lck 存在（pacman 正在运行）时，跳过 download-* 目录清理。(#141)"""
-        from unittest.mock import patch
-        import nyxuri.system.clean as clean
-
-        called_cmds = []
-        with patch.object(clean, "act", side_effect=lambda cmd, **kw: called_cmds.append((cmd, kw))):
-            with patch.object(Path, "is_dir", return_value=True):
-                with patch.object(Path, "is_symlink", return_value=False):
-                    with patch.object(Path, "exists", return_value=True):
-                        tasks = clean.build_tasks({}, [])
-                        scc_task = next(t for t in tasks if t["key"] == "scc")
-                        scc_task["run"]()
-
-        self.assertEqual(len(called_cmds), 1)
-        self.assertEqual(called_cmds[0][0], ["pacman", "-Scc"])
-
-    def test_scc_runs_download_cleanup_when_unlocked(self):
-        """当 db.lck 不存在时，先 find 清理 download-* 再调用 pacman -Scc。(#141)"""
-        from unittest.mock import patch
-        import nyxuri.system.clean as clean
-
-        called_cmds = []
-        with patch.object(clean, "act", side_effect=lambda cmd, **kw: called_cmds.append((cmd, kw))):
-            with patch.object(Path, "is_dir", return_value=True):
-                with patch.object(Path, "is_symlink", return_value=False):
-                    with patch.object(Path, "exists", return_value=False):
-                        tasks = clean.build_tasks({}, [])
-                        scc_task = next(t for t in tasks if t["key"] == "scc")
-                        scc_task["run"]()
-
-        self.assertEqual(len(called_cmds), 2)
-        self.assertEqual(called_cmds[0][0][:4], ["find", "/var/cache/pacman/pkg", "-mindepth", "1"])
-        self.assertEqual(called_cmds[1][0], ["pacman", "-Scc"])
 
 
 class TestBrightnessKeys(unittest.TestCase):

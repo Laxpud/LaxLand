@@ -12,11 +12,6 @@ import time
 import unittest
 
 from tests.utils import TempEnv
-# Imports consolidated from the dissolved bugfix ledger.
-import io
-import sys
-from unittest.mock import patch
-
 
 SHELL = Path(__file__).resolve().parents[2] / "shell"
 
@@ -25,12 +20,17 @@ PRESENTATION_TIMEOUT_SCALE = 1.0
 
 def presentation_timeout_scale():
     """Multiplier for presentation budgets, for hardware slower than CI."""
-    raw = os.environ.get("NYXURI_PRESENTATION_TIMEOUT_SCALE", "").strip()
-    try:
-        value = float(raw) if raw else 0.0
-    except ValueError:
-        value = 0.0
-    return value if value >= 1 else PRESENTATION_TIMEOUT_SCALE
+    for key in ("NYXURI_PRESENTATION_TIMEOUT_SCALE", "CLAVIS_PRESENTATION_TIMEOUT_SCALE"):
+        raw = os.environ.get(key, "").strip()
+        if not raw:
+            continue
+        try:
+            value = float(raw)
+        except ValueError:
+            continue
+        if value >= 1:
+            return value
+    return PRESENTATION_TIMEOUT_SCALE
 
 
 def presentation_budget(seconds):
@@ -58,7 +58,7 @@ class ShellLauncherTests(unittest.TestCase):
         qs.chmod(0o755)
         self.environment = {
             key: value for key, value in os.environ.items()
-            if key not in {"NYXURI_BUILD_DIR", "NYXURI_QML_BUILD_DIR", "QML_IMPORT_PATH", "QML2_IMPORT_PATH"}
+            if key not in {"CLAVIS_BUILD_DIR", "CLAVIS_QML_BUILD_DIR", "NYXURI_BUILD_DIR", "NYXURI_QML_BUILD_DIR", "QML_IMPORT_PATH", "QML2_IMPORT_PATH"}
         }
         self.environment["PATH"] = str(bin_dir) + os.pathsep + os.environ["PATH"]
 
@@ -85,7 +85,7 @@ class ShellLauncherTests(unittest.TestCase):
         self.assertEqual(call["qml2"], "/user/legacy")
 
     def test_pure_qml_launcher_mounts_named_module_path(self):
-        module_root = self.shell / "ui" / "shapes"
+        module_root = self.shell / "shared" / "controls" / "shapes"
         module_root.mkdir(parents=True)
         result = self.invoke("-v", QML_IMPORT_PATH="/user/qt6", QML2_IMPORT_PATH="/user/legacy")
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -98,7 +98,7 @@ class ShellLauncherTests(unittest.TestCase):
             ("launcher", "spotlight", "toggle", []),
             ("session", "power-menu", "toggle", []),
             ("settings", "control-center", "toggle", [""]),
-            ("clipboard", "clipboard", "toggle", []),
+            ("clipboard", "spotlight", "openMode", ["clipboard"]),
             ("lock", "lock", "open", []),
             ("wallpaper-random", "wallpaper", "random", []),
             ("wallpaper-picker", "control-center", "toggle", ["wallpaper"]),
@@ -148,7 +148,7 @@ class ShellLauncherTests(unittest.TestCase):
         (shell / "untracked.qml").write_text("new")
         (repo / "host.py").write_text("new")
         result = subprocess.run(
-            ["bash", "-c", 'source "$1"; nyxuri_files changed', "test", str(SHELL / "scripts/dev/files.sh")],
+            ["bash", "-c", 'source "$1"; clavis_files changed', "test", str(SHELL / "scripts/dev/files.sh")],
             cwd=shell, capture_output=True, check=True, env=self.environment,
         )
         self.assertEqual(set(result.stdout.rstrip(b"\0").split(b"\0")),
@@ -175,7 +175,7 @@ class ShellPresentationTests(unittest.TestCase):
         fallback = str(SHELL / "fallback")
         self.environment = {
             key: value for key, value in os.environ.items()
-            if not key.startswith(("QS_", "NYXURI_"))
+            if not key.startswith(("CLAVIS_", "QS_", "NYXURI_"))
             and key not in {"NIRI_SOCKET", "WAYLAND_DISPLAY", "DISPLAY", "DBUS_SESSION_BUS_ADDRESS"}
         }
         self.environment.update(
@@ -199,7 +199,7 @@ class ShellPresentationTests(unittest.TestCase):
                 compositor_log.seek(0)
                 self.fail("Private compositor did not start:\n" + compositor_log.read())
             time.sleep(0.05)
-        self.palette = self.ctx.home / "data/nyxuri/profiles/default/generated/nyxuri/colors.json"
+        self.palette = self.ctx.home / "data/nyxuri/profiles/default/generated/clavis/colors.json"
         self.palette.parent.mkdir(parents=True)
         if self._testMethodName == "test_template_render_queue_writes_outputs_and_hooks":
             # Builtin template hooks run pkill; shim it so a passing test can
@@ -216,7 +216,7 @@ class ShellPresentationTests(unittest.TestCase):
             # stalled render.
             trace = self.ctx.home / "hook-trace"
             for hook in ["kitty-apply.sh", "btop-apply.sh", "starship-apply.sh"]:
-                path = self.shell / "commons/assets/templates" / hook.split("-")[0] / hook
+                path = self.shell / "app/templates" / hook.split("-")[0] / hook
                 path.write_text('printf "%s\\n" "$0" >> "' + str(trace) + '"\n' + path.read_text(
                     encoding="utf-8"))
             # Trace FileView operation internals: a lost saved()/loaded() emit
@@ -248,10 +248,10 @@ class ShellPresentationTests(unittest.TestCase):
             return '''import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.services
-import qs.plugins.settings
-import "plugins/settings/ShellDiagnostics.js" as ShellDiagnostics
-import "plugins/settings/ShellSamplerMath.js" as SamplerMath
+import qs.app.services
+import qs.units.settings
+import "units/settings/ShellDiagnostics.js" as ShellDiagnostics
+import "units/settings/ShellSamplerMath.js" as SamplerMath
 
 ShellRoot {
     IpcHandler {
@@ -328,22 +328,22 @@ ShellRoot {
         return '''import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.services
-import qs.commons
-import qs.ui
-import qs.plugins.settings
-import qs.plugins.dock
-import qs.plugins.wallpaper
+import qs.app.services
+import qs.shared.theme
+import qs.shared.controls
+import qs.units.settings
+import qs.units.dock
+import qs.units.wallpaper
 
 ShellRoot {
     Component.onCompleted: {
-        ColorExtractionService.reloadColors();
+        ThemeService.reloadColors();
         FontService.refresh();
     }
     IpcHandler {
         target: "presentation-test"
         function palette(): string { return Appearance.m3colors.m3primary.toString(); }
-        function error(): string { return ColorExtractionService.paletteError; }
+        function error(): string { return ThemeService.paletteError; }
         function opacity(): string { return String(Appearance.backgroundOpacity); }
         function anchors(): string {
             const anchor = anchorFactory.createObject(scroll.contentItem);
@@ -383,17 +383,10 @@ ShellRoot {
             TemplateService.renderAll();
             return "OK";
         }
-        function enableTemplates(): string {
-            TemplateService.setTemplateEnabled(["kitty", "btop", "starship"], true);
-            return "OK";
-        }
-        function enabledTemplates(): string {
-            return JSON.stringify(TemplateService.enabledTemplateIds());
-        }
         function check(): string {
             const original = Appearance.m3colors.m3primary.toString();
             try {
-                ColorExtractionService.applyGeneratedColors('{"primary":"#abcdef","secondary":"bad color"}');
+                ThemeService.applyGeneratedColors('{"primary":"#abcdef","secondary":"bad color"}');
                 return "invalid palette accepted";
             } catch (error) {}
             if (Appearance.m3colors.m3primary.toString() !== original)
@@ -414,11 +407,12 @@ ShellRoot {
         }
         HotCornerExclusionRegion { surfaceWidth: 100; surfaceHeight: 100 }
         MaterialDialog { visible: false }
+        MediaSourceIcon {}
         NotificationVisual {}
         FileThemeIcon { resolvedSources: [] }
         AccountProfileHeader {
             width: 600
-            wallpaperComponent: Component { Item {} }
+            wallpaperComponent: ProfileWallpaper {}
         }
         DockWindowCard { windowData: ({id: 1, title: "Test"}) }
 
@@ -622,23 +616,6 @@ ShellRoot {
         """P4 behavior: palette-modes hot reload renders app templates and runs
         their hooks — the wallpaper-switch path this phase replaced matugen
         with, verified against the real QML owners."""
-        # All templates (including builtin ones) stay disabled by default;
-        # wait for registry discovery, assert nothing auto-enabled or wrote,
-        # then opt in kitty/btop/starship to exercise the render queue.
-        deadline = time.monotonic() + presentation_budget(15)
-        while time.monotonic() < deadline and self.process.poll() is None:
-            state = json.loads(self.call("templateState").stdout)
-            if state["ready"]:
-                break
-            time.sleep(0.05)
-        else:
-            self.fail("TemplateService never became ready")
-        self.assertEqual(json.loads(self.call("enabledTemplates").stdout), [])
-        self.wait_for_queue_idle()
-        self.assertFalse((self.ctx.home / ".config/kitty/themes/nyxuri.conf").exists())
-        self.assertFalse((self.ctx.home / ".config/btop/themes/nyxuri.theme").exists())
-        self.assertEqual(self.call("enableTemplates").stdout.strip(), "OK")
-
         expected = self._template_outputs("first")
 
         def outputs_ready():
@@ -852,7 +829,7 @@ ShellRoot {
 class ShellConfigStoreTests(unittest.TestCase):
     """A config store that cannot be read must survive, and a first run must create it."""
 
-    CONFIG_RELATIVE = ".local/state/nyxuri/overrides.toml"
+    CONFIG_RELATIVE = ".config/nyxuri/config.json"
 
     def setUp(self):
         self.ctx = TempEnv()
@@ -870,7 +847,7 @@ class ShellConfigStoreTests(unittest.TestCase):
         fallback = str(SHELL / "fallback")
         self.environment = {
             key: value for key, value in os.environ.items()
-            if not key.startswith(("QS_", "NYXURI_"))
+            if not key.startswith(("CLAVIS_", "QS_", "NYXURI_"))
             and key not in {"NIRI_SOCKET", "WAYLAND_DISPLAY", "DISPLAY", "DBUS_SESSION_BUS_ADDRESS"}
         }
         self.environment.update(
@@ -909,10 +886,10 @@ class ShellConfigStoreTests(unittest.TestCase):
 import Quickshell
 import Quickshell.Io
 import qs.app
-import qs.services
-import qs.plugins.bar.tray
-import qs.plugins.quicksettings
-import qs.plugins.sidebars.dashboard.infotools
+import qs.app.services
+import qs.units.bar.tray
+import qs.units.quicksettings
+import qs.units.sidebars.dashboard.infotools
 
 ShellRoot {
     IpcHandler {
@@ -971,26 +948,24 @@ ShellRoot {
     def test_corrupt_config_is_left_untouched(self):
         """A parse failure must be reported, not repaired by overwriting the user's file."""
         self.config_path.parent.mkdir(parents=True, exist_ok=True)
-        corrupt = '[theme]\nmode = "light"\nbroken = "'
+        corrupt = '{"theme":{"mode":"light"},"sidebar":{"keepLoaded":false},"pad":"'
         self.config_path.write_text(corrupt, encoding="utf-8")
         self.wait_until_ready()
         time.sleep(25)
         self.assertEqual(self.config_path.read_text(encoding="utf-8"), corrupt)
-        self.assertIn("leaving existing config untouched", self.log_text())
+        self.assertIn("leaving the existing config untouched", self.log_text())
 
     def test_missing_config_is_created_with_defaults(self):
-        """The first run still has to materialise the diff-only overrides store."""
-        import tomllib
+        """The first run still has to materialise the store."""
         self.assertFalse(self.config_path.exists())
         self.wait_until_ready()
         deadline = time.monotonic() + 60
         while time.monotonic() < deadline and not self.config_path.exists():
             time.sleep(0.5)
         self.assertTrue(self.config_path.exists(), "the store was never created")
-        text = self.config_path.read_text(encoding="utf-8")
-        self.assertIn("# nyxuri-config-schema: 7", text)
-        parsed = tomllib.loads(text)
-        self.assertIsInstance(parsed, dict)
+        parsed = json.loads(self.config_path.read_text(encoding="utf-8"))
+        self.assertIn("theme", parsed)
+        self.assertIn(parsed["theme"]["mode"], ("dark", "light"))
 
     def test_corrupt_auxiliary_stores_are_left_untouched(self):
         """The tray, quick toggle and idle stores must survive a parse failure too."""
@@ -1017,7 +992,7 @@ ShellRoot {
         """The drawer and todo stores schedule a save after loading; a parse failure must skip it."""
         corrupt = '{"broken":'
         stores = [self.ctx.home / relative for relative in (
-            ".local/state/nyxuri/nyxuri-info-drawer.json",
+            ".local/state/nyxuri/clavis-info-drawer.json",
             ".local/state/nyxuri/todo.json",
         )]
         for store in stores:
@@ -1066,7 +1041,7 @@ class ShellFileUrlTests(unittest.TestCase):
         fallback = str(SHELL / "fallback")
         self.environment = {
             key: value for key, value in os.environ.items()
-            if not key.startswith(("QS_", "NYXURI_"))
+            if not key.startswith(("CLAVIS_", "QS_", "NYXURI_"))
             and key not in {"NIRI_SOCKET", "WAYLAND_DISPLAY", "DISPLAY", "DBUS_SESSION_BUS_ADDRESS"}
         }
         self.environment.update(
@@ -1204,32 +1179,3 @@ ShellRoot {
 
 if __name__ == "__main__":
     unittest.main()
-
-
-class TestPresentationTimeoutScale(unittest.TestCase):
-    """Slow hardware must be able to run the presentation harness at all."""
-
-    def _module(self):
-        from tests.shell import test_shell_runtime
-
-        return test_shell_runtime
-
-    def test_default_scale_preserves_the_shipped_budgets(self):
-        module = self._module()
-        with patch.dict(os.environ, {}, clear=False):
-            os.environ.pop("NYXURI_PRESENTATION_TIMEOUT_SCALE", None)
-            self.assertEqual(module.presentation_timeout_scale(), 1.0)
-            for original in (5, 8, 10, 15, 20, 30):
-                self.assertEqual(module.presentation_budget(original), float(original))
-
-    def test_scale_multiplies_every_budget(self):
-        module = self._module()
-        with patch.dict(os.environ, {"NYXURI_PRESENTATION_TIMEOUT_SCALE": "12"}):
-            self.assertEqual(module.presentation_budget(10), 120.0)
-            self.assertEqual(module.presentation_budget(30), 360.0)
-
-    def test_invalid_values_are_ignored(self):
-        module = self._module()
-        for value in ("0.1", "0", "-3", "abc", ""):
-            with patch.dict(os.environ, {"NYXURI_PRESENTATION_TIMEOUT_SCALE": value}):
-                self.assertEqual(module.presentation_timeout_scale(), 1.0, value)

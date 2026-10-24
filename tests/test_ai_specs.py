@@ -31,12 +31,13 @@ class TestAISpecs(unittest.TestCase):
     # ------------------------------------------------------------------
 
     def _live_md_files(self):
-        """Live-area markdown: both AGENTS, root ROADMAP, docs-charter, and
+        """Live-area markdown: both AGENTS, both ROADMAPs, docs-charter, and
         every llms-wiki page outside upstream/ and archive/."""
         files = [
             self.root_dir / "AGENTS.md",
             self.root_dir / "ROADMAP.md",
             self.root_dir / "shell" / "AGENTS.md",
+            self.root_dir / "shell" / "ROADMAP.md",
         ]
         for page in self.wiki_dir.rglob("*.md"):
             rel = page.relative_to(self.wiki_dir).as_posix()
@@ -143,10 +144,10 @@ class TestAISpecs(unittest.TestCase):
                     f"{page.relative_to(self.root_dir)} still references retired path: {fragment}",
                 )
 
-        # Stricter checks for paths retired in KM3.5 (exempting plugin-model.md §7 death registry and ROADMAP ledger)
+        # Stricter checks for paths retired in KM3.5 (exempting unit-model.md §7 death registry and ROADMAP ledger)
         km35_banned = ("configs/", "template_registry")
         for page in self._live_md_files():
-            if page.name in ("plugin-model.md", "ROADMAP.md"):
+            if page.name in ("unit-model.md", "ROADMAP.md"):
                 continue
             text = page.read_text(encoding="utf-8")
             for fragment in km35_banned:
@@ -156,138 +157,34 @@ class TestAISpecs(unittest.TestCase):
                     f"{page.relative_to(self.root_dir)} still references retired path: {fragment}",
                 )
 
-        # Stricter checks for paths retired in P4 (exempting ROADMAP.md changelog)
-        p4_banned = ("nyxuri/kernel", "nyxuri/desktop", "nyxuri/pkg", "nyxuri/installer", "nyxuri/core.py")
-        for page in self._live_md_files():
-            if page.name in ("ROADMAP.md",):
-                continue
-            text = page.read_text(encoding="utf-8")
-            for fragment in p4_banned:
-                self.assertNotIn(
-                    fragment,
-                    text,
-                    f"{page.relative_to(self.root_dir)} still references dissolved P4 path: {fragment}",
-                )
-
     # ------------------------------------------------------------------
-    # ROADMAP zoom structure (docs-charter: <=120 lines, WIP <=3)
+    # ROADMAP status vocabulary (docs-charter: canonical status words)
     # ------------------------------------------------------------------
 
-    def test_roadmap_zoom_structure(self):
-        """ROADMAP.md follows the zoom-lens layout: section == status, bounded WIP."""
+    def test_roadmap_status_vocabulary(self):
+        """ROADMAP.md ledger rows may only use the five canonical statuses."""
+        allowed = {"待开始", "进行中", "阻断", "待验收", "已完成"}
+        # 1. shell/ROADMAP.md
+        shell_roadmap = (self.root_dir / "shell" / "ROADMAP.md").read_text(encoding="utf-8")
+        for match in re.findall(r"^\| (R[^|*]+) \| ([^|]+) \| ([^|]+) \|$", shell_roadmap, re.MULTILINE):
+            stage, _, status = (part.strip() for part in match)
+            self.assertIn(status, allowed, f"Non-canonical status for {stage}: {status}")
+
+        # 2. root ROADMAP.md
         root_roadmap = (self.root_dir / "ROADMAP.md").read_text(encoding="utf-8")
-        lines = root_roadmap.splitlines()
-        self.assertLessEqual(
-            len(lines), 120, f"ROADMAP.md must stay <= 120 lines, got {len(lines)}"
-        )
-
-        expected_sections = (
-            "## 进行中",
-            "## 待验收（实机过目，勾完归档）",
-            "## 待办队列",
-            "## 归档与挂起",
-        )
-        for sec in expected_sections:
-            self.assertIn(sec, lines, f"ROADMAP.md missing canonical section: {sec}")
-
-        # Parse ## 进行中 into ### blocks.
-        wip_blocks = []
-        current_block = None
-        in_wip = False
-        in_accept = False
-        accept_lines = []
-        for line in lines:
-            if line.startswith("## "):
-                if current_block is not None:
-                    wip_blocks.append(current_block)
-                    current_block = None
-                in_wip = line == "## 进行中"
-                in_accept = line == "## 待验收（实机过目，勾完归档）"
-                continue
-            if in_wip:
-                if line.startswith("### "):
-                    if current_block is not None:
-                        wip_blocks.append(current_block)
-                    current_block = [line]
-                elif current_block is not None:
-                    current_block.append(line)
-            elif in_accept:
-                accept_lines.append(line)
-        if current_block is not None:
-            wip_blocks.append(current_block)
-
-        self.assertLessEqual(
-            len(wip_blocks), 3, f"ROADMAP ## 进行中 must have <= 3 items, got {len(wip_blocks)}"
-        )
-        for block in wip_blocks:
-            trimmed = list(block)
-            while trimmed and not trimmed[-1].strip():
-                trimmed.pop()
-            self.assertLessEqual(
-                len(trimmed),
-                12,
-                f"ROADMAP WIP block exceeds 12 lines ({len(trimmed)}): {trimmed[0]}",
-            )
-
-        accept_text = "\n".join(accept_lines)
-        self.assertTrue(
-            "- [ ]" in accept_text or "暂无" in accept_text,
-            "ROADMAP ## 待验收 must list '- [ ]' checks or an explicit empty placeholder",
-        )
-
-    def test_shell_agents_md_compact(self):
-        """shell/AGENTS.md must stay under 150 lines and link runtime-contracts.md."""
-        shell_agents = self.root_dir / "shell" / "AGENTS.md"
-        content = shell_agents.read_text(encoding="utf-8")
-        lines = content.strip().splitlines()
-        self.assertLess(len(lines), 150, f"shell/AGENTS.md should stay < 150 lines, got {len(lines)}")
-        self.assertIn("runtime-contracts.md", content)
-
-    def test_known_issues_no_fixed_bloat(self):
-        """llms-wiki/shell/known-issues.md must archive fixed items promptly ([x] <= 10)."""
-        known = (self.wiki_dir / "shell" / "known-issues.md").read_text(encoding="utf-8")
-        checked = sum(1 for ln in known.splitlines() if ln.strip().startswith("- [x]"))
-        self.assertLessEqual(
-            checked,
-            10,
-            f"known-issues.md has {checked} fixed [x] entries; flush to archive/shell-fixed-issues.md",
-        )
-
-    def test_agents_harness_valid(self):
-        """.agents/hooks.json and .agents/skills/*/SKILL.md must be valid and concise."""
-        import json
-
-        hooks_path = self.root_dir / ".agents" / "hooks.json"
-        self.assertTrue(hooks_path.is_file(), ".agents/hooks.json must exist")
-        hooks_data = json.loads(hooks_path.read_text(encoding="utf-8"))
-        self.assertIsInstance(hooks_data, dict)
-        seen_events = set()
-        for spec in hooks_data.values():
-            if isinstance(spec, dict):
-                seen_events.update(spec.keys())
-        for event in ("SessionStart", "PreToolUse", "Stop"):
-            self.assertIn(event, seen_events, f".agents/hooks.json missing event: {event}")
-
-        skills_dir = self.root_dir / ".agents" / "skills"
-        skill_files = sorted(skills_dir.glob("*/SKILL.md"))
-        self.assertGreaterEqual(len(skill_files), 3, "Expected at least 3 workspace skills")
-        for sf in skill_files:
-            text = sf.read_text(encoding="utf-8")
-            lines = text.splitlines()
-            self.assertLessEqual(len(lines), 60, f"{sf.relative_to(self.root_dir)} exceeds 60 lines")
-            self.assertTrue(text.startswith("---\n"), f"{sf.name} must start with YAML frontmatter")
-            self.assertIn("\nname:", text, f"{sf.name} missing frontmatter name")
-            self.assertIn("\ndescription:", text, f"{sf.name} missing frontmatter description")
+        for match in re.findall(r"^\| (KM[^|*]+) \| ([^|]+) \| ([^|]+) \|$", root_roadmap, re.MULTILINE):
+            stage, _, status = (part.strip() for part in match)
+            self.assertIn(status, allowed, f"Non-canonical status for {stage}: {status}")
 
     # ------------------------------------------------------------------
-    # Plugin-model death registry (plugin-model.md §7, two-step enforcement)
+    # Unit-model death registry (unit-model.md §7, two-step enforcement)
     # ------------------------------------------------------------------
 
     def test_death_registry_cleared(self):
-        """KM5 gate: the death registry (plugin-model.md §7) must be EMPTY of
+        """KM5 gate: the death registry (unit-model.md §7) must be EMPTY of
         un-enforced rows — every registered object has reached its execution
         stage and carries the (已执法) mark. 退役清单不空，KM5 不算完成."""
-        content = (self.wiki_dir / "plugin-model.md").read_text(encoding="utf-8")
+        content = (self.wiki_dir / "unit-model.md").read_text(encoding="utf-8")
         death_table_started = False
         for line in content.splitlines():
             if line.startswith("| 死刑对象"):
@@ -312,11 +209,11 @@ class TestAISpecs(unittest.TestCase):
         withdrawn (see ROADMAP KM5)."""
         root = self.root_dir
         # 1. §7 install.sh row marked enforced; the withdrawn cli.py row is gone.
-        content = (self.wiki_dir / "plugin-model.md").read_text(encoding="utf-8")
+        content = (self.wiki_dir / "unit-model.md").read_text(encoding="utf-8")
         rows = [line for line in content.splitlines() if line.startswith("|")]
         self.assertTrue(
             any("`install.sh` 安装器职责" in row and "KM5（已执法" in row for row in rows),
-            "death-row object 'install.sh' must be marked KM5（已执法） in plugin-model.md §7",
+            "death-row object 'install.sh' must be marked KM5（已执法） in unit-model.md §7",
         )
         self.assertFalse(
             any("硬编码专用命令" in row for row in rows),
@@ -346,15 +243,15 @@ class TestAISpecs(unittest.TestCase):
 
     def test_km3_module_death_row_enforced(self):
         """KM3 enforcement step: nyxuri/modules/ is physically deleted — the
-        dedicated business modules live on as configs/<plugin>/hooks/ scripts,
+        dedicated business modules live on as configs/<unit>/hooks/ scripts,
         the engine holds zero references, and §7 marks the row enforced.
         """
         # 1. §7 row marked enforced.
-        content = (self.wiki_dir / "plugin-model.md").read_text(encoding="utf-8")
+        content = (self.wiki_dir / "unit-model.md").read_text(encoding="utf-8")
         rows = [line for line in content.splitlines() if line.startswith("|")]
         self.assertTrue(
             any("nyxuri/modules/" in row and "KM3（已执法" in row for row in rows),
-            "death-row object 'nyxuri/modules/' must be marked KM3（已执法） in plugin-model.md §7",
+            "death-row object 'nyxuri/modules/' must be marked KM3（已执法） in unit-model.md §7",
         )
 
         # 2. Physical absence of the package.
@@ -373,15 +270,15 @@ class TestAISpecs(unittest.TestCase):
         llms_txt = (self.wiki_dir / "llms.txt").read_text(encoding="utf-8")
         self.assertNotIn("modules.md", llms_txt)
 
-        # 5. The plugin-owned hook scripts took over.
-        hooks = self.root_dir / "plugins"
-        for plugin, name in (
+        # 5. The unit-owned hook scripts took over.
+        hooks = self.root_dir / "units"
+        for unit, name in (
             ("fcitx5-rime", "activate"), ("fcitx5-rime", "deactivate"),
             ("fish", "install-fisher"), ("fish", "remove-fisher"),
             ("greeter", "activate"), ("greeter", "deactivate"),
             ("noctalia", "render-gtk"), ("noctalia", "remove-gtk-css"),
         ):
-            self.assertTrue((hooks / plugin / "hooks" / name).is_file(), f"{plugin}/hooks/{name}")
+            self.assertTrue((hooks / unit / "hooks" / name).is_file(), f"{unit}/hooks/{name}")
 
     def test_km1_death_row_enforced(self):
         """KM1 enforcement step: the three sidecar mechanisms are physically
@@ -389,20 +286,20 @@ class TestAISpecs(unittest.TestCase):
         the blueprint carries no trace, and the engine holds zero references.
         """
         # 1. §7 rows marked enforced.
-        content = (self.wiki_dir / "plugin-model.md").read_text(encoding="utf-8")
+        content = (self.wiki_dir / "unit-model.md").read_text(encoding="utf-8")
         rows = [line for line in content.splitlines() if line.startswith("|")]
         for name in (".optional-apps.toml", "starship.toml.module.toml", "*.module.toml"):
             self.assertTrue(
                 any(name in row and "KM1（已执法" in row for row in rows),
-                f"death-row object '{name}' must be marked KM1（已执法） in plugin-model.md §7",
+                f"death-row object '{name}' must be marked KM1（已执法） in unit-model.md §7",
             )
 
         # 2. Physical absence in the blueprint.
-        configs = self.root_dir / "plugins"
+        configs = self.root_dir / "units"
         self.assertFalse((configs / ".optional-apps.toml").exists())
         self.assertFalse((configs / "starship.toml").exists())
         self.assertEqual(list(configs.glob("**/*.module.toml")), [])
-        # The single-file degenerate was upgraded to a proper plugin directory.
+        # The single-file degenerate was upgraded to a proper unit directory.
         self.assertTrue((configs / "starship" / "starship.toml").is_file())
         self.assertTrue((configs / "starship" / "manifest.toml").is_file())
 
@@ -418,94 +315,66 @@ class TestAISpecs(unittest.TestCase):
 
     def test_km3_5_death_row_enforced(self):
         """KM3.5 enforcement step: the old world is physically gone — blueprint
-        renamed, assets bypass executed, zero-file fake plugins relocated,
-        template registry deleted, kernel physically layered. R0-2 supersedes
-        the catalog relocation: the declarations moved back into the blueprint
-        as manifest-only plugin dirs."""
+        renamed, assets bypass executed, zero-file fake units replaced by the
+        catalog, template registry deleted, kernel physically layered."""
         root = self.root_dir
         # 1. §7 rows marked enforced.
-        content = (self.wiki_dir / "plugin-model.md").read_text(encoding="utf-8")
+        content = (self.wiki_dir / "unit-model.md").read_text(encoding="utf-8")
         rows = [line for line in content.splitlines() if line.startswith("|")]
         for name in ("RETIREMENTS", "template_registry", "17 个零文件假单元",
-                     "`assets/` + `nyxuri/deploy/assets.py`", "蓝图正名 `configs/` → `units/`",
-                     "根 `catalog.toml`"):
-            stage = "KM3.5（已执法" if name != "根 `catalog.toml`" else "R0-2（已执法"
+                     "`assets/` + `nyxuri/deploy/assets.py`", "蓝图正名 `configs/` → `units/`"):
             self.assertTrue(
-                any(name in row and stage in row for row in rows),
-                f"death-row object '{name}' must be marked enforced in plugin-model.md §7",
+                any(name in row and "KM3.5（已执法" in row for row in rows),
+                f"death-row object '{name}' must be marked KM3.5（已执法） in unit-model.md §7",
             )
 
         # 2. Physical absence / presence.
         self.assertFalse((root / "configs").exists(), "blueprint must be renamed")
-        plugins = root / "plugins"
-        self.assertTrue(plugins.is_dir())
+        units = root / "units"
+        self.assertTrue(units.is_dir())
+        self.assertEqual(len([d for d in units.iterdir() if d.is_dir()]), 13,
+                         "blueprint = 12 real units + wallpapers (KM4 adds theme)")
         self.assertFalse((root / "assets").exists())
-        self.assertTrue((plugins / "wallpapers" / "hooks" / "install-pack").is_file())
-        self.assertTrue((plugins / "wallpapers" / "manifest.toml").is_file())
+        self.assertTrue((units / "wallpapers" / "hooks" / "install-pack").is_file())
+        self.assertTrue((units / "wallpapers" / "manifest.toml").is_file())
         self.assertFalse((root / "nyxuri" / "template_registry.py").exists())
         self.assertFalse((root / "nyxuri" / "deps.py").exists(), "supply must live in pkg/")
         self.assertFalse((root / "nyxuri" / "network.py").exists())
         self.assertFalse((root / "nyxuri" / "doctor.py").exists())
-        self.assertFalse((root / "nyxuri" / "sysdoctor.py").exists(), "moved to system/doctor.py")
-        self.assertFalse((root / "nyxuri" / "compositors.py").exists(), "moved to system/compositors.py")
-        self.assertFalse((root / "nyxuri" / "sources.py").exists(), "moved to deploy/sources.py")
-        self.assertFalse((root / "nyxuri" / "tui.py").exists(), "moved to installer/tui.py")
-        self.assertFalse((root / "nyxuri" / "kernel").exists(), "P4: kernel liquidated")
-        self.assertFalse((root / "nyxuri" / "core.py").exists(), "4-pillar: core.py liquidated")
+        self.assertTrue((root / "nyxuri" / "sysdoctor.py").is_file())
+        self.assertTrue((root / "nyxuri" / "core.py").is_file())
         self.assertFalse((root / "nyxuri" / "constants.py").exists(), "merged into core")
-        self.assertFalse((root / "nyxuri" / "i18n.py").exists(), "merged into system/i18n.py")
-        for sub in ("deploy", "state", "system", "tui"):
+        self.assertFalse((root / "nyxuri" / "i18n.py").exists(), "merged into core")
+        for sub in ("kernel", "desktop", "installer"):
             self.assertTrue((root / "nyxuri" / sub).is_dir(), sub)
-        for dead in ("desktop", "installer", "pkg", "kernel", "core.py"):
-            self.assertFalse((root / "nyxuri" / dead).exists())
         self.assertTrue((root / "packaging" / "gen-deps.py").is_file())
         self.assertFalse((root / "nyxuri" / "packaging").exists())
-        self.assertFalse((root / "catalog.toml").exists(),
-                         "R0-2 catalog 并轨：供给声明住各插件 manifest，根清单处决")
-        self.assertFalse((root / "nyxuri" / "pkg" / "catalog.py").exists())
+        self.assertTrue((root / "catalog.toml").is_file())
 
-        # 3. The packages-only supply surface is executed: the 18 manifest-only
-        # recommendation plugins are gone, no shipped manifest declares the
-        # retired keys, and the blueprint is 13 real plugins.
-        retired_keys = ("deploy", "detect")
-        shipped = [d for d in plugins.iterdir() if d.is_dir()]
-        for d in shipped:
-            mpath = d / "manifest.toml"
-            if mpath.is_file():
-                text = mpath.read_text(encoding="utf-8")
-                for dead in retired_keys:
-                    for line in text.splitlines():
-                        self.assertNotRegex(
-                            line, rf"^\s*{dead}\s*=",
-                            f"{d.name} still declares the retired key '{dead}'",
-                        )
-        self.assertEqual(len(shipped), 14, "real plugins (13 baseline + umbriel)")
-        for gone in ("telegram", "steam", "vscode", "nautilus", "shelly", "quickshell"):
-            self.assertFalse((plugins / gone).exists(), f"{gone} supply plugin must be gone")
+        # 3. The 17 fake units are catalog entries, never blueprint dirs.
+        # KM4 adds quickshell: the shell runtime base, declared for setups
+        # that pick nyxuri-shell without the Noctalia AUR transitively
+        # pulling it in (shell/KNOWN-ISSUES closure).
+        fake_names = {"brave-origin", "flclash", "kdenlive", "libreoffice", "lutris",
+                      "missioncenter", "motrix", "nautilus", "obs", "protonplus",
+                      "qq", "shelly", "spotify", "steam", "telegram", "vscode", "wechat",
+                      "quickshell"}
+        self.assertEqual(fake_names & {d.name for d in units.iterdir()}, set())
+        catalog = (root / "catalog.toml").read_text(encoding="utf-8")
+        import tomllib
+        data = tomllib.loads(catalog)
+        self.assertEqual(fake_names, set(data), "catalog must carry exactly the 18 declarations")
 
         # 4. The engine holds zero references to the dead names.
         for py in sorted((root / "nyxuri").rglob("*.py")):
             text = py.read_text(encoding="utf-8")
             for dead in ("template_registry", "nyxuri.constants", "nyxuri.i18n",
-                         "nyxuri.deps", "nyxuri.network", "deploy_wallpapers",
-                         "pkg.catalog", "install_optional_apps",
-                         "run_optional_apps_menu_loop", "deploy_declared",
-                         "nyxuri.kernel", "nyxuri.sysdoctor", "nyxuri.compositors",
-                         # nyxuri.tui is reborn as the T2 Textual package;
-                         # the dead single-file nyxuri/tui.py stays asserted absent above.
-                         "nyxuri.sources", "nyxuri.core",
-                         "nyxuri.desktop", "nyxuri.installer", "nyxuri.pkg"):
+                         "nyxuri.deps", "nyxuri.network", "deploy_wallpapers"):
                 self.assertNotIn(dead, text, f"{py.relative_to(root)} still references {dead}")
-            # R0-2 步 5 追加：退役字段可能只剩「属性访问」消费者（字符串扫描
-            # 抓不到）——`m.detect` 漏网曾让组件菜单在真实运行中直接崩溃。
-            for dead_attr in (r"\.detect\b", r"\.deploy_declared\b"):
-                self.assertNotRegex(
-                    text, dead_attr,
-                    f"{py.relative_to(root)} still reads the retired attribute {dead_attr}",
-                )
 
-        # 5. Contract line: declaration-only units keep their install path.
-        self.assertIn("declaration-only", content)
+        # 5. Contract line: the package catalog is not a unit.
+        self.assertIn("catalog.toml", content)
+        self.assertIn("不是单元", content)
 
         # 6. Test tree mirrors the source tree.
         tests = root / "tests"
@@ -583,12 +452,12 @@ class TestAISpecs(unittest.TestCase):
                     )
 
     def test_docs_banned_dissolved_paths(self):
-        """Humans-wiki, READMEs, and plugin READMEs must not reference dissolved paths."""
+        """Humans-wiki, READMEs, and unit READMEs must not reference dissolved paths."""
         banned = ("configs/", "assets/wallpapers", "template_registry", "modules/gtktheme")
         doc_files = [
             self.root_dir / "README.md",
             self.root_dir / "README.zh-CN.md",
-            self.root_dir / "plugins" / "noctalia" / "README.md",
+            self.root_dir / "units" / "noctalia" / "README.md",
         ] + list((self.root_dir / "humans-wiki").glob("*.md"))
 
         for doc in doc_files:
@@ -628,27 +497,27 @@ class TestAISpecs(unittest.TestCase):
                     f"cli_help[{lang}] contains retired command reference: '{cmd}'",
                 )
 
-    def test_documented_forms_contract(self):
-        """Whole-axis forms and slot axes must adhere to the documented contract."""
-        from nyxuri.deploy.forms import collect_forms
-        from nyxuri.deploy.forms import list_slots
+    def test_documented_presets_and_parts_contract(self):
+        """Presets and modular Parts must adhere to the documented contract."""
+        from nyxuri.desktop.presets import collect_presets
+        from nyxuri.deploy.preset import list_parts
 
-        kitty_forms = [name for name, _, _ in collect_forms("kitty")]
-        self.assertIn("default", kitty_forms)
-        self.assertIn("transparent", kitty_forms)
+        kitty_presets = [name for name, _, _ in collect_presets("kitty")]
+        self.assertIn("default", kitty_presets)
+        self.assertIn("transparent", kitty_presets)
 
-        niri_forms = [name for name, _, _ in collect_forms("niri")]
-        self.assertEqual(niri_forms, ["default"])
+        niri_presets = [name for name, _, _ in collect_presets("niri")]
+        self.assertEqual(niri_presets, ["default"])
 
-        slots = list_slots("niri")
-        self.assertIn("glow", slots)
-        self.assertIn("effects", slots)
+        parts = list_parts("niri")
+        self.assertIn("glow", parts)
+        self.assertIn("effects", parts)
         self.assertEqual(
-            set(slots["glow"]["variants"]),
+            set(parts["glow"]["variants"]),
             {"default", "glow", "glow-material-you"},
         )
         self.assertEqual(
-            set(slots["effects"]["variants"]),
+            set(parts["effects"]["variants"]),
             {"default", "xray-blur"},
         )
 

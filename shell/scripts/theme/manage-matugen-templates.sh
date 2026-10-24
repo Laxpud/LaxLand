@@ -23,11 +23,11 @@ fi
 template_id=${1:-}
 [[ "$template_id" =~ ^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$ ]] || fail 'Use letters, numbers, dots, hyphens or underscores for the template ID'
 
-# Serialize registry writers without creating the user registry just to inspect it.
-mkdir -p -- "$NYXURI_SHELL_RUNTIME_HOME/temporary"
-exec 9>"$NYXURI_SHELL_RUNTIME_HOME/temporary/matugen-registry.lock"
+# Serialize Clavis writers without creating the user registry just to inspect it.
+mkdir -p -- "$CLAVIS_RUNTIME_HOME/temporary"
+exec 9>"$CLAVIS_RUNTIME_HOME/temporary/matugen-registry.lock"
 flock -x 9
-work_dir=$(mktemp -d "$NYXURI_SHELL_RUNTIME_HOME/temporary/matugen-manage.XXXXXX")
+work_dir=$(mktemp -d "$CLAVIS_RUNTIME_HOME/temporary/matugen-manage.XXXXXX")
 config_temp=''
 copied_path=''
 cleanup() {
@@ -55,7 +55,6 @@ commit_config() {
     # Editors do not take our lock: refuse an observed concurrent modification.
     if [[ "$config_existed" == true ]]; then
         cmp -s -- "$config_path" "$work_dir/original" || fail 'Registry changed; refresh and retry'
-        chmod --reference="$config_path" "$config_temp" || fail 'Unable to preserve registry permissions'
     else
         [[ ! -e "$config_path" && ! -L "$config_path" ]] || fail 'Registry changed; refresh and retry'
     fi

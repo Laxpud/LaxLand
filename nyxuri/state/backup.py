@@ -8,10 +8,15 @@ import tempfile
 from pathlib import Path
 from typing import List, Optional
 
-from nyxuri.system.env import Colors, copy_path, get_env, log_msg, register_temp_path
-from nyxuri.system.i18n import msg
-from nyxuri.system.ask import CheckboxEntry, CheckboxList, Menu, MenuItem, prompt_confirm
-from nyxuri.system.width import truncate_display
+from nyxuri.core import Colors
+from nyxuri.core import (
+    copy_path,
+    get_env,
+    log_msg,
+    register_temp_path,
+)
+from nyxuri.core import msg
+from nyxuri.tui import CheckboxEntry, CheckboxList, Menu, MenuItem, prompt_confirm, truncate_display
 
 
 _MANAGED_SNAPSHOT_RE = re.compile(
@@ -176,12 +181,8 @@ def list_backups() -> List[Path]:
     return backups
 
 
-def rollback_configs(target_arg: str = "", keep_custom: bool = False) -> bool:
-    """Restore configuration from a selected historical snapshot.
-
-    Default restores exact historical bytes (preserve_custom=False, issue #56).
-    Passing keep_custom=True explicitly retains current *__custom__* files.
-    """
+def rollback_configs(target_arg: str = "") -> bool:
+    """Restore configuration from a selected historical snapshot."""
     from nyxuri.deploy.atomic import atomic_replace_item
     from nyxuri.deploy.deploy import config_item_dest, discover_config_items
 
@@ -202,7 +203,7 @@ def rollback_configs(target_arg: str = "", keep_custom: bool = False) -> bool:
             MenuItem(label=_snapshot_label(idx, b))
             for idx, b in enumerate(backups, start=1)
         ]
-        items.append(MenuItem(label=msg("tui_choice_cancel"), style="subtle"))
+        items.append(MenuItem(label=msg("menu_opt0"), style="subtle"))
         choice = Menu("rollback_select_title", items, hint_key="rollback_select_hint", compact=True).run()
         if choice == len(items) - 1:
             print(msg("delete_cancelled"))
@@ -245,13 +246,10 @@ def rollback_configs(target_arg: str = "", keep_custom: bool = False) -> bool:
             log_msg("ERROR", f"Selected rollback snapshot item disappeared: {snap_item}")
             return False
 
-    if keep_custom:
-        print(msg("log_rollback_keep_custom"))
-
     for item in expected_items:
         snap_item = chosen_backup / item
         dest_item = config_item_dest(item)
-        if not atomic_replace_item(snap_item, dest_item, preserve_custom=keep_custom):
+        if not atomic_replace_item(snap_item, dest_item, preserve_custom=False):
             print(msg("log_deploy_config_failed", item), file=sys.stderr)
             log_msg("ERROR", f"Failed to restore snapshot item {snap_item}")
             return False
@@ -302,7 +300,7 @@ def delete_backup(target_arg: str = "") -> bool:
         print(msg("delete_confirm_many", len(selected)))
         for backup in selected:
             print(f"    {backup.name}")
-    if not prompt_confirm("delete_prompt", "n", destructive=True, context=[b.name for b in selected]):
+    if not prompt_confirm("delete_prompt", "n", destructive=True):
         print(msg("delete_cancelled"))
         return False
 

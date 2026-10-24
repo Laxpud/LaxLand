@@ -12,10 +12,8 @@ import json
 import sys
 from pathlib import Path
 
-from nyxuri.system.env import (
-    CLI_CMD,
-    PROJECT_NAME,
-    STORAGE_NAME,
+from nyxuri.core import CLI_CMD, PROJECT_NAME, STORAGE_NAME
+from nyxuri.core import (
     get_env,
     get_pics_dir,
     log_msg,
@@ -24,10 +22,8 @@ from nyxuri.system.env import (
     is_nyxuri_cli_symlink,
     clear_nyxuri_cli_symlink_marker,
 )
-from nyxuri.system.i18n import msg
-from nyxuri.system import ask
-from nyxuri.system.ask import CheckboxEntry, CheckboxList, prompt_confirm
-from nyxuri.system.ask import drain as drain_stdin
+from nyxuri.core import msg
+from nyxuri.tui import CheckboxEntry, CheckboxList, drain_stdin, prompt_confirm
 from nyxuri.state.backup import get_all_backups, rollback_configs
 
 
@@ -49,8 +45,7 @@ def uninstall_nyxuri(mode: str = "") -> bool:
     snapshot (folded into `nyxuri rollback`).
     """
     from nyxuri.deploy.deploy import config_item_dest, discover_config_items
-    from nyxuri.state import store
-    from nyxuri.deploy import catalog, engine
+    from nyxuri.kernel import ledger, registry, transaction
 
     env = get_env()
     items = discover_config_items()
@@ -71,19 +66,15 @@ def uninstall_nyxuri(mode: str = "") -> bool:
     elif mode in ("3", "--purge", "purge", "--all", "all"):
         mode = "all"
 
-    # --- KM3: plugin switches replace the module checkboxes. Enabled plugins
+    # --- KM3: unit switches replace the module checkboxes. Enabled units
     # with living-area side effects are offered through `off` (cascade off),
     # which vaults customs and wipes to white paper.
-    enabled_hooked = []
-    for uid in catalog.plugin_ids():
-        if (store.get_plugin(uid) or {}).get("state") != "enabled":
-            continue
-        try:
-            m = catalog.load_plugin(uid)
-        except Exception:
-            continue
-        if m.post_install or m.post_remove:
-            enabled_hooked.append(uid)
+    HOOK_UNITS = ("fcitx5-rime", "fish", "greeter", "noctalia")
+    enabled_hooked = [
+        uid for uid in HOOK_UNITS
+        if uid in registry.unit_ids()
+        and (ledger.get_unit(uid) or {}).get("state") == "enabled"
+    ]
 
     # --- Build checkbox entries (defaults = standard scope) ---
     entries = [
@@ -91,19 +82,19 @@ def uninstall_nyxuri(mode: str = "") -> bool:
         CheckboxEntry(key="configs", label=msg("uninstall_item_configs", len(items)), checked=True),
         CheckboxEntry(key="nyx_dir", label=msg("uninstall_item_nyx_dir"), checked=False),
         CheckboxEntry(key="archives", label=msg("uninstall_item_archives"), checked=False),
-        CheckboxEntry(key="wallpapers", label=msg("uninstall_item_wallpapers", get_pics_dir()), checked=False),
+        CheckboxEntry(key="wallpapers", label=msg("uninstall_item_wallpapers"), checked=False),
         CheckboxEntry(key="__sep_self__", label=msg("uninstall_group_self"), is_separator=True),
         CheckboxEntry(key="cli", label=msg("uninstall_item_cli"), checked=True),
         CheckboxEntry(key="state", label=msg("uninstall_item_state"), checked=False),
         CheckboxEntry(key="cache", label=msg("uninstall_item_cache"), checked=False),
     ]
-    plugin_entries = [
-        CheckboxEntry(key=f"plugin:{uid}", label=msg("uninstall_item_plugin", uid), checked=True)
+    unit_entries = [
+        CheckboxEntry(key=f"unit:{uid}", label=msg("uninstall_item_unit", uid), checked=True)
         for uid in enabled_hooked
     ]
-    if plugin_entries:
-        entries.append(CheckboxEntry(key="__sep_mod__", label=msg("uninstall_group_plugins"), is_separator=True))
-        entries.extend(plugin_entries)
+    if unit_entries:
+        entries.append(CheckboxEntry(key="__sep_mod__", label=msg("uninstall_group_units"), is_separator=True))
+        entries.extend(unit_entries)
 
     all_keys = [e.key for e in entries if not e.is_separator]
     default_keys = [e.key for e in entries if not e.is_separator and e.checked]
@@ -112,9 +103,9 @@ def uninstall_nyxuri(mode: str = "") -> bool:
     if mode == "all":
         selected = set(all_keys)
         archive_configs = False  # purge = delete, no archive
-        if ask.interactive():
+        if sys.stdin.isatty():
             print(msg("purge_warning"))
-            if not prompt_confirm("purge_prompt", "n", destructive=True, context=[msg("purge_warning")]):
+            if not prompt_confirm("purge_prompt", "n", destructive=True):
                 print(msg("purge_cancelled"))
                 return False
             print(msg("purge_start"))
@@ -148,33 +139,20 @@ def uninstall_nyxuri(mode: str = "") -> bool:
     # read_key), so stale \r would feed its password prompt as bad input.
     drain_stdin()
 
-    # 1. Enabled hook plugins FIRST — `off` vaults customs and wipes to white
-    #    paper (side-domain cleanup via each plugin's post_remove hook).
+    # 1. Enabled hook units FIRST — `off` vaults customs and wipes to white
+    #    paper (side-domain cleanup via each unit's post_remove hook).
     #    nyx_dir/state must outlive these.
-    need_sudo = False
     for uid in enabled_hooked:
-        if f"plugin:{uid}" in selected:
+        if f"unit:{uid}" in selected:
             try:
-                m = catalog.load_plugin(uid)
-                if m.requires_root or m.system_paths:
-                    need_sudo = True
-            except Exception:
-                pass
-    if need_sudo and not ask.ensure_sudo():
-        print(msg("err_sudo_aborted"))
-        return False
-
-    for uid in enabled_hooked:
-        if f"plugin:{uid}" in selected:
-            try:
-                steps = engine.plugin_off(uid, cascade=True)
+                steps = transaction.unit_off(uid, cascade=True)
                 if not all(s.ok for s in steps):
-                    log_msg("WARN", f"plugin off reported failure: {uid}")
+                    log_msg("WARN", f"unit off reported failure: {uid}")
                     print(msg("uninstall_failed", uid))
                     return False
                 print(msg("uninstall_module_done", uid))
             except Exception as e:
-                log_msg("WARN", f"plugin off failed for {uid}: {e}")
+                log_msg("WARN", f"unit off failed for {uid}: {e}")
                 print(msg("uninstall_failed", uid))
                 return False
 
@@ -195,19 +173,15 @@ def uninstall_nyxuri(mode: str = "") -> bool:
                     suffix += 1
         for item in items:
             p = config_item_dest(item)
-            if not (p.exists() or p.is_symlink()):
-                continue
-            if store.get_plugin(item) is None and archive_dir is None:
-                print(msg("uninstall_skip_unmanaged", item))
-                continue
-            if archive_dir is not None:
-                copy_path(p, archive_dir / item)
-            remove_path(p)
-            print(msg("log_remove_item", item))
+            if p.exists() or p.is_symlink():
+                if archive_dir is not None:
+                    copy_path(p, archive_dir / item)
+                remove_path(p)
+                print(msg("log_remove_item", item))
         if archive_dir is not None:
             print(msg("uninstall_archived", str(archive_dir)))
 
-    # 3. nyx_dir (~/.config/nyxuri/: snapshots, user forms, hooks) + legacy snapshots.
+    # 3. nyx_dir (~/.config/nyxuri/: snapshots, presets, active state, hooks) + legacy snapshots.
     if "nyx_dir" in selected:
         for backup in get_all_backups():
             remove_path(backup)

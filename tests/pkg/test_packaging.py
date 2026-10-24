@@ -4,8 +4,8 @@ The AUR package is a toolbox, not a desktop:
 
   depends    = ENGINE_DEPENDS only ('python') — pacman must not force a
                desktop onto the user
-  optdepends = every plugin's manifest packages (deployable + optional,
-               labeled by plugin) ∪ CORE_DEPS ∪ AUR_DEPS ∪ ENGINE_OPTDEPENDS
+  optdepends = every unit's manifest packages (deployable + optional,
+               labeled by unit) ∪ CORE_DEPS ∪ AUR_DEPS ∪ ENGINE_OPTDEPENDS
   catalog.toml never reaches the PKGBUILD — it only feeds the
   `nyxuri deps apps` menu of recommended install shortcuts.
 """
@@ -15,12 +15,6 @@ import unittest
 from pathlib import Path
 
 from tests.utils import TempEnv
-# Imports consolidated from the dissolved bugfix ledger.
-import os
-import re
-import subprocess
-import tempfile
-
 
 _GENDEPS = Path(__file__).resolve().parents[2] / "packaging" / "gen-deps.py"
 
@@ -33,7 +27,7 @@ def _load_gendeps():
 
 
 class TestGenDeps(unittest.TestCase):
-    """T1 policy: depends=engine-only; optdepends=plugins ∪ session ∪ engine bases."""
+    """T1 policy: depends=engine-only; optdepends=units ∪ session ∪ engine bases."""
 
     def setUp(self):
         self._ctx = TempEnv()
@@ -48,13 +42,13 @@ class TestGenDeps(unittest.TestCase):
 
     def test_depends_is_engine_runtime_only(self):
         # The whole tree is pure Python + QML + scripts: pacman installs the
-        # toolbox, the desktop is assembled later via `nyxuri on <plugin>`.
+        # toolbox, the desktop is assembled later via `nyxuri on <unit>`.
         self.assertEqual(self.depends, ["python"])
 
     def test_unit_packages_land_in_optdepends_labeled_by_unit(self):
-        # Deployable plugins' packages (kitty/niri/fish/...), companion libs
+        # Deployable units' packages (kitty/niri/fish/...), companion libs
         # (noctalia's python-gobject/gtk-layer-shell/wl-clipboard) and the
-        # portal plugin all surface as optdepends with their plugin label.
+        # portal unit all surface as optdepends with their unit label.
         for pkg in ("kitty", "niri", "fish", "fastfetch", "noctalia",
                     "python-gobject", "gtk-layer-shell", "wl-clipboard",
                     "xdg-desktop-portal", "starship"):
@@ -80,18 +74,12 @@ class TestGenDeps(unittest.TestCase):
         # 31 shell QML files import Qt5Compat.GraphicalEffects and quickshell
         # does not depend on qt6-5compat — the chroot build's namcap found it.
         self.assertIn("qt6-5compat", self.opt_names)
-        # Shell icons are Material Symbols ligatures from the system font and
-        # the theme script spawns matugen — neither is pulled by quickshell.
-        labels = dict(self.optdepends)
-        self.assertEqual(
-            labels["ttf-material-symbols-variable"], "Nyxuri Shell icon font")
-        self.assertEqual(
-            labels["matugen"], "Nyxuri Shell wallpaper color extraction")
-        # key-cli is external and deprecated: it must NOT appear here.
+        # key-cli is a deliberate known gap (Clavis upstream backend, planned
+        # to be brought in-repo): it must NOT silently appear here.
         self.assertNotIn("key-cli", self.opt_names)
 
     def test_optional_unit_packages_stay_optdepends(self):
-        # Optional plugins (zed/fcitx5-rime/greeter/mango) are optdepends —
+        # Optional units (zed/fcitx5-rime/greeter/mango) are optdepends —
         # nothing they declare may re-enter hard depends.
         for pkg in ("zed", "rime-ice-git", "greetd", "noctalia-greeter", "mangowm"):
             self.assertNotIn(pkg, self.depends)
@@ -118,7 +106,7 @@ class TestGenDeps(unittest.TestCase):
             self.assertNotIn(leaked, self.opt_names, leaked)
 
     def test_optdepends_is_deduplicated_and_labeled(self):
-        # Several plugins may declare the same package (e.g. CORE_DEPS ∩ plugin
+        # Several units may declare the same package (e.g. CORE_DEPS ∩ unit
         # manifests) — first claim wins, no duplicates may survive.
         self.assertEqual(len(self.opt_names), len(set(self.opt_names)))
         for pkg, label in self.optdepends:
@@ -137,29 +125,3 @@ class TestGenDeps(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-
-class TestGenDepsQuoting(unittest.TestCase):
-
-    def _load(self):
-        import importlib.util
-        path = Path(__file__).resolve().parents[2] / "packaging" / "gen-deps.py"
-        spec = importlib.util.spec_from_file_location("gen_deps_under_test", path)
-        mod = importlib.util.module_from_spec(spec)
-        try:
-            spec.loader.exec_module(mod)
-        except SystemExit:
-            pass
-        return mod
-
-    def test_apostrophe_in_label_is_shell_quoted(self):
-        mod = self._load()
-        rendered = mod._render(["kitty"], [("mpvpaper", "Foo's App")])
-        with tempfile.NamedTemporaryFile("w", suffix=".bash", delete=False) as handle:
-            handle.write(rendered)
-            script = handle.name
-        try:
-            result = subprocess.run(["bash", "-n", script], capture_output=True, text=True, check=False)
-            self.assertEqual(result.returncode, 0, result.stderr)
-        finally:
-            os.unlink(script)

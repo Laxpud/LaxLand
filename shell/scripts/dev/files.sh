@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Shared file selection. Callers set repo_root and cd there before using paths.
-nyxuri_files() {
+clavis_files() {
     local scope=$1 file
     if [[ ${scope} == all ]]; then
         git ls-files --cached --others --exclude-standard -z
@@ -13,19 +13,17 @@ nyxuri_files() {
     done | sort -zu
 }
 
-nyxuri_qml_files() {
+clavis_qml_files() {
     local scope=$1 file
     while IFS= read -r -d '' file; do
         case ${file} in
-            # */vendor/*: vendored upstream baselines (B0) keep their original
-            # formatting; gates resume once promoted out of vendor/ (B5).
-            build/*|generated/*|third-party/*|vendor/*|*/vendor/*) continue ;;
+            build/*|generated/*|third-party/*|vendor/*) continue ;;
             *.qml) [[ ! -f ${file} ]] || printf '%s\0' "${file}" ;;
         esac
-    done < <(nyxuri_files "${scope}")
+    done < <(clavis_files "${scope}")
 }
 
-nyxuri_qt_tool() {
+clavis_qt_tool() {
     local name=$1 override=$2 candidate version
     local candidates=("/usr/lib/qt6/bin/${name}" "${name}6" "${name}-qt6" "${name}")
     [[ -z ${override} ]] || candidates=("${override}")

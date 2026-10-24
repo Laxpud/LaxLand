@@ -26,7 +26,7 @@ require() {
 }
 
 # Keep successful output short, retain full failed diagnostics on disk.
-log_dir=$(mktemp -d "${TMPDIR:-/tmp}/nyxuri-check.XXXXXX")
+log_dir=$(mktemp -d "${TMPDIR:-/tmp}/clavis-check.XXXXXX")
 keep_logs=false
 trap 'status=$?; if (( status == 0 )) && ! ${keep_logs}; then rm -rf -- "${log_dir}"; else printf "check: logs: %s\n" "${log_dir}" >&2; fi' EXIT
 step() {
@@ -54,13 +54,13 @@ step() {
 }
 
 step whitespace git diff --check HEAD
-mapfile -d '' -t files < <(nyxuri_files "${scope}")
+mapfile -d '' -t files < <(clavis_files "${scope}")
 shell_files=() python_files=()
 qml=false
 catalog=false
 for file in "${files[@]}"; do
     case ${file} in
-        plugins/*/manifest.toml|plugins/settings/*.qml|scripts/system/niri-actions.json|services/PluginManifest.js|services/PluginRegistry.qml|tests/test_search_catalog.py) catalog=true ;;
+        units/settings/settings-routes.json|units/settings/generated/SearchCatalog.js|units/settings/*.qml|scripts/system/niri-actions.json|scripts/dev/generate-search-catalog.py|tests/test_search_catalog.py) catalog=true ;;
     esac
     [[ -f ${file} ]] || continue
     case ${file} in
@@ -86,16 +86,15 @@ if (( ${#python_files[@]} )); then
     step python-syntax python3 -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, "exec") for p in sys.argv[1:]]' "${python_files[@]}"
 fi
 # Existing black-box script tests need no CMake/native build.
-tests_dir="${repo_root}/../tests/shell"
 for test_name in niri_cursor_config manage_niri_effects matugen_registry; do
     run_test=false
     [[ ${scope} != all ]] || run_test=true
     for file in "${files[@]}"; do
         case "${test_name}:${file}" in
-            niri_cursor_config:scripts/theme/write-niri-cursor-config.sh|niri_cursor_config:../tests/shell/test_niri_cursor_config.sh|\
-            manage_niri_effects:scripts/system/manage-niri-effects.sh|manage_niri_effects:../tests/shell/test_manage_niri_effects.sh|\
-            matugen_registry:scripts/theme/*|matugen_registry:scripts/lib/matugen-registry.sh|matugen_registry:../tests/shell/test_matugen_registry.sh|\
-            *:../tests/shell/fixtures/mock-niri) run_test=true ;;
+            niri_cursor_config:scripts/theme/write-niri-cursor-config.sh|niri_cursor_config:tests/test_niri_cursor_config.sh|\
+            manage_niri_effects:scripts/system/manage-niri-effects.sh|manage_niri_effects:tests/test_manage_niri_effects.sh|\
+            matugen_registry:scripts/theme/*|matugen_registry:scripts/lib/matugen-registry.sh|matugen_registry:tests/test_matugen_registry.sh|\
+            *:scripts/lib/clavis-paths.sh|*:scripts/system/manage-niri-fragment.sh|*:tests/fixtures/mock-niri) run_test=true ;;
         esac
     done
     if ${run_test}; then
@@ -103,11 +102,12 @@ for test_name in niri_cursor_config manage_niri_effects matugen_registry; do
             require matugen matugen
             require jq jq
         fi
-        step "${test_name}" bash "${tests_dir}/test_${test_name}.sh"
+        step "${test_name}" bash "tests/test_${test_name}.sh"
     fi
 done
 if ${catalog}; then
-    step settings-schema python3 "${tests_dir}/test_search_catalog.py"
+    step search-catalog python3 "${script_dir}/generate-search-catalog.py"
+    step search-catalog-contracts python3 tests/test_search_catalog.py
 fi
 if ${qml}; then
     lint_args=()
@@ -117,7 +117,7 @@ if ${qml}; then
     step lifecycle-audit python3 "${script_dir}/audit-lifecycle.py" "${audit_args[@]}"
 fi
 if [[ ${scope} == all ]] || [[ " ${python_files[*]:-} " =~ audit-lifecycle.py ]]; then
-    step lifecycle-audit-tests env PYTHONPATH="${repo_root}/.." python3 -m unittest tests.shell.test_lifecycle_audit
+    step lifecycle-audit-tests python3 -m unittest tests/test_lifecycle_audit.py
 fi
 if [[ ${scope} == all ]]; then
     step categorized-tests python3 "${script_dir}/run-tests.py" --all

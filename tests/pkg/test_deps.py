@@ -1,17 +1,88 @@
-"""Behavior contracts for deps: package mapping via the transaction installer, mpvpaper detection via pacman -Qi."""
-
+"""Behavior contracts for deps: package name mapping, mpvpaper detection via pacman -Qi."""
 
 import unittest
 from pathlib import Path
 from unittest.mock import patch, MagicMock
 
 from tests.utils import TempEnv
-# Imports consolidated from the dissolved bugfix ledger.
-import contextlib
-import io
-import subprocess
-import sys
 
+
+class TestOptionalAppPackageMapping(unittest.TestCase):
+    """Optional apps must map to correct package names before installation."""
+
+    def setUp(self):
+        self._ctx = TempEnv()
+        self._ctx.__enter__()
+
+    def tearDown(self):
+        self._ctx.__exit__()
+
+    def test_missioncenter_maps_to_mission_center(self):
+        """missioncenter key must install 'mission-center' package (hyphen difference)."""
+        from nyxuri.pkg.deps import install_optional_apps
+
+        captured_cmds = []
+
+        def fake_run(cmd, **kwargs):
+            captured_cmds.append(cmd)
+            return MagicMock(returncode=0)
+
+        with patch("subprocess.run", side_effect=fake_run):
+            with patch("nyxuri.pkg.preferred_manager", return_value="pacman"):
+                with patch("nyxuri.pkg.deps.aur_helper_usable", return_value=None):
+                    with patch("nyxuri.pkg.deps.ensure_aur_helper", return_value=None):
+                        with patch("shutil.which", return_value=None):
+                            with patch("builtins.print"):
+                                install_optional_apps(["missioncenter"])
+
+        # Should have installed mission-center (with hyphen), not missioncenter
+        install_cmd = captured_cmds[0]
+        self.assertIn("mission-center", install_cmd,
+                      "missioncenter must be mapped to 'mission-center' package")
+        self.assertNotIn("missioncenter", [a for a in install_cmd if a == "missioncenter"],
+                         "Raw 'missioncenter' key must not be passed to pacman")
+
+    def test_fcitx5_rime_installs_full_suite(self):
+        """fcitx5-rime must install fcitx5 core + gtk + qt + configtool + rime + rime-ice-git."""
+        from nyxuri.pkg.deps import install_optional_apps
+
+        captured_cmds = []
+
+        def fake_run(cmd, **kwargs):
+            captured_cmds.append(cmd)
+            return MagicMock(returncode=0)
+
+        with patch("subprocess.run", side_effect=fake_run):
+            with patch("nyxuri.pkg.preferred_manager", return_value="paru"):
+                with patch("nyxuri.pkg.deps.aur_helper_usable", return_value="paru"):
+                    with patch("shutil.which", return_value="/usr/bin/fcitx5"):
+                        with patch("builtins.print"):
+                            install_optional_apps(["fcitx5-rime"])
+
+        # Find the repo packages command
+        repo_cmd = captured_cmds[0]
+        for pkg in ["fcitx5", "fcitx5-gtk", "fcitx5-qt", "fcitx5-configtool", "fcitx5-rime"]:
+            self.assertIn(pkg, repo_cmd, f"{pkg} must be in the install command")
+
+        # Find the AUR packages command
+        aur_cmd = captured_cmds[1]
+        self.assertIn("rime-ice-git", aur_cmd, "rime-ice-git must be installed from AUR")
+
+    def test_installer_does_not_activate_units(self):
+        """Installing packages neither activates a unit nor runs its hooks."""
+        from nyxuri.pkg.deps import install_optional_apps
+
+        with patch("subprocess.run", return_value=MagicMock(returncode=0)):
+            with patch("nyxuri.pkg.preferred_manager", return_value="paru"):
+                with patch("nyxuri.pkg.deps.aur_helper_usable", return_value="paru"):
+                    with patch("shutil.which", return_value="/usr/bin/fcitx5"):
+                        with patch("nyxuri.kernel.transaction._run_unit_hook") as mock_hook, \
+                             patch("nyxuri.kernel.transaction.unit_on") as mock_on:
+                            with patch("builtins.print"):
+                                install_optional_apps(["fcitx5-rime"])
+
+                        mock_hook.assert_not_called()
+                        mock_on.assert_not_called()
 
 
 class TestMpvpaperDetection(unittest.TestCase):
@@ -26,7 +97,7 @@ class TestMpvpaperDetection(unittest.TestCase):
 
     def test_uses_pacman_qi_not_binary_version(self):
         """check_mpvpaper_leak should use pacman -Qi, not mpvpaper --version."""
-        from nyxuri.system.pkg import check_mpvpaper_leak
+        from nyxuri.pkg.deps import check_mpvpaper_leak
 
         captured_cmds = []
 
@@ -45,7 +116,7 @@ class TestMpvpaperDetection(unittest.TestCase):
 
         with patch("shutil.which", side_effect=lambda x: f"/usr/bin/{x}" if x in ("pacman", "mpvpaper") else None):
             with patch("subprocess.run", side_effect=fake_run):
-                with patch("nyxuri.system.pkg.prompt_confirm", return_value=False):
+                with patch("nyxuri.pkg.deps.prompt_confirm", return_value=False):
                     with patch("builtins.print"):
                         check_mpvpaper_leak()
 
@@ -61,7 +132,7 @@ class TestMpvpaperDetection(unittest.TestCase):
 
     def test_git_version_short_circuits(self):
         """If mpvpaper-git is installed, should report OK and not check regular version."""
-        from nyxuri.system.pkg import check_mpvpaper_leak
+        from nyxuri.pkg.deps import check_mpvpaper_leak
 
         captured_cmds = []
 
@@ -87,31 +158,19 @@ class TestMpvpaperDetection(unittest.TestCase):
 
 
 class TestFlatpakApps(unittest.TestCase):
-    """Flatpak apps must install via the flatpak CLI; IDs never touch pacman.
-
-    供给菜单已处决——契约走事务安装器 ``plugin_package_installer``（on 路径）。
-    """
+    """Flatpak apps must install via the flatpak CLI; IDs never touch pacman."""
 
     def setUp(self):
         self._ctx = TempEnv()
         self._ctx.__enter__()
-        configs = self._ctx.home / "configs-src"
-        configs.mkdir(exist_ok=True)
-        plugin = configs / "someflatpak"
-        plugin.mkdir()
-        (plugin / "manifest.toml").write_text(
-            'schemaVersion = 1\nid = "someflatpak"\nkinds = ["config"]\n'
-            'packages = []\npackages_flatpak = ["com.example.App"]\n', encoding="utf-8"
-        )
-        self._ctx.env.plugins_src = configs
+        import nyxuri.pkg.deps as deps_mod
 
     def tearDown(self):
         self._ctx.__exit__()
 
     def test_flatpak_ids_never_leak_into_pacman(self):
-        """pacman gets only 'flatpak'; the ID goes to the flatpak CLI."""
-        from nyxuri.system.pkg import FLATHUB_REMOTE_URL
-        from nyxuri.system.pkg import plugin_package_installer
+        """Selecting qq+wechat: pacman gets only 'flatpak'; IDs go to the flatpak CLI."""
+        from nyxuri.pkg.deps import FLATHUB_REMOTE_URL, install_optional_apps
 
         captured_cmds = []
 
@@ -120,17 +179,18 @@ class TestFlatpakApps(unittest.TestCase):
             return MagicMock(returncode=0)
 
         with patch("subprocess.run", side_effect=fake_run):
-            with patch("nyxuri.system.pkg.preferred_manager", return_value="pacman"):
-                with patch("nyxuri.system.pkg.aur_helper_usable", return_value=None):
-                    with patch("nyxuri.system.pkg.ensure_aur_helper", return_value=None):
+            with patch("nyxuri.pkg.preferred_manager", return_value="pacman"):
+                with patch("nyxuri.pkg.deps.aur_helper_usable", return_value=None):
+                    with patch("nyxuri.pkg.deps.ensure_aur_helper", return_value=None):
                         with patch("shutil.which", side_effect=lambda x: "/usr/bin/flatpak" if x == "flatpak" else None):
                             with patch("builtins.print"):
-                                plugin_package_installer("someflatpak", ["com.example.App"])
+                                install_optional_apps(["qq", "wechat"])
 
         repo_cmds = [c for c in captured_cmds if c[:2] == ["sudo", "pacman"]]
         self.assertEqual(len(repo_cmds), 1, "exactly one repo batch expected")
         self.assertIn("flatpak", repo_cmds[0], "flatpak runtime must be provisioned")
-        self.assertNotIn("com.example.App", repo_cmds[0], "flatpak ID must not reach pacman")
+        for leaked in ("qq", "wechat", "com.qq.QQ", "com.tencent.WeChat"):
+            self.assertNotIn(leaked, repo_cmds[0], f"{leaked} must not reach pacman")
 
         remote_cmds = [c for c in captured_cmds if c[:2] == ["flatpak", "remote-add"]]
         self.assertEqual(
@@ -141,15 +201,15 @@ class TestFlatpakApps(unittest.TestCase):
         install_cmds = [c for c in captured_cmds if c[:2] == ["flatpak", "install"]]
         self.assertEqual(
             install_cmds,
-            [["flatpak", "install", "--system", "--noninteractive", "flathub", "com.example.App"]],
+            [["flatpak", "install", "--system", "--noninteractive", "flathub", "com.qq.QQ", "com.tencent.WeChat"]],
         )
 
-        import nyxuri.system.pkg as pkg_mod
-        self.assertFalse(hasattr(pkg_mod, "_FLATPAK_LIST_CACHE"))
+        import nyxuri.pkg.deps as deps_mod
+        self.assertFalse(hasattr(deps_mod, "_FLATPAK_LIST_CACHE"))
 
     def test_missing_flatpak_binary_skips_flatpak_cli(self):
         """Without the flatpak binary the runtime is still provisioned, but no CLI call."""
-        from nyxuri.system.pkg import plugin_package_installer
+        from nyxuri.pkg.deps import install_optional_apps
 
         captured_cmds = []
 
@@ -158,12 +218,12 @@ class TestFlatpakApps(unittest.TestCase):
             return MagicMock(returncode=0)
 
         with patch("subprocess.run", side_effect=fake_run):
-            with patch("nyxuri.system.pkg.preferred_manager", return_value="pacman"):
-                with patch("nyxuri.system.pkg.aur_helper_usable", return_value=None):
-                    with patch("nyxuri.system.pkg.ensure_aur_helper", return_value=None):
+            with patch("nyxuri.pkg.preferred_manager", return_value="pacman"):
+                with patch("nyxuri.pkg.deps.aur_helper_usable", return_value=None):
+                    with patch("nyxuri.pkg.deps.ensure_aur_helper", return_value=None):
                         with patch("shutil.which", return_value=None):
                             with patch("builtins.print"):
-                                plugin_package_installer("someflatpak", ["com.example.App"])
+                                install_optional_apps(["spotify"])
 
         self.assertFalse(
             any(c[:2] == ["flatpak", "install"] for c in captured_cmds),
@@ -174,7 +234,7 @@ class TestFlatpakApps(unittest.TestCase):
 
     def test_flatpak_detection_uses_list_columns(self):
         """Detection probes `flatpak list --system --app --columns=application` with LC_ALL=C."""
-        from nyxuri.system.pkg import DependencyProbe
+        from nyxuri.pkg.detection import DependencyProbe
         probe = DependencyProbe()
 
         captured_cmds = []
@@ -186,7 +246,7 @@ class TestFlatpakApps(unittest.TestCase):
             return result
 
         with patch("shutil.which", return_value="/usr/bin/flatpak"):
-            with patch("nyxuri.system.pkg.timed_run", side_effect=fake_timed_run):
+            with patch("nyxuri.pkg.detection.timed_run", side_effect=fake_timed_run):
                 self.assertTrue("com.qq.QQ" in probe.flatpaks)
                 self.assertFalse("com.tencent.WeChat" in probe.flatpaks)
 
@@ -207,7 +267,7 @@ class TestAurBootstrapFailsClosed(unittest.TestCase):
         self._ctx.__exit__()
 
     def test_missing_repo_package_never_builds_from_aur(self):
-        from nyxuri.system.pkg import ensure_aur_helper
+        from nyxuri.pkg.deps import ensure_aur_helper
 
         commands = []
 
@@ -219,8 +279,8 @@ class TestAurBootstrapFailsClosed(unittest.TestCase):
             return result
 
         with patch("subprocess.run", side_effect=fake_run), \
-             patch("nyxuri.system.pkg.aur_helper_usable", return_value=None), \
-             patch("nyxuri.system.pkg.prompt_confirm", return_value=True), \
+             patch("nyxuri.pkg.deps.aur_helper_usable", return_value=None), \
+             patch("nyxuri.pkg.deps.prompt_confirm", return_value=True), \
              patch("shutil.which", side_effect=lambda name: "/usr/bin/pacman" if name == "pacman" else None), \
              patch("builtins.print"):
             self.assertIsNone(ensure_aur_helper())
@@ -237,15 +297,15 @@ class TestAurHelperCacheInvalidation(unittest.TestCase):
     def setUp(self):
         self._ctx = TempEnv()
         self._ctx.__enter__()
-        import nyxuri.system.pkg as deps_mod
+        import nyxuri.pkg.deps as deps_mod
 
     def tearDown(self):
-        import nyxuri.system.pkg as deps_mod
+        import nyxuri.pkg.deps as deps_mod
         self._ctx.__exit__()
 
     def test_freshly_installed_paru_is_rediscovered_not_uninstalled(self):
-        import nyxuri.system.pkg as deps_mod
-        from nyxuri.system.pkg import ensure_aur_helper
+        import nyxuri.pkg.deps as deps_mod
+        from nyxuri.pkg.deps import ensure_aur_helper
 
         state = {"installed": False}
         removed = []
@@ -271,8 +331,8 @@ class TestAurHelperCacheInvalidation(unittest.TestCase):
             return result
 
         with patch("shutil.which", side_effect=fake_which), \
-             patch("nyxuri.system.pkg.subprocess.run", side_effect=fake_run), \
-             patch("nyxuri.system.pkg.prompt_confirm", return_value=True), \
+             patch("nyxuri.pkg.subprocess.run", side_effect=fake_run), \
+             patch("nyxuri.pkg.deps.prompt_confirm", return_value=True), \
              patch("builtins.print"):
             self.assertEqual(ensure_aur_helper(), "paru")
 
@@ -281,26 +341,3 @@ class TestAurHelperCacheInvalidation(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-
-def _quiet(fn, *args, **kwargs):
-    with contextlib.redirect_stdout(io.StringIO()):
-        return fn(*args, **kwargs)
-
-
-class TestDepsMenuReportsFailure(unittest.TestCase):
-
-    def test_failed_install_propagates(self):
-        import nyxuri.system.pkg as deps
-        with TempEnv():
-            with patch.object(deps.CheckboxList, "run", return_value=["fish"]), \
-                 patch.object(deps, "install_selected_deps", return_value=False), \
-                 patch.object(deps.sys.stdin, "isatty", return_value=True):
-                self.assertFalse(_quiet(deps.run_dep_menu_loop))
-
-    def test_empty_selection_is_success(self):
-        import nyxuri.system.pkg as deps
-        with TempEnv():
-            with patch.object(deps.CheckboxList, "run", return_value=[]), \
-                 patch.object(deps.sys.stdin, "isatty", return_value=True):
-                self.assertTrue(_quiet(deps.run_dep_menu_loop))
