@@ -1,6 +1,5 @@
 import QtQuick
 import qs.commons
-import qs.ui
 
 Column {
     id: root
@@ -11,7 +10,13 @@ Column {
     property bool hourMarksEnabled: false
     property color color: "transparent"
     readonly property int hour12: ((root.hour24 + 11) % 12) + 1
-    readonly property var values: root.useTwelveHourClock ? [String(root.hour12).padStart(2, "0"), String(root.minute).padStart(2, "0"), root.hour24 >= 12 ? "PM" : "AM"] : [String(root.hour24).padStart(2, "0"), String(root.minute).padStart(2, "0")]
+    readonly property var values: root.useTwelveHourClock ? [String(root.hour12).padStart(2, "0"), String(
+                                                                 root.minute).padStart(2, "0"), root.hour24
+                                                             >= 12 ? "PM" : "AM"] : [String(
+                                                                                         root.hour24).padStart(
+                                                                                         2, "0"), String(
+                                                                                         root.minute).padStart(
+                                                                                         2, "0")]
 
     spacing: -16
 
@@ -25,7 +30,6 @@ Column {
             readonly property real targetSize: root.hourMarksEnabled ? (period ? 20 : 40) : (period ? 26 : 68)
 
             anchors.horizontalCenter: parent.horizontalCenter
-            renderType: Fonts.renderType === Text.CurveRendering ? Text.CurveRendering : Text.QtRendering
             text: modelData
             color: root.color
             font.family: Fonts.expressive
@@ -33,8 +37,10 @@ Column {
             font.weight: Font.Bold
 
             Behavior on font.pixelSize {
-                M3SpatialAnim {
-                    speed: M3Motion.fast
+                NumberAnimation {
+                    duration: Appearance.animation.standardSmall.duration
+                    easing.type: Appearance.animation.standardSmall.type
+                    easing.bezierCurve: Appearance.animation.standardSmall.bezierCurve
                 }
             }
         }

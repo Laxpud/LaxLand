@@ -28,8 +28,6 @@ def read_bar_file(name: str) -> str:
         return f.read()
 
 
-@unittest.skipUnless(os.path.isfile(os.path.join(BAR_DIR, "SystemIconSlot.qml")),
-                     "SystemIconSlot was replaced by the BarCapsule system-icon pipeline")
 class SystemIconSlotContractTest(unittest.TestCase):
     """SystemIconSlot 26↔54px expansion skeleton & 150ms intent delay."""
 
@@ -92,8 +90,6 @@ class SystemIconSlotContractTest(unittest.TestCase):
         self.assertIn("signal wheeled(real delta)", self.slot)
 
 
-@unittest.skipUnless(os.path.isfile(os.path.join(BAR_DIR, "SystemIcons.qml")),
-                     "SystemIcons was replaced by the BarCapsule system-icon pipeline")
 class SystemIconsWiringContractTest(unittest.TestCase):
     """SystemIcons slots wire dataText according to D-2 decision."""
 

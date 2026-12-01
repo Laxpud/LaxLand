@@ -41,7 +41,6 @@ Singleton {
     readonly property bool showLayoutPopup: root.showPopup && (Config.options?.bar?.keyboardIndicators?.popup?.layout ?? true)
     readonly property bool showCapsPopup: root.showPopup && (Config.options?.bar?.keyboardIndicators?.popup?.caps ?? true)
     readonly property bool showNumPopup: root.showPopup && (Config.options?.bar?.keyboardIndicators?.popup?.num ?? false)
-    readonly property bool showSubmapPopup: root.showPopup
     readonly property bool showLayoutPanel: root.showPanel && (Config.options?.bar?.keyboardIndicators?.panel?.layout ?? true)
     readonly property bool showCapsPanel: root.showPanel && (Config.options?.bar?.keyboardIndicators?.panel?.caps ?? true)
     readonly property bool showNumPanel: root.showPanel && (Config.options?.bar?.keyboardIndicators?.panel?.num ?? false)
@@ -49,17 +48,15 @@ Singleton {
     readonly property bool hasMultipleLayouts: KeyboardLayoutService.hasMultipleLayouts
     readonly property string currentLayoutName: KeyboardLayoutService.currentLayoutName
     readonly property string currentLayoutCode: KeyboardLayoutService.currentLayoutCode
-    readonly property string submap: CompositorDriver.keyboardSubmap
     readonly property string capsMaterialIcon: "keyboard_capslock"
     readonly property string numMaterialIcon: "dialpad"
-    readonly property string popupMaterialIcon: root.popupKind === "layout" ? "language" : root.popupKind === "caps" ? root.capsMaterialIcon : root.popupKind === "submap" ? "keyboard" : root.numMaterialIcon
+    readonly property string popupMaterialIcon: root.popupKind === "layout" ? "language" : root.popupKind === "caps" ? root.capsMaterialIcon : root.numMaterialIcon
     readonly property string currentLayoutCodeInline: root.abbreviateLayoutCode(root.currentLayoutCode, " ")
     readonly property string currentLayoutCodeMultiline: root.abbreviateLayoutCode(root.currentLayoutCode, "\n")
     readonly property bool layoutVisible: root.showLayoutPanel && root.hasMultipleLayouts && root.currentLayoutCode.length > 0
     readonly property bool capsLockVisible: root.showCapsPanel && root.capsLock
     readonly property bool numLockVisible: root.showNumPanel && root.numLock
-    readonly property bool submapVisible: root.showPanel && root.submap.length > 0
-    readonly property bool hasPanelIndicators: root.layoutVisible || root.capsLockVisible || root.numLockVisible || root.submapVisible
+    readonly property bool hasPanelIndicators: root.layoutVisible || root.capsLockVisible || root.numLockVisible
 
     function abbreviateLayoutCode(fullCode, separator) {
         if (!fullCode || !fullCode.length)
@@ -95,8 +92,6 @@ Singleton {
             return;
         if (kind === "num" && !root.showNumPopup)
             return;
-        if (kind === "submap" && !root.showSubmapPopup)
-            return;
         root.popupKind = kind;
         root.popupActive = active;
         root.popupText = text;
@@ -115,12 +110,6 @@ Singleton {
         if (!root.hasMultipleLayouts || !root.currentLayoutName.length)
             return;
         root._setPopup("layout", true, root.currentLayoutName);
-    }
-
-    function _emitSubmapPopup() {
-        if (!root.submap.length)
-            return;
-        root._setPopup("submap", true, root.submap);
     }
 
     function _hasKnownState(paths, states) {
@@ -321,14 +310,6 @@ Singleton {
                 return;
             root._knownLayoutName = root.currentLayoutName;
             root._emitLayoutPopup();
-        }
-    }
-
-    Connections {
-        target: CompositorDriver
-
-        function onKeyboardSubmapChanged() {
-            root._emitSubmapPopup();
         }
     }
 

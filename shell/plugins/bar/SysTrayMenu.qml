@@ -19,7 +19,6 @@ PopupWindow {
     property string trayItemId: ""
     property real popupBackgroundMargin: 0
     property bool opened: false
-    property bool menuOpen: false
     property bool registeredContextMenu: false
 
     signal menuClosed
@@ -50,7 +49,6 @@ PopupWindow {
 
     function open() {
         root.opened = true;
-        root.menuOpen = true;
         root.visible = true;
         if (!root.registeredContextMenu) {
             GlobalStates.activeContextMenuCount++;
@@ -63,7 +61,6 @@ PopupWindow {
         if (!root.opened)
             return;
         root.opened = false;
-        root.menuOpen = false;
         if (root.registeredContextMenu) {
             GlobalStates.activeContextMenuCount = Math.max(0, GlobalStates.activeContextMenuCount - 1);
             root.registeredContextMenu = false;
@@ -79,13 +76,7 @@ PopupWindow {
     }
 
     function close() {
-        if (!root.menuOpen) {
-            root.visible = false;
-            return;
-        }
-        root.menuOpen = false;
-        if (!M3Motion.enabled)
-            root.visible = false;
+        root.visible = false;
     }
 
     PanelWindow {
@@ -115,8 +106,14 @@ PopupWindow {
                 stackView.pop();
         }
 
-        M3RevealContainer {
-            id: menuReveal
+        StyledRectangularShadow {
+            target: popupBackground
+            opacity: popupBackground.opacity
+        }
+
+        Rectangle {
+            id: popupBackground
+            readonly property real padding: 4
             anchors {
                 left: parent.left
                 right: parent.right
@@ -125,73 +122,57 @@ PopupWindow {
                 bottom: root.barVertical ? undefined : root.barAtEnd ? parent.bottom : undefined
                 margins: root.padding
             }
-            implicitWidth: popupBackground.implicitWidth
-            implicitHeight: popupBackground.implicitHeight
-            open: root.menuOpen
-            originEdge: root.barAxes.position
-            revealMode: "grow"
-            speed: M3Motion.fast
-            collapsedScale: 0.94
-            onClosed: {
-                if (!root.menuOpen)
-                    root.visible = false;
+
+            // B9.6: the zzz/angel/inir skin branches read tokens that do not
+            // exist on Nyxuri's Appearance (undefined constant-false); the
+            // resolved end4 defaults are the only live path.
+            color: Appearance.colors.colLayer0
+            radius: Appearance.rounding.windowRounding
+            border.width: 1
+            border.color: Appearance.colors.colLayer0Border
+            clip: true
+
+            opacity: 0
+            Component.onCompleted: opacity = 1
+            implicitWidth: stackView.implicitWidth + popupBackground.padding * 2
+            implicitHeight: stackView.implicitHeight + popupBackground.padding * 2
+
+            Behavior on opacity {
+                animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
+            }
+            Behavior on implicitHeight {
+                animation: Appearance.animation.elementResize.numberAnimation.createObject(this)
+            }
+            Behavior on implicitWidth {
+                animation: Appearance.animation.elementResize.numberAnimation.createObject(this)
             }
 
-            StyledRectangularShadow {
-                target: popupBackground
-            }
-
-            Rectangle {
-                id: popupBackground
-                readonly property real padding: 4
-                anchors.fill: parent
-
-                // B9.6: the zzz/angel/inir skin branches read tokens that do not
-                // exist on Nyxuri's Appearance (undefined constant-false); the
-                // resolved end4 defaults are the only live path.
-                color: Appearance.colors.colLayer0
-                radius: Appearance.rounding.windowRounding
-                border.width: 1
-                border.color: Appearance.colors.colLayer0Border
-                clip: true
-
-                implicitWidth: stackView.implicitWidth + popupBackground.padding * 2
-                implicitHeight: stackView.implicitHeight + popupBackground.padding * 2
-
-                Behavior on implicitHeight {
-                    M3SpatialAnim {
-                        speed: M3Motion.fast
-                    }
+            StackView {
+                id: stackView
+                anchors {
+                    fill: parent
+                    margins: popupBackground.padding
                 }
-                Behavior on implicitWidth {
-                    M3SpatialAnim {
-                        speed: M3Motion.fast
-                    }
-                }
+                pushEnter: NoAnim {}
+                pushExit: NoAnim {}
+                popEnter: NoAnim {}
+                popExit: NoAnim {}
 
-                StackView {
-                    id: stackView
-                    anchors {
-                        fill: parent
-                        margins: popupBackground.padding
-                    }
-                    pushEnter: NoAnim {}
-                    pushExit: NoAnim {}
-                    popEnter: NoAnim {}
-                    popExit: NoAnim {}
+                implicitWidth: currentItem.implicitWidth
+                implicitHeight: currentItem.implicitHeight
 
-                    implicitWidth: currentItem.implicitWidth
-                    implicitHeight: currentItem.implicitHeight
-
-                    initialItem: SubMenu {
-                        handle: root.trayItemMenuHandle
-                    }
+                initialItem: SubMenu {
+                    handle: root.trayItemMenuHandle
                 }
             }
         }
     }
 
-    component NoAnim: Transition {}
+    component NoAnim: Transition {
+        NumberAnimation {
+            duration: 0
+        }
+    }
 
     component SubMenu: ColumnLayout {
         id: submenu
@@ -201,9 +182,7 @@ PopupWindow {
         opacity: shown ? 1 : 0
 
         Behavior on opacity {
-            M3EffectsAnim {
-                speed: M3Motion.fast
-            }
+            animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
         }
 
         Component.onCompleted: shown = true

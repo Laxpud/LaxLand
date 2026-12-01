@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import qs.commons
-import qs.ui
 
 // Vertical flickable whose content fades out at the top and bottom edges
 // (Caelestia VerticalFadeFlickable): a gradient mask layered over the whole
@@ -18,7 +17,10 @@ StyledFlickable {
 
     function fadeShouldBeActive(isStart: bool): bool {
         // When content is smaller than flickable size, hide fade when rebound starts
-        if (contentHeight + topMargin + bottomMargin < height && rebound && rebound.running && ((isStart ? verticalOvershoot > 0 : verticalOvershoot < 0)))
+        if (contentHeight + topMargin + bottomMargin < height && rebound.running && ((isStart
+                                                                                      ? verticalOvershoot > 0 :
+                                                                                        verticalOvershoot
+                                                                                        < 0)))
             return false;
 
         if (isStart)
@@ -29,7 +31,7 @@ StyledFlickable {
     flickableDirection: Flickable.VerticalFlick
     showVerticalScrollBar: false
 
-    layer.enabled: root.visible && (root.topFadeOpacity < 1 || root.bottomFadeOpacity < 1)
+    layer.enabled: true
     layer.effect: MultiEffect {
         maskEnabled: true
         maskSpreadAtMin: 1
@@ -39,10 +41,9 @@ StyledFlickable {
         Rectangle {
             id: mask
 
-            width: root.width
-            height: root.height
+            anchors.fill: parent
             visible: false
-            layer.enabled: root.visible && (root.topFadeOpacity < 1 || root.bottomFadeOpacity < 1)
+            layer.enabled: true
 
             gradient: Gradient {
                 orientation: Gradient.Vertical
@@ -68,14 +69,18 @@ StyledFlickable {
     }
 
     Behavior on topFadeOpacity {
-        M3EffectsAnim {
-            speed: M3Motion.slow
+        NumberAnimation {
+            duration: Appearance.animation.expressiveSlowEffects.duration
+            easing.type: Appearance.animation.expressiveSlowEffects.type
+            easing.bezierCurve: Appearance.animation.expressiveSlowEffects.bezierCurve
         }
     }
 
     Behavior on bottomFadeOpacity {
-        M3EffectsAnim {
-            speed: M3Motion.slow
+        NumberAnimation {
+            duration: Appearance.animation.expressiveSlowEffects.duration
+            easing.type: Appearance.animation.expressiveSlowEffects.type
+            easing.bezierCurve: Appearance.animation.expressiveSlowEffects.bezierCurve
         }
     }
 }

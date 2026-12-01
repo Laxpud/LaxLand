@@ -30,20 +30,23 @@ MaterialSplitSlider {
         font.family: Fonts.numeric
         font.pixelSize: NexusStyle.font.bodySmall
         font.weight: Font.Medium
-        renderType: Fonts.renderType
-        font.hintingPreference: Fonts.hintingPreference
+        renderType: Text.NativeRendering
         z: 1
 
         Behavior on color {
-            M3ColorAnim {
-                speed: M3Motion.fast
+            ColorAnimation {
+                duration: quickSlider.fastAnimation.duration
+                easing.type: quickSlider.fastAnimation.type
+                easing.bezierCurve: quickSlider.fastAnimation.bezierCurve
             }
         }
 
         Behavior on anchors.leftMargin {
-            M3SpatialAnim {
-                speed: M3Motion.fast
+            NumberAnimation {
                 alwaysRunToEnd: true
+                duration: quickSlider.fastAnimation.duration
+                easing.type: quickSlider.fastAnimation.type
+                easing.bezierCurve: quickSlider.fastAnimation.bezierCurve
             }
         }
     }
@@ -64,15 +67,19 @@ MaterialSplitSlider {
         color: nearFull ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer
 
         Behavior on color {
-            M3ColorAnim {
-                speed: M3Motion.fast
+            ColorAnimation {
+                duration: quickSlider.fastAnimation.duration
+                easing.type: quickSlider.fastAnimation.type
+                easing.bezierCurve: quickSlider.fastAnimation.bezierCurve
             }
         }
 
         Behavior on anchors.rightMargin {
-            M3SpatialAnim {
-                speed: M3Motion.fast
+            NumberAnimation {
                 alwaysRunToEnd: true
+                duration: quickSlider.fastAnimation.duration
+                easing.type: quickSlider.fastAnimation.type
+                easing.bezierCurve: quickSlider.fastAnimation.bezierCurve
             }
         }
     }
@@ -81,7 +88,8 @@ MaterialSplitSlider {
         id: secondaryIcon
 
         visible: quickSlider.secondaryMaterialSymbol.length > 0
-        property bool nearIcon: quickSlider.secondaryIconLocation - quickSlider.value <= 0.1 && quickSlider.secondaryIconLocation - quickSlider.value > (quickSlider.handleWidth + 8 - 14) / quickSlider.effectiveDraggingWidth
+        property bool nearIcon: quickSlider.secondaryIconLocation - quickSlider.value <= 0.1
+            && quickSlider.secondaryIconLocation - quickSlider.value > (quickSlider.handleWidth + 8 - 14) / quickSlider.effectiveDraggingWidth
 
         anchors {
             verticalCenter: quickSlider.verticalCenter
@@ -94,15 +102,19 @@ MaterialSplitSlider {
         color: quickSlider.value >= quickSlider.secondaryIconLocation - 0.1 ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer
 
         Behavior on color {
-            M3ColorAnim {
-                speed: M3Motion.fast
+            ColorAnimation {
+                duration: quickSlider.fastAnimation.duration
+                easing.type: quickSlider.fastAnimation.type
+                easing.bezierCurve: quickSlider.fastAnimation.bezierCurve
             }
         }
 
         Behavior on anchors.rightMargin {
-            M3SpatialAnim {
-                speed: M3Motion.fast
+            NumberAnimation {
                 alwaysRunToEnd: true
+                duration: quickSlider.fastAnimation.duration
+                easing.type: quickSlider.fastAnimation.type
+                easing.bezierCurve: quickSlider.fastAnimation.bezierCurve
             }
         }
     }

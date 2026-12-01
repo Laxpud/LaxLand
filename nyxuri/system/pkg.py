@@ -10,7 +10,7 @@ from functools import cached_property
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from nyxuri.system.env import AUR_DEPS, CORE_DEPS, timed_run
+from nyxuri.system.env import AUR_DEPS, CORE_DEPS, log_msg, timed_run
 from nyxuri.system.i18n import msg
 from nyxuri.system.ask import CheckboxEntry, CheckboxList, prompt_confirm, run_command
 from nyxuri.system.width import pad_display
@@ -87,42 +87,16 @@ def command(action: str, packages=(), *, source: str = "repo", automatic: bool =
     return argv
 
 
-def _filter_missing_packages(packages: list[str]) -> list[str]:
-    """Filter out packages already satisfied (name or `provides`) via `pacman -T`."""
-    if not packages or not shutil.which("pacman"):
-        return packages
-    targets = [(pkg, pkg.split("/", 1)[1] if "/" in pkg else pkg) for pkg in packages]
-    query_names = [q for _, q in targets if q and not q.startswith("-")]
-    if not query_names:
-        return packages
-    result = run(["pacman", "-T", "--", *query_names], capture=True, timeout=QUERY_TIMEOUT)
-    if result.returncode == 0:
-        return []
-    if result.stdout and result.stdout.strip():
-        missing = set(result.stdout.splitlines())
-        return [pkg for pkg, q in targets if q in missing]
-    return packages
-
-
 def install(packages, *, source="repo", manager=None, automatic=True) -> bool:
     if isinstance(packages, str):
         packages = [packages]
-    packages = list(dict.fromkeys(packages))
     if not packages:
         return True
-    resolved_manager = manager or preferred_manager()
     try:
-        argv = command("install", packages, source=source,
-                       manager=resolved_manager, automatic=automatic)
+        argv = command("install", list(dict.fromkeys(packages)), source=source,
+                       manager=manager, automatic=automatic)
     except ValueError:
         return False
-    if automatic:
-        missing = _filter_missing_packages(packages)
-        if not missing:
-            return True
-        if len(missing) != len(packages):
-            argv = command("install", missing, source=source,
-                           manager=resolved_manager, automatic=automatic)
     return run(argv).returncode == 0
 
 
@@ -160,17 +134,8 @@ class DependencyProbe:
     def flatpaks(self):
         return set(self._query("flatpak", ["list", "--system", "--app", "--columns=application"], 15).split())
 
-    def _pacman_satisfied(self, name: str) -> bool:
-        if not name or name.startswith("-") or not shutil.which("pacman"):
-            return False
-        result = timed_run(["pacman", "-T", "--", name], 10, capture_output=True, text=True,
-                           check=False, env={**os.environ, "LC_ALL": "C"})
-        return result is not None and result.returncode == 0
-
     def installed(self, name: str) -> bool:
         if name in self.packages:
-            return True
-        if self._pacman_satisfied(name):
             return True
         if name == "inotify-tools":
             return shutil.which("inotifywait") is not None
@@ -179,7 +144,7 @@ class DependencyProbe:
             result = timed_run([sys.executable, "-c", code], 10, capture_output=True, check=False)
             return result is not None and result.returncode == 0
         patterns = {"ttf-jetbrains-mono": "jetbrains mono", "ttf-jetbrains-mono-nerd": r"jetbrains.*nerd",
-                    "noto-fonts-cjk": r"noto.*cjk", "ttf-material-symbols-variable": r"material symbols"}
+                    "noto-fonts-cjk": r"noto.*cjk"}
         if name in patterns:
             return bool(re.search(patterns[name], self.fonts))
         return shutil.which(name) is not None
@@ -202,13 +167,13 @@ def aur_helper_usable() -> Optional[str]:
     return aur_helper()
 
 
-def ensure_aur_helper(*, auto_confirm: Optional[bool] = None) -> Optional[str]:
+def ensure_aur_helper() -> Optional[str]:
     """Bootstrap an AUR helper from official repositories only."""
     helper = aur_helper_usable()
     if helper:
         return helper
 
-    if auto_confirm is False or (auto_confirm is None and not prompt_confirm("aur_bootstrap_prompt", "y")):
+    if not prompt_confirm("aur_bootstrap_prompt", "y"):
         print(msg("aur_bootstrap_skip"))
         return None
 
@@ -234,17 +199,33 @@ def ensure_aur_helper(*, auto_confirm: Optional[bool] = None) -> Optional[str]:
     return None
 
 
-def _pacman_pkg_version(pkg_name: str) -> Optional[str]:
-    res = run(["pacman", "-Qi", pkg_name], capture=True, timeout=QUERY_TIMEOUT)
-    if res.returncode != 0:
-        return None
+def check_mpvpaper_leak() -> None:
+    """Check mpvpaper version for the OpenGL memory leak bug (< 1.9) and offer upgrade."""
+    if not shutil.which("pacman"):
+        return
+    res_git = run(["pacman", "-Qi", "mpvpaper-git"], capture=True, timeout=QUERY_TIMEOUT)
+    if res_git.returncode == 0:
+        git_ver = ""
+        for line in res_git.stdout.splitlines():
+            if line.startswith("Version"):
+                git_ver = line.split(":", 1)[1].strip()
+                break
+        print(msg("mpvpaper_version_ok", f"git ({git_ver or 'unknown'})"))
+        return
+
+    if not shutil.which("mpvpaper"):
+        return
+
+    print(msg("checking_mpvpaper"))
+    res = run(["pacman", "-Qi", "mpvpaper"], capture=True, timeout=QUERY_TIMEOUT)
+    version = ""
     for line in res.stdout.splitlines():
         if line.startswith("Version"):
-            return line.split(":", 1)[1].strip()
-    return ""
+            version = line.split(":", 1)[1].strip()
+            break
+    if not version:
+        return
 
-
-def _parse_major_minor(version: str) -> Optional[tuple[int, int]]:
     clean_ver = re.sub(r'^[0-9]+:', '', version)
     clean_ver = re.sub(r'-.*$', '', clean_ver)
     clean_ver = re.sub(r'[^0-9.]', '', clean_ver)
@@ -253,64 +234,16 @@ def _parse_major_minor(version: str) -> Optional[tuple[int, int]]:
         major = int(parts[0]) if parts and parts[0].isdigit() else 0
         minor = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else 0
     except ValueError:
-        return None
-    return major, minor
-
-
-def probe_mpvpaper_leak() -> Optional[str]:
-    """Return installed mpvpaper version if < 1.9 (leak-affected), else None."""
-    if not shutil.which("pacman"):
-        return None
-    if _pacman_pkg_version("mpvpaper-git") is not None:
-        return None
-    if not shutil.which("mpvpaper"):
-        return None
-    version = _pacman_pkg_version("mpvpaper")
-    if not version:
-        return None
-    parsed = _parse_major_minor(version)
-    if parsed is None:
-        return None
-    major, minor = parsed
-    if major > 1 or (major == 1 and minor >= 9):
-        return None
-    return version
-
-
-def check_mpvpaper_leak(*, upgrade_choice: Optional[bool] = None, auto_aur: Optional[bool] = None) -> None:
-    """Check mpvpaper version for the OpenGL memory leak bug (< 1.9) and offer upgrade."""
-    if not shutil.which("pacman"):
         return
-    git_ver = _pacman_pkg_version("mpvpaper-git")
-    if git_ver is not None:
-        print(msg("mpvpaper_version_ok", f"git ({git_ver or 'unknown'})"))
-        return
-
-    if not shutil.which("mpvpaper"):
-        return
-
-    print(msg("checking_mpvpaper"))
-    version = _pacman_pkg_version("mpvpaper")
-    if not version:
-        return
-    parsed = _parse_major_minor(version)
-    if parsed is None:
-        return
-    major, minor = parsed
 
     if major > 1 or (major == 1 and minor >= 9):
         print(msg("mpvpaper_version_ok", version))
     else:
         print(msg("mpvpaper_leak_warn", version))
-        should_upgrade = (
-            upgrade_choice
-            if upgrade_choice is not None
-            else prompt_confirm("mpvpaper_upgrade_prompt", "n", context=[msg("mpvpaper_leak_warn", version)])
-        )
-        if should_upgrade:
+        if prompt_confirm("mpvpaper_upgrade_prompt", "n", context=[msg("mpvpaper_leak_warn", version)]):
             mgr = aur_helper_usable()
             if not mgr:
-                mgr = ensure_aur_helper(auto_confirm=auto_aur)
+                mgr = ensure_aur_helper()
             if mgr:
                 if install(["mpvpaper-git"], source="aur", manager=mgr):
                     print(msg("mpvpaper_upgrade_done"))
@@ -322,12 +255,7 @@ def check_mpvpaper_leak(*, upgrade_choice: Optional[bool] = None, auto_aur: Opti
             print(msg("mpvpaper_upgrade_skip"))
 
 
-def plugin_package_installer(
-    plugin_id: str,
-    missing: List[str],
-    *,
-    auto_aur: Optional[bool] = None,
-) -> bool:
+def plugin_package_installer(plugin_id: str, missing: List[str]) -> bool:
     """Installer injected into the engine by every surface (CLI/TUI)."""
     repo = missing
     aur: List[str] = []
@@ -344,7 +272,7 @@ def plugin_package_installer(
         repo = repo + ["flatpak"]
     ok = install(repo) if repo else True
     if aur:
-        helper = ensure_aur_helper(auto_confirm=auto_aur)
+        helper = ensure_aur_helper()
         if not helper:
             print(msg("aur_skip", ", ".join(aur)), file=sys.stderr)
             return False
@@ -354,36 +282,20 @@ def plugin_package_installer(
     return bool(ok)
 
 
-def install_selected_deps(
-    selected_deps: List[str],
-    *,
-    auto_aur: Optional[bool] = None,
-    upgrade_mpvpaper: Optional[bool] = None,
-) -> bool:
+def install_selected_deps(selected_deps: List[str]) -> bool:
     repo_pkgs = [name for name in selected_deps if name not in AUR_DEPS]
     aur_pkgs = [name for name in selected_deps if name in AUR_DEPS]
     ok = install(repo_pkgs)
     if aur_pkgs:
-        helper = ensure_aur_helper(auto_confirm=auto_aur)
+        helper = ensure_aur_helper()
         if helper:
             ok = install(aur_pkgs, source="aur", manager=helper) and ok
         else:
             print(msg("aur_skip", ", ".join(aur_pkgs)))
             ok = False
     if "mpvpaper" in selected_deps:
-        check_mpvpaper_leak(upgrade_choice=upgrade_mpvpaper, auto_aur=auto_aur)
+        check_mpvpaper_leak()
     return ok
-
-
-def build_dep_checklist(status_map: Dict[str, bool]) -> CheckboxList:
-    """Build the shared core-dependency checkbox list for CLI and TUI."""
-    entries = []
-    for dep in CORE_DEPS:
-        is_inst = status_map[dep]
-        status_tag = msg("installed") if is_inst else msg("missing")
-        label = f"{pad_display(dep, 24)} {status_tag}"
-        entries.append(CheckboxEntry(key=dep, label=label, checked=not is_inst))
-    return CheckboxList("dep_menu_title", entries, hint_key="dep_menu_hint")
 
 
 def run_dep_menu_loop() -> bool:
@@ -392,7 +304,15 @@ def run_dep_menu_loop() -> bool:
         print(msg("interactive_terminal_required"), file=sys.stderr)
         return False
 
-    chk = build_dep_checklist(check_all_deps())
+    status_map = check_all_deps()
+    entries = []
+    for dep in CORE_DEPS:
+        is_inst = status_map[dep]
+        status_tag = msg("installed") if is_inst else msg("missing")
+        label = f"{pad_display(dep, 24)} {status_tag}"
+        entries.append(CheckboxEntry(key=dep, label=label, checked=not is_inst))
+
+    chk = CheckboxList("dep_menu_title", entries, hint_key="dep_menu_hint")
     chosen = chk.run()
     if not chosen:
         return True

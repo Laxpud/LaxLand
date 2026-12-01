@@ -5,22 +5,24 @@ import qs.services
 import qs.ui
 import qs.commons.i18n
 
-// Modules tab for Bar settings: single unified 3-column chip grid supporting
-// reversible capsuleGroups, drag reordering across lanes & groups, plus
-// Quick Settings and Island shortcuts.
+// Modules tab of the Bar page (D4e e4 list-based editor, dux WidgetsTab
+// lineage): renders the three bar lanes via BarLaneSection with cross-lane
+// drag reordering, lane-level overflow settings, widget picker dialog,
+// quick settings pool card, and the routed Island entry.
 Item {
     id: root
 
     signal islandRequested
     signal widgetEditorRequested(string entryUid)
-    signal groupEditorRequested(string groupUid)
 
-    property string pickerTargetGroupUid: ""
+    readonly property bool horizontalBar: PersonalizationConfig.barPosition === "top" || PersonalizationConfig.barPosition === "bottom"
 
     BarWidgetCatalog {
         id: widgetCatalog
     }
 
+    // Cross-lane drag state owned at the section wrapper so the floating ghost
+    // paints over all three lanes and sibling cards.
     QtObject {
         id: listDrag
 
@@ -30,29 +32,21 @@ Item {
         property string dragLabel: ""
         property string dragIcon: "widgets"
         property string sourceZone: ""
-        property string sourceGroupUid: ""
         property int sourceIndex: -1
         property string targetZone: ""
-        property string targetGroupUid: ""
         property int targetIndex: -1
         property real pointerX: 0
         property real pointerY: 0
 
-        function beginDrag(uid, widgetId, label, icon, zone, index, globalPoint, groupUid): void {
+        function beginDrag(uid, widgetId, label, icon, zone, index, globalPoint): void {
             active = true;
             dragUid = uid;
             dragId = widgetId;
             dragLabel = label;
-            dragIcon = icon || "widgets";
+            dragIcon = icon;
             sourceZone = zone;
-            sourceGroupUid = groupUid ? String(groupUid) : "";
             sourceIndex = index;
-            targetZone = zone;
-            targetGroupUid = sourceGroupUid;
-            targetIndex = index;
-            const local = root.mapFromItem(null, globalPoint.x, globalPoint.y);
-            pointerX = local.x;
-            pointerY = local.y;
+            updateDrag(globalPoint);
         }
 
         function updateDrag(globalPoint): void {
@@ -61,33 +55,36 @@ Item {
             const local = root.mapFromItem(null, globalPoint.x, globalPoint.y);
             pointerX = local.x;
             pointerY = local.y;
-            const gridHit = sectionGrid.dropTargetAt(root, pointerX, pointerY, dragId);
-            if (gridHit) {
-                targetZone = gridHit.zone;
-                targetIndex = gridHit.index;
-                targetGroupUid = gridHit.groupUid ? String(gridHit.groupUid) : "";
+            const sections = [leftLane, middleLane, rightLane];
+            let matched = null;
+            for (let i = 0; i < sections.length; i += 1) {
+                if (sections[i].containsOverlayPoint(root, pointerX, pointerY)) {
+                    matched = sections[i];
+                    break;
+                }
+            }
+            if (!matched) {
+                targetZone = "";
+                targetIndex = -1;
                 return;
             }
-            targetZone = "";
-            targetGroupUid = "";
-            targetIndex = -1;
+            targetZone = matched.zone;
+            targetIndex = matched.insertionIndexFromOverlay(root, pointerY);
         }
 
         function finishDrag(): void {
             const wasActive = active;
             const uid = dragUid;
             const zone = targetZone;
-            const groupUid = targetGroupUid;
             let index = targetIndex;
             const srcZone = sourceZone;
-            const srcGroup = sourceGroupUid;
             const srcIdx = sourceIndex;
             cancelDrag();
             if (!wasActive || !uid || !zone || index < 0)
                 return;
-            if (zone === srcZone && groupUid === srcGroup && srcIdx >= 0 && index > srcIdx)
+            if (zone === srcZone && srcIdx >= 0 && index > srcIdx)
                 index -= 1;
-            PersonalizationConfig.moveBarEntry(uid, zone, index, groupUid);
+            PersonalizationConfig.moveBarEntry(uid, zone, index);
         }
 
         function cancelDrag(): void {
@@ -95,17 +92,15 @@ Item {
             dragUid = "";
             dragId = "";
             dragLabel = "";
+            dragIcon = "widgets";
             sourceZone = "";
-            sourceGroupUid = "";
             sourceIndex = -1;
             targetZone = "";
-            targetGroupUid = "";
             targetIndex = -1;
         }
     }
 
-    function openPickerFor(zone, targetGroupUid): void {
-        root.pickerTargetGroupUid = targetGroupUid ? String(targetGroupUid) : "";
+    function openPickerFor(zone): void {
         widgetPicker.targetZone = zone;
         widgetPicker.open();
     }
@@ -119,11 +114,11 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         width: parent.width
-        spacing: M3Tokens.dp(2)
+        spacing: NexusStyle.padding.small
 
         PreferenceHeader {
             first: true
-            text: I18n.tr("Lanes & capsule groups")
+            text: I18n.tr("Lanes")
             showReset: true
             resetText: I18n.tr("Reset widgets to default")
             onResetRequested: PersonalizationConfig.resetBarLanes()
@@ -134,8 +129,8 @@ Item {
 
             Layout.fillWidth: true
             Layout.leftMargin: NexusStyle.padding.extraSmall
-            Layout.bottomMargin: NexusStyle.padding.small
-            text: I18n.tr("Drag widgets between Left, Center, Right sections or into Capsule Groups. Click any chip or right-click a bar capsule to customize.")
+            Layout.rightMargin: NexusStyle.padding.extraSmall
+            text: I18n.tr("Drag the handle to reorder across lanes, tap a widget for its settings, or toggle visibility")
             color: Appearance.m3colors.m3onSurfaceVariant
             font.pixelSize: NexusStyle.font.bodySmall
             wrapMode: Text.Wrap
@@ -146,32 +141,61 @@ Item {
             }
         }
 
-        BarSectionGrid {
-            id: sectionGrid
+        BarLaneSection {
+            id: leftLane
 
-            Layout.fillWidth: true
+            zone: "left"
+            title: root.horizontalBar ? I18n.tr("Left") : I18n.tr("Top")
+            entries: PersonalizationConfig.barLayoutEntriesLeft
             widgetCatalog: widgetCatalog
             dragCoordinator: listDrag
-            onAddRequested: (zone, groupUid) => root.openPickerFor(zone, groupUid)
+            onAddRequested: zone => root.openPickerFor(zone)
             onConfigureRequested: uid => root.widgetEditorRequested(uid)
-            onGroupEditorRequested: groupUid => root.groupEditorRequested(groupUid)
+        }
+
+        BarLaneSection {
+            id: middleLane
+
+            zone: "middle"
+            title: I18n.tr("Center")
+            entries: PersonalizationConfig.barLayoutEntriesMiddle
+            widgetCatalog: widgetCatalog
+            dragCoordinator: listDrag
+            onAddRequested: zone => root.openPickerFor(zone)
+            onConfigureRequested: uid => root.widgetEditorRequested(uid)
+        }
+
+        BarLaneSection {
+            id: rightLane
+
+            zone: "right"
+            title: root.horizontalBar ? I18n.tr("Right") : I18n.tr("Bottom")
+            entries: PersonalizationConfig.barLayoutEntriesRight
+            widgetCatalog: widgetCatalog
+            dragCoordinator: listDrag
+            onAddRequested: zone => root.openPickerFor(zone)
+            onConfigureRequested: uid => root.widgetEditorRequested(uid)
+        }
+
+        QuickSettingsListCard {
+            Layout.topMargin: NexusStyle.padding.small
         }
 
         PreferenceHeader {
-            text: I18n.tr("Island & indicators")
+            text: I18n.tr("Island")
         }
 
         PreferenceGroup {
             PreferenceAction {
                 icon: "toggle_off"
                 text: I18n.tr("Island settings")
-                subtext: I18n.tr("Idle face, media, lyrics, clock, keyboard indicators, and recording")
+                subtext: I18n.tr("Visibility, satellite, indicators, and clock")
                 onClicked: root.islandRequested()
             }
         }
     }
 
-    // Floating drag preview ghost above all lane cards.
+    // Floating drag preview ghost above all lane lists.
     ConnectedRect {
         visible: listDrag.active
         first: true
@@ -213,14 +237,6 @@ Item {
     BarWidgetPickerPopup {
         id: widgetPicker
 
-        onWidgetSelected: (widgetId, targetZone) => {
-            if (root.pickerTargetGroupUid) {
-                if (widgetId !== "island" && widgetId !== "capsuleGroup")
-                    PersonalizationConfig.addBarEntryToGroup(root.pickerTargetGroupUid, widgetId, -1);
-                root.pickerTargetGroupUid = "";
-            } else {
-                PersonalizationConfig.addBarEntry(targetZone, widgetId);
-            }
-        }
+        onWidgetSelected: (widgetId, targetZone) => PersonalizationConfig.addBarEntry(targetZone, widgetId)
     }
 }

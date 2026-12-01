@@ -24,7 +24,11 @@ Singleton {
 
     function context() {
         const p = PersonalizationConfig;
-        return JSON.stringify([p.bannerSource, p.wallpaperPath, p.wallpaperPathLight, p.wallpaperPathDark, p.monitorWallpapers, p.perMonitorWallpaper, p.perModeWallpaper, p.overviewWallpaperPath, p.overviewMonitorWallpapers, p.overviewPerMonitorWallpaper, p.overviewUseDesktopWallpaper, UiPreferences.darkMode, Quickshell.screens.map(s => s.name).sort()]);
+        return JSON.stringify([p.bannerSource, p.wallpaperPath, p.wallpaperPathLight, p.wallpaperPathDark,
+                               p.monitorWallpapers, p.perMonitorWallpaper, p.perModeWallpaper,
+                               p.overviewWallpaperPath, p.overviewMonitorWallpapers,
+                               p.overviewPerMonitorWallpaper, p.overviewUseDesktopWallpaper,
+                               UiPreferences.darkMode, Quickshell.screens.map(s => s.name).sort()]);
     }
     function begin(target, output) {
         if (root.active) {
@@ -40,10 +44,17 @@ Singleton {
         root.capturedContext = root.context();
         root.scope = {
             target: target,
-            monitor: target === "banner" ? "" : target === "overview" ? (p.overviewPerMonitorWallpaper ? output : "") : (p.perMonitorWallpaper ? output : ""),
-            field: target === "desktop" && p.perModeWallpaper ? (UiPreferences.darkMode ? "pathDark" : "pathLight") : "path"
+            monitor: target === "banner" ? "" : target === "overview" ? (p.overviewPerMonitorWallpaper
+                                                                         ? output : "") : (
+                                                                            p.perMonitorWallpaper ? output :
+                                                                                                    ""),
+            field: target === "desktop" && p.perModeWallpaper ? (UiPreferences.darkMode ? "pathDark" : "pathLight") :
+                                                                "path"
         };
-        root.originalSource = target === "banner" ? (p.bannerSource || WallpaperService.currentWallpaper) : target === "overview" ? WallpaperService.overviewWallpaperForScreen(output) : WallpaperService.wallpaperForScreen(output);
+        root.originalSource = target === "banner" ? (p.bannerSource || WallpaperService.currentWallpaper) :
+                                                    target === "overview"
+                                                    ? WallpaperService.overviewWallpaperForScreen(output) :
+                                                      WallpaperService.wallpaperForScreen(output);
         root.capturedContext = root.context();
         root.token += 1;
         root.error = "";
@@ -76,7 +87,8 @@ Singleton {
         return true;
     }
     function previewForScreen(target, output) {
-        return Scope.affects(root.scope, target, output, PersonalizationConfig, UiPreferences.darkMode) ? root.draftSource : "";
+        return Scope.affects(root.scope, target, output, PersonalizationConfig, UiPreferences.darkMode)
+                ? root.draftSource : "";
     }
     function commit(sessionToken) {
         if (sessionToken !== root.token || !root.validate())
@@ -84,7 +96,8 @@ Singleton {
         const source = Source.encode(root.draft);
         if (!source)
             return false;
-        if (source === root.originalSource && (root.scope.target !== "banner" || PersonalizationConfig.bannerSource === source)) {
+        if (source === root.originalSource && (root.scope.target !== "banner"
+                                               || PersonalizationConfig.bannerSource === source)) {
             root.cancel(sessionToken);
             return true;
         }
@@ -99,7 +112,7 @@ Singleton {
         root.capturedContext = root.context();
         if (desktop) {
             WallpaperService.currentWallpaper = source;
-            ColorExtractionService.generateFromColor(Source.primary(source));
+            ThemeService.generateFromColor(Source.primary(source));
         }
         // Let saved-source bindings adopt the already displayed palette first.
         Qt.callLater(() => root.cancel(sessionToken));
@@ -115,5 +128,5 @@ Singleton {
     }
     readonly property string liveContext: root.active ? root.context() : ""
     onLiveContextChanged: if (!root.committing)
-        root.validate()
+                              root.validate()
 }

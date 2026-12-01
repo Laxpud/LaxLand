@@ -27,7 +27,7 @@ TextField {
     Material.background: root.containerColor
     Material.foreground: Appearance.colors.colOnSurface
     Material.containerStyle: Material.Outlined
-    renderType: Fonts.renderType === Text.CurveRendering ? Text.CurveRendering : Text.QtRendering
+    renderType: Text.QtRendering
     selectByMouse: true
     wrapMode: TextInput.NoWrap
     activeFocusOnTab: true
@@ -78,4 +78,5 @@ TextField {
         sourceComponent: root.trailingContent
         z: 1
     }
+
 }

@@ -17,12 +17,11 @@ Singleton {
     readonly property string notificationsDir: Paths.stateHome + "/notifications"
     readonly property string filePath: notificationsDir + "/notifications.json"
     readonly property bool silent: UiPreferences.dndEnabled
-    readonly property bool popupInhibited: silent || CompositorDriver.fullscreenActive || (WidgetState.dashboardSidebarOpen && WidgetState.dashboardSidebarView === "info")
+    readonly property bool popupInhibited: silent || (WidgetState.dashboardSidebarOpen && WidgetState.dashboardSidebarView === "info")
     readonly property bool hasNotifs: popupList.length > 0
 
     property bool historyReady: false
     property bool historyDegraded: false
-    property bool historySaveFailed: false
     property var pendingSavedFiles: []
     property int unread: 0
     property int idOffset: 0
@@ -78,12 +77,14 @@ Singleton {
             }
 
             function onSummaryChanged() {
-                wrapper.summary = wrapper.notification.summary || wrapper.notification.appName || I18n.tr("Notification");
+                wrapper.summary = wrapper.notification.summary || wrapper.notification.appName
+                        || I18n.tr("Notification");
                 root.saveNotifications();
             }
 
             function onAppNameChanged() {
-                wrapper.appName = wrapper.notification.appName || wrapper.notification.desktopEntry || I18n.tr("System");
+                wrapper.appName = wrapper.notification.appName || wrapper.notification.desktopEntry
+                        || I18n.tr("System");
                 root.saveNotifications();
             }
 
@@ -281,8 +282,8 @@ Singleton {
         atomicWrites: true
 
         onLoaded: {
-            const live = root.list.filter(notif => notif && notif.notification !== null);
             try {
+                const live = root.list.filter(notif => notif && notif.notification !== null);
                 const fileContents = notifFileView.text();
                 const loaded = JSON.parse(fileContents && fileContents.trim() !== "" ? fileContents : "[]");
                 if (!Array.isArray(loaded)) {
@@ -356,14 +357,7 @@ Singleton {
             }
         }
 
-        onSaved: {
-            root.historySaveFailed = false;
-            root.historyDegraded = false;
-        }
-        onSaveFailed: error => {
-            root.historySaveFailed = true;
-            console.warn("NotificationService failed to save:", error);
-        }
+        onSaveFailed: error => console.warn("NotificationService failed to save:", error)
     }
 
     function notificationById(id) {

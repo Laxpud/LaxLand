@@ -13,10 +13,13 @@ Singleton {
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var source: Pipewire.defaultAudioSource
     readonly property var audioNodes: Pipewire.nodes.values.filter(node => node && node.audio)
-    readonly property var outputDevices: root.sortedNodes(root.audioNodes.filter(node => !node.isStream && node.isSink))
-    readonly property var inputDevices: root.sortedNodes(root.audioNodes.filter(node => !node.isStream && !node.isSink))
+    readonly property var outputDevices: root.sortedNodes(root.audioNodes.filter(node => !node.isStream
+                                                                                         && node.isSink))
+    readonly property var inputDevices: root.sortedNodes(root.audioNodes.filter(node => !node.isStream &&
+                                                                                        !node.isSink))
     readonly property var playbackStreams: root.playbackNodes(playbackTracker.linkGroups)
-    readonly property bool available: root.ready && (root.outputDevices.length > 0 || root.inputDevices.length > 0)
+    readonly property bool available: root.ready && (root.outputDevices.length > 0
+                                                     || root.inputDevices.length > 0)
     readonly property bool outputAvailable: root.sink !== null && root.sink !== undefined
     readonly property bool inputAvailable: root.source !== null && root.source !== undefined
     readonly property bool busy: false
@@ -54,7 +57,8 @@ Singleton {
     }
 
     function sortedNodes(nodes) {
-        return nodes.slice().sort((left, right) => root.nodeDisplayName(left).localeCompare(root.nodeDisplayName(right)));
+        return nodes.slice().sort((left, right) => root.nodeDisplayName(left).localeCompare(
+                                                       root.nodeDisplayName(right)));
     }
 
     function playbackNodes(groups) {
@@ -94,7 +98,8 @@ Singleton {
             return "";
 
         const properties = root.nodeProperties(node);
-        return properties["application.name"] || node.description || node.nickname || node.name || I18n.tr("Unknown audio device");
+        return properties["application.name"] || node.description || node.nickname || node.name || I18n.tr(
+                    "Unknown audio device");
     }
 
     function applicationDisplayName(node) {
@@ -102,7 +107,8 @@ Singleton {
             return I18n.tr("Unknown application");
 
         const properties = root.nodeProperties(node);
-        return properties["application.name"] || properties["application.process.binary"] || node.nickname || node.name || I18n.tr("Unknown application");
+        return properties["application.name"] || properties["application.process.binary"] || node.nickname
+                || node.name || I18n.tr("Unknown application");
     }
 
     function nodeSupportingText(node) {
@@ -111,7 +117,8 @@ Singleton {
 
         const properties = root.nodeProperties(node);
         if (node.isStream) {
-            const binary = properties["application.process.binary"] || properties["application.process.id"] || "";
+            const binary = properties["application.process.binary"] || properties["application.process.id"]
+                  || "";
             const mediaName = properties["media.name"] || "";
             return binary && binary !== root.nodeDisplayName(node) ? binary : mediaName;
         }
@@ -129,11 +136,13 @@ Singleton {
             return "volume_off";
 
         const properties = root.nodeProperties(node);
-        const descriptor = [properties["device.icon-name"] || "", properties["media.icon-name"] || "", node.description || "", node.name || ""].join(" ").toLowerCase();
+        const descriptor = [properties["device.icon-name"] || "", properties["media.icon-name"] || "",
+                            node.description || "", node.name || ""].join(" ").toLowerCase();
 
         if (node.isStream)
             return "music_note";
-        if (descriptor.indexOf("headphone") >= 0 || descriptor.indexOf("headset") >= 0 || descriptor.indexOf(I18n.tr("Headphones")) >= 0)
+        if (descriptor.indexOf("headphone") >= 0 || descriptor.indexOf("headset") >= 0 || descriptor.indexOf(
+                    I18n.tr("Headphones")) >= 0)
             return "headphones";
         if (descriptor.indexOf("bluetooth") >= 0 || descriptor.indexOf("bluez") >= 0)
             return node.isSink ? "headphones" : "mic";
@@ -193,7 +202,8 @@ Singleton {
     function setDefaultOutput(node) {
         const currentNode = root.resolveNode(node, root.outputDevices);
         if (!currentNode)
-            return root.fail("set-default-output", I18n.tr("The selected output device is no longer available"));
+            return root.fail("set-default-output", I18n.tr(
+                                 "The selected output device is no longer available"));
 
         root.clearError();
         Pipewire.preferredDefaultAudioSink = currentNode;
@@ -203,7 +213,8 @@ Singleton {
     function setDefaultInput(node) {
         const currentNode = root.resolveNode(node, root.inputDevices);
         if (!currentNode)
-            return root.fail("set-default-input", I18n.tr("The selected input device is no longer available"));
+            return root.fail("set-default-input", I18n.tr(
+                                 "The selected input device is no longer available"));
 
         root.clearError();
         Pipewire.preferredDefaultAudioSource = currentNode;

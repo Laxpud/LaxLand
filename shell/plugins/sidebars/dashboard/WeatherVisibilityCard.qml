@@ -112,8 +112,6 @@ Item {
 
         Text {
             text: I18n.tr("Visibility")
-            renderType: Fonts.renderType
-            font.hintingPreference: Fonts.hintingPreference
             color: Appearance.colors.colOnWeatherCardSurfaceVariant
             font.family: Fonts.expressive
             font.pixelSize: NexusStyle.font.bodyLarge
@@ -130,8 +128,6 @@ Item {
 
         Text {
             text: root.valueNumberText()
-            renderType: Fonts.renderType
-            font.hintingPreference: Fonts.hintingPreference
             color: Appearance.colors.colOnWeatherCardSurface
             font.family: Fonts.expressive
             font.pixelSize: Math.round(root.width * 0.24)
@@ -141,8 +137,6 @@ Item {
 
         Text {
             text: root.valueUnitText()
-            renderType: Fonts.renderType
-            font.hintingPreference: Fonts.hintingPreference
             color: Appearance.colors.colOnWeatherCardSurface
             font.family: Fonts.expressive
             font.pixelSize: Math.round(root.width * 0.12)
@@ -157,8 +151,6 @@ Item {
         anchors.top: parent.verticalCenter
         anchors.topMargin: root.height * 0.12
         width: parent.width * 0.36
-        renderType: Fonts.renderType
-        font.hintingPreference: Fonts.hintingPreference
         text: root.descriptionText()
         color: Appearance.colors.colOnWeatherCardSurface
         font.family: Fonts.expressive

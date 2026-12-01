@@ -31,13 +31,7 @@ from nyxuri.deploy.catalog import resolve_order
 from nyxuri.system.env import get_env, log_msg, remove_path
 from nyxuri.deploy.atomic import CarryPolicy
 from nyxuri.deploy.deploy import _phase_atomic_deployment, merge_deploy_plugin
-from nyxuri.deploy.manifest import (
-    ModuleManifest,
-    REPO_META_NAMES,
-    is_single_file_target,
-    living_path,
-    payload_matches,
-)
+from nyxuri.deploy.manifest import ModuleManifest, living_path
 from nyxuri.deploy.forms import write_active_form
 from nyxuri.deploy.templates import _phase_render_templates
 
@@ -122,12 +116,9 @@ def _blueprint_rels(manifest: ModuleManifest) -> List[str]:
         if path.is_dir():
             continue
         rel = path.relative_to(root)
-        if any(part in REPO_META_NAMES for part in rel.parts):
+        if path.name == "manifest.toml" or "hooks" in rel.parts:
             continue
-        rel_posix = rel.as_posix()
-        if manifest.payload and not payload_matches(rel_posix, manifest.payload):
-            continue
-        out.append(rel_posix)
+        out.append(rel.as_posix())
     return out
 
 
@@ -693,28 +684,7 @@ def plugin_on(
     plan = _enable_closure(plugin_id)
     enabled = _enabled_set()
     if plugin_id in enabled and form is None:
-        manifest = catalog.load_plugin(plugin_id)
-        results: List[Step] = [Step(plugin_id, True, "already-enabled")]
-        missing = missing_packages(manifest)
-        if missing:
-            installed = False
-            if install_packages is not None:
-                try:
-                    installed = bool(install_packages(plugin_id, list(missing)))
-                except Exception as exc:
-                    log_msg("WARN", f"package installer failed for {plugin_id}: {exc}")
-            if not installed or missing_packages(manifest):
-                return [Step(plugin_id, False, "missing-packages: " + ", ".join(missing))]
-        if manifest.post_install:
-            replayed = _run_plugin_hook(plugin_id, manifest, manifest.post_install)
-            results.append(
-                Step(
-                    plugin_id,
-                    replayed,
-                    "hook-replayed" if replayed else f"hook-failed: {manifest.post_install}",
-                )
-            )
-        return results
+        return [Step(plugin_id, True, "already-enabled")]
     if form is not None:
         from nyxuri.system.env import is_safe_leaf_name
 
@@ -753,7 +723,7 @@ def plugin_on(
                 if _find_form_src(uid, form) is None:
                     results.append(Step(uid, False, "form-not-found: " + str(form)))
                     return results
-            if not is_single_file_target(manifest, catalog.plugin_dir(uid)) and not manifest.merge:
+            if not manifest.target and not manifest.merge:
                 # Vault in/out is a directory-plugin affordance; a single-file
                 # plugin's living area is one blueprint-managed file with no
                 # user-owned layer to archive or restore, and a merge plugin's

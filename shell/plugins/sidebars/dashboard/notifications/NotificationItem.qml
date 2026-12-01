@@ -23,9 +23,14 @@ Item {
     property int parentDragIndex: dragHost ? dragHost.dragIndex : -1
     property real parentDragDistance: dragHost ? dragHost.dragDistance : 0
     property int dragIndexDiff: Math.abs(parentDragIndex - delegateIndex)
-    property real xOffset: dragIndexDiff === 0 ? parentDragDistance : Math.abs(parentDragDistance) > dragConfirmThreshold ? 0 : dragIndexDiff === 1 ? parentDragDistance * 0.3 : dragIndexDiff === 2 ? parentDragDistance * 0.1 : 0
+    property real xOffset: dragIndexDiff === 0 ? parentDragDistance : Math.abs(parentDragDistance)
+                                                 > dragConfirmThreshold ? 0 : dragIndexDiff === 1
+                                                                          ? parentDragDistance * 0.3 :
+                                                                            dragIndexDiff === 2
+                                                                            ? parentDragDistance * 0.1 : 0
     readonly property var notificationActions: NotificationService.normalActions(notificationObject)
-    readonly property var notificationUrgency: notificationObject ? notificationObject.urgency : NotificationUrgency.Normal
+    readonly property var notificationUrgency: notificationObject ? notificationObject.urgency :
+                                                                    NotificationUrgency.Normal
 
     signal dismissGroup(bool left)
 
@@ -36,11 +41,6 @@ Item {
     function processedBody() {
         const body = root.notificationObject ? root.notificationObject.body : "";
         return notifUtils.processNotificationBody(body).replace(/\n/g, "<br/>");
-    }
-
-    function processedSingleLineBody() {
-        const body = root.notificationObject ? root.notificationObject.body : "";
-        return notifUtils.processNotificationBody(body).replace(/[\r\n]+/g, " ");
     }
 
     function destroyWithAnimation(left = false) {
@@ -83,11 +83,13 @@ Item {
             NotificationService.discardNotification(root.notificationObject.notificationId);
         }
 
-        M3SpatialAnim {
-            speed: M3Motion.normal
+        NumberAnimation {
             target: background.anchors
             property: "leftMargin"
             to: (root.width + root.dismissOvershoot) * (destroyAnimation.left ? -1 : 1)
+            duration: Appearance.animation.expressiveDefaultSpatial.duration
+            easing.type: Appearance.animation.expressiveDefaultSpatial.type
+            easing.bezierCurve: Appearance.animation.expressiveDefaultSpatial.bezierCurve
         }
     }
 
@@ -127,7 +129,8 @@ Item {
     NotificationAppIcon {
         id: notificationIcon
 
-        opacity: (!root.onlyNotification && root.notificationObject && root.notificationObject.image !== "" && root.expanded) ? 1 : 0
+        opacity: (!root.onlyNotification && root.notificationObject && root.notificationObject.image !== ""
+                  && root.expanded) ? 1 : 0
         visible: opacity > 0
         image: root.notificationObject ? root.notificationObject.image : ""
         appIcon: root.notificationObject ? root.notificationObject.appIcon : ""
@@ -138,8 +141,10 @@ Item {
         anchors.rightMargin: 10
 
         Behavior on opacity {
-            M3EffectsAnim {
-                speed: M3Motion.normal
+            NumberAnimation {
+                duration: Appearance.animation.expressiveDefaultEffects.duration
+                easing.type: Appearance.animation.expressiveDefaultEffects.type
+                easing.bezierCurve: Appearance.animation.expressiveDefaultEffects.bezierCurve
             }
         }
     }
@@ -151,8 +156,15 @@ Item {
         anchors.left: parent.left
         anchors.leftMargin: root.xOffset
         radius: Appearance.rounding.small
-        color: (root.expanded && !root.onlyNotification) ? (root.isCriticalUrgency(root.notificationUrgency) ? Appearance.mix(Appearance.colors.colSecondaryContainer, Appearance.colors.colLayer2, 0.35) : Appearance.colors.colLayer3) : Appearance.transparentize(Appearance.colors.colLayer3, 1)
-        implicitHeight: root.expanded ? contentColumn.implicitHeight + root.padding * 2 : root.onlyNotification ? notificationBodyText.implicitHeight : summaryRow.implicitHeight
+        color: (root.expanded && !root.onlyNotification) ? (root.isCriticalUrgency(root.notificationUrgency)
+                                                            ? Appearance.mix(
+                                                                  Appearance.colors.colSecondaryContainer,
+                                                                  Appearance.colors.colLayer2, 0.35) :
+                                                              Appearance.colors.colLayer3) :
+                                                           Appearance.transparentize(
+                                                               Appearance.colors.colLayer3, 1)
+        implicitHeight: root.expanded ? contentColumn.implicitHeight + root.padding * 2 : root.onlyNotification
+                                        ? notificationBodyText.implicitHeight : summaryRow.implicitHeight
 
         ColumnLayout {
             id: contentColumn
@@ -166,13 +178,13 @@ Item {
 
                 visible: !root.onlyNotification
                 Layout.fillWidth: true
-                implicitHeight: Math.max(summaryText.implicitHeight, summaryBodyText.implicitHeight)
-                clip: true
+                implicitHeight: summaryText.implicitHeight
 
-                StyledText {
+                Text {
                     id: summaryText
 
-                    Layout.fillWidth: summaryTextMetrics.width >= summaryRow.implicitWidth * root.summaryElideRatio
+                    Layout.fillWidth: summaryTextMetrics.width >= summaryRow.implicitWidth
+                                      * root.summaryElideRatio
                     visible: !root.onlyNotification
                     text: root.notificationObject ? root.notificationObject.summary : ""
                     font.family: Fonts.ui
@@ -182,15 +194,13 @@ Item {
                     elide: Text.ElideRight
                 }
 
-                StyledText {
-                    id: summaryBodyText
-
+                Text {
                     opacity: !root.expanded ? 1 : 0
                     visible: opacity > 0
                     Layout.fillWidth: true
-                    text: root.processedSingleLineBody()
+                    text: root.processedBody()
                     textFormat: Text.StyledText
-                    wrapMode: Text.NoWrap
+                    wrapMode: Text.Wrap
                     maximumLineCount: 1
                     elide: Text.ElideRight
                     font.family: Fonts.ui
@@ -198,8 +208,10 @@ Item {
                     color: Appearance.colors.colSubtext
 
                     Behavior on opacity {
-                        M3EffectsAnim {
-                            speed: M3Motion.normal
+                        NumberAnimation {
+                            duration: Appearance.animation.expressiveDefaultEffects.duration
+                            easing.type: Appearance.animation.expressiveDefaultEffects.type
+                            easing.bezierCurve: Appearance.animation.expressiveDefaultEffects.bezierCurve
                         }
                     }
                 }
@@ -212,7 +224,7 @@ Item {
                 opacity: root.onlyNotification || root.expanded ? 1 : 0
                 visible: root.onlyNotification || opacity > 0
 
-                StyledText {
+                Text {
                     id: notificationBodyText
 
                     Layout.fillWidth: true
@@ -280,7 +292,8 @@ Item {
                                 iconName: "content_copy"
                                 urgency: root.notificationUrgency
                                 onClicked: {
-                                    Quickshell.clipboardText = root.notificationObject ? root.notificationObject.body : "";
+                                    Quickshell.clipboardText = root.notificationObject
+                                            ? root.notificationObject.body : "";
                                     copyButton.iconName = "inventory";
                                     copyIconTimer.restart();
                                 }
@@ -297,8 +310,10 @@ Item {
                     }
 
                     Behavior on opacity {
-                        M3EffectsAnim {
-                            speed: M3Motion.normal
+                        NumberAnimation {
+                            duration: Appearance.animation.expressiveDefaultEffects.duration
+                            easing.type: Appearance.animation.expressiveDefaultEffects.type
+                            easing.bezierCurve: Appearance.animation.expressiveDefaultEffects.bezierCurve
                         }
                     }
 
@@ -313,15 +328,19 @@ Item {
                 }
 
                 Behavior on opacity {
-                    M3EffectsAnim {
-                        speed: M3Motion.normal
+                    NumberAnimation {
+                        duration: Appearance.animation.expressiveDefaultEffects.duration
+                        easing.type: Appearance.animation.expressiveDefaultEffects.type
+                        easing.bezierCurve: Appearance.animation.expressiveDefaultEffects.bezierCurve
                     }
                 }
             }
 
             Behavior on anchors.margins {
-                M3SpatialAnim {
-                    speed: M3Motion.normal
+                NumberAnimation {
+                    duration: Appearance.animation.expressiveDefaultEffects.duration
+                    easing.type: Appearance.animation.expressiveDefaultEffects.type
+                    easing.bezierCurve: Appearance.animation.expressiveDefaultEffects.bezierCurve
                 }
             }
         }
@@ -329,8 +348,10 @@ Item {
         Behavior on anchors.leftMargin {
             enabled: !dragManager.dragging && !destroyAnimation.running
 
-            M3SpatialAnim {
-                speed: M3Motion.normal
+            NumberAnimation {
+                duration: Appearance.animation.expressiveDefaultSpatial.duration
+                easing.type: Appearance.animation.expressiveFastSpatial.type
+                easing.bezierCurve: Appearance.animation.expressiveFastSpatial.bezierCurve
             }
         }
     }

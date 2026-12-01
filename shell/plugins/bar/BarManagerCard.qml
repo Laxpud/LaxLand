@@ -117,19 +117,16 @@ ColumnLayout {
                 readonly property bool canDelete: modelData.id !== "default" && root.configs.length > 1
 
                 Layout.fillWidth: true
-                implicitHeight: rowContent.implicitHeight + M3Tokens.padding.medium * 2
-                surfaceColor: barRow.isSelected ? M3Tokens.color.m3surfaceContainerHigh : M3Tokens.color.m3surfaceContainer
-                first: barRow.index === 0
-                last: barRow.index === root.configs.length - 1
+                implicitHeight: rowContent.implicitHeight + NexusStyle.padding.medium * 2
+                color: barRow.isSelected ? Appearance.m3colors.m3surfaceContainerHigh : Appearance.m3colors.m3surfaceContainer
 
-                M3StateLayer {
-                    id: rowState
+                StateLayer {
                     anchors.fill: parent
-                    color: M3Tokens.color.m3primary
+                    layerRadius: (barRow.first || barRow.last) ? NexusStyle.rounding.extraLarge : NexusStyle.rounding.extraSmall
+                    color: Appearance.m3colors.m3primary
                     hovered: rowMouse.containsMouse
                     pressed: rowMouse.pressed
                     selected: barRow.isSelected
-                    selectedEnabled: true
                 }
 
                 MouseArea {
@@ -138,9 +135,6 @@ ColumnLayout {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onPressed: mouse => rowState.startRipple(mouse.x, mouse.y)
-                    onReleased: rowState.finishRipple()
-                    onCanceled: rowState.finishRipple()
                     onClicked: {
                         if (root.editingBarId && root.editingBarId !== barRow.modelData.id)
                             root.editingBarId = "";
@@ -185,8 +179,8 @@ ColumnLayout {
                             StyledText {
                                 Layout.fillWidth: true
                                 text: root.barSummary(barRow.modelData)
-                                color: M3Tokens.color.m3onSurfaceVariant
-                                font.pixelSize: M3Tokens.scaledSize(M3Tokens.type.baseline.labelSmall.size)
+                                color: Appearance.m3colors.m3outline
+                                font.pixelSize: NexusStyle.font.labelSmall
                                 elide: Text.ElideRight
                             }
                         }
@@ -235,10 +229,9 @@ ColumnLayout {
                             onClicked: PersonalizationConfig.deleteBarConfig(barRow.modelData.id)
                         }
 
-                        M3Switch {
+                        StyledSwitch {
                             id: barEnableSwitch
 
-                            checkedIcon: "check"
                             checked: barRow.modelData.enabled !== false
                             onToggled: {
                                 PersonalizationConfig.selectBar(barRow.modelData.id);
@@ -258,8 +251,6 @@ ColumnLayout {
                         font.family: Fonts.ui
                         font.pixelSize: NexusStyle.font.bodyMedium
                         placeholderText: I18n.tr("Bar name")
-                        renderType: Fonts.renderType
-                        font.hintingPreference: Fonts.hintingPreference
                         selectByMouse: true
                         onTextEdited: root.renameDraft = text
                         onAccepted: root.commitRename()

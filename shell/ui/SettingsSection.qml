@@ -52,11 +52,12 @@ Rectangle {
                     text: root.iconName
                     iconSize: Metrics.iconM
                     fill: root.hasIconContainer ? 1 : 0
-                    color: root.hasIconContainer ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnSurfaceVariant
+                    color: root.hasIconContainer ? Appearance.colors.colOnSecondaryContainer :
+                                                   Appearance.colors.colOnSurfaceVariant
                 }
             }
 
-            StyledText {
+            Text {
                 Layout.fillWidth: true
                 visible: root.title.length > 0
                 text: root.title
@@ -68,7 +69,7 @@ Rectangle {
             }
         }
 
-        StyledText {
+        Text {
             Layout.fillWidth: true
             visible: root.supportingText.length > 0
             text: root.supportingText
@@ -89,6 +90,6 @@ Rectangle {
     Behavior on implicitHeight {
         enabled: !root.flat && root.pullExpansion === 0
 
-        M3SpatialAnim {}
+        ElementMoveAnimation {}
     }
 }

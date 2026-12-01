@@ -22,43 +22,10 @@ Singleton {
     readonly property string language: UiPreferences.language || "en_US"
     property bool ready: true
     property string lastError: ""
-    property var _baseDict: null
-    property string _baseLang: ""
 
     readonly property string systemLanguage: {
         const l = (Quickshell.env("LANG") || Quickshell.env("LC_ALL") || "").toLowerCase();
         return l.startsWith("zh") ? "zh_CN" : "en_US";
-    }
-
-    function _applyBaseAndPlugins(lang, parsed) {
-        root._baseLang = lang;
-        root._baseDict = parsed || {};
-        I18n.loadTranslations(lang, root._baseDict);
-        root._mergePluginTranslations(lang);
-    }
-
-    function _mergePluginTranslations(lang) {
-        if (!lang || lang === "en_US")
-            return;
-        const rawList = (PluginRegistry.pluginI18n || {})[lang];
-        if (!Array.isArray(rawList) || rawList.length === 0)
-            return;
-        for (let i = 0; i < rawList.length; i++) {
-            try {
-                const parsed = Toml.parse(rawList[i]);
-                I18n.mergeTranslations(lang, parsed);
-            } catch (e) {
-                console.warn("[I18nService] Failed to parse plugin TOML translations for", lang, e);
-            }
-        }
-    }
-
-    function _replayTranslations(lang) {
-        if (!lang || lang === "en_US")
-            return;
-        if (root._baseLang === lang && root._baseDict !== null)
-            I18n.loadTranslations(lang, root._baseDict);
-        root._mergePluginTranslations(lang);
     }
 
     FileView {
@@ -72,7 +39,7 @@ Singleton {
                 const text = tomlFileView.text();
                 if (text && text.length > 0) {
                     const parsed = Toml.parse(text);
-                    root._applyBaseAndPlugins(root.language, parsed);
+                    I18n.loadTranslations(root.language, parsed);
                 }
             } catch (e) {
                 root.lastError = String(e);
@@ -118,7 +85,7 @@ Singleton {
             } else if (tomlFileView.text().length > 0) {
                 try {
                     const parsed = Toml.parse(tomlFileView.text());
-                    root._applyBaseAndPlugins(lang, parsed);
+                    I18n.loadTranslations(lang, parsed);
                 } catch (e) {
                     root.lastError = String(e);
                 }
@@ -145,15 +112,6 @@ Singleton {
 
         function onLanguageChanged() {
             root.initialize();
-        }
-    }
-
-    Connections {
-        target: PluginRegistry
-
-        function onPluginsChanged() {
-            if (root.language !== "en_US")
-                root._replayTranslations(root.language);
         }
     }
 }

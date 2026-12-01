@@ -13,7 +13,8 @@ QtObject {
     property bool active: true
     property string ownerId: ""
     property list<string> modules: ["cpu", "memory", "disk"]
-    readonly property bool monitoring: active && (!target || (target.visible && (!target.QsWindow.window || target.QsWindow.window.visible)))
+    readonly property bool monitoring: active && (!target || (target.visible
+        && (!target.QsWindow.window || target.QsWindow.window.visible)))
     property string _instanceId: ""
     property bool _holding: false
     property string _heldOwner: ""
@@ -32,10 +33,8 @@ QtObject {
             root._heldOwner = "";
             root._heldModules = "";
         }
-        if (!wanted)
-            return;
-        if (root._holding && root._heldModules === moduleKey)
-            return;
+        if (!wanted) return;
+        if (root._holding && root._heldModules === moduleKey) return;
         SystemMonitorService.setConsumerModules(leaseOwner, Array.from(root.modules));
         root._holding = true;
         root._heldOwner = leaseOwner;

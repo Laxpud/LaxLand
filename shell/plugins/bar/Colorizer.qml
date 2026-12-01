@@ -4,7 +4,6 @@
 import QtQuick
 import QtQuick.Effects
 import qs.commons
-import qs.ui
 
 MultiEffect {
     property color sourceColor: "black"
@@ -13,8 +12,6 @@ MultiEffect {
     brightness: 1 - sourceColor.hslLightness
 
     Behavior on colorizationColor {
-        M3ColorAnim {
-            speed: M3Motion.fast
-        }
+        animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
     }
 }

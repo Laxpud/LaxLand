@@ -3,7 +3,6 @@
 
 import QtQuick
 import qs.commons
-import qs.ui
 
 Loader {
     id: root
@@ -17,8 +16,6 @@ Loader {
 
     Behavior on opacity {
         id: opacityBehavior
-        M3EffectsAnim {
-            speed: M3Motion.fast
-        }
+        animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
     }
 }

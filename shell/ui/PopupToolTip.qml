@@ -50,12 +50,17 @@ Item {
     }
 
     readonly property var anchorWindow: root.QsWindow.window
-    readonly property bool anchorWindowReady: root.anchorWindow !== null && root.anchorWindow !== undefined && root.anchorWindow.backingWindowVisible
-    readonly property bool usingFallback: fallbackLoader.item ? fallbackLoader.item.visible : false
+    readonly property bool anchorWindowReady: root.anchorWindow !== null && root.anchorWindow !== undefined
+                                              && root.anchorWindow.backingWindowVisible
+    readonly property bool usingFallback: fallbackTooltip.visible
     // Visibility is intentionally based on the direct anchor only. Walking
     // the QML parent hierarchy from a binding makes the tooltip's Loader and
     // its Controls/layout ancestors depend on one another.
-    readonly property bool internalVisibleCondition: root.visible && ((extraVisibleCondition && (root.parent === null || root.parent.hovered === undefined || root.parent.hovered)) || alternativeVisibleCondition)
+    readonly property bool internalVisibleCondition: (extraVisibleCondition && (root.parent === null
+                                                                                || root.parent.hovered
+                                                                                === undefined
+                                                                                || root.parent.hovered))
+                                                     || alternativeVisibleCondition
     readonly property var popupWindow: tooltipLoader.item
 
     function updateAnchor() {
@@ -113,28 +118,22 @@ Item {
         }
     }
 
-    Loader {
-        id: fallbackLoader
+    ToolTip {
+        id: fallbackTooltip
 
-        active: root.internalVisibleCondition && (root.anchorWindow === null || root.anchorWindow === undefined)
-        sourceComponent: Component {
-            ToolTip {
-                id: fallbackTooltip
+        visible: root.internalVisibleCondition && (root.anchorWindow === null || root.anchorWindow
+                                                   === undefined)
+        delay: 0
+        padding: 0
+        background: null
 
-                visible: true
-                delay: 0
-                padding: 0
-                background: null
-
-                contentItem: StyledToolTipContent {
-                    text: root.text
-                    textFormat: root.textFormat
-                    shown: fallbackTooltip.visible
-                    horizontalPadding: root.horizontalPadding
-                    verticalPadding: root.verticalPadding
-                    font: root.font
-                }
-            }
+        contentItem: StyledToolTipContent {
+            text: root.text
+            textFormat: root.textFormat
+            shown: fallbackTooltip.visible
+            horizontalPadding: root.horizontalPadding
+            verticalPadding: root.verticalPadding
+            font: root.font
         }
     }
 }

@@ -44,10 +44,11 @@ Item {
 
     Behavior on degree {
         enabled: root.enableAnimation
-        M3SpatialAnim {
-            speed: M3Motion.fast
-            schemeOverride: "standard"
+        NumberAnimation {
+            duration: root.animationDuration
+            easing.type: root.easingType
         }
+
     }
 
     Rectangle {

@@ -45,7 +45,7 @@ RippleButton {
                 color: root.contentColor
             }
 
-            StyledText {
+            Text {
                 Layout.alignment: Qt.AlignVCenter
                 text: root.text
                 color: root.contentColor

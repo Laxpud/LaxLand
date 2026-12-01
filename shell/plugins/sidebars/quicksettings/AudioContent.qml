@@ -4,7 +4,6 @@ import qs.commons
 import qs.ui
 import qs.services
 import qs.commons.i18n
-import "../common"
 
 WidgetPanel {
     id: root

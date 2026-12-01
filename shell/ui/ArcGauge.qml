@@ -1,6 +1,5 @@
 import QtQuick
 import qs.commons
-import qs.ui
 
 Item {
     id: root
@@ -32,8 +31,9 @@ Item {
     property real _animAngle: root.value * (360 - 2 * root.gapAngle)
 
     Behavior on _animAngle {
-        M3SpatialAnim {
-            speed: M3Motion.fast
+        NumberAnimation {
+            duration: root.animDuration
+            easing.type: Easing.OutCubic
         }
     }
 
@@ -109,15 +109,14 @@ Item {
     Text {
         anchors.centerIn: parent
         text: root.icon
-        renderType: Fonts.renderType === Text.CurveRendering ? Text.CurveRendering : Text.NativeRendering
-        font.hintingPreference: Font.PreferNoHinting
         font.family: root.iconFont
         font.pixelSize: root.iconSize
         color: root.iconColor
 
         Behavior on color {
-            M3ColorAnim {
-                speed: M3Motion.fast
+            ColorAnimation {
+                duration: root.animDuration
+                easing.type: Easing.OutCubic
             }
         }
     }

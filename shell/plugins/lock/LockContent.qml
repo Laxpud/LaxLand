@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import qs.commons
-import qs.ui
 import qs.services
 import "cards"
 import qs.commons.i18n
@@ -70,8 +69,6 @@ Item {
                 Text {
                     Layout.alignment: Qt.AlignVCenter
                     text: String(root.clockHour).padStart(2, "0")
-                    renderType: Fonts.renderType
-                    font.hintingPreference: Fonts.hintingPreference
                     color: Appearance.colors.colSecondary
                     font.family: Fonts.numeric
                     font.pixelSize: Math.floor(Metrics.lockTimeFontSize * root.centerScale)
@@ -81,8 +78,6 @@ Item {
                 Text {
                     Layout.alignment: Qt.AlignVCenter
                     text: ":"
-                    renderType: Fonts.renderType
-                    font.hintingPreference: Fonts.hintingPreference
                     color: Appearance.colors.colPrimary
                     font.family: Fonts.numeric
                     font.pixelSize: Math.floor(Metrics.lockTimeFontSize * root.centerScale)
@@ -92,8 +87,6 @@ Item {
                 Text {
                     Layout.alignment: Qt.AlignVCenter
                     text: Qt.formatTime(clockTimer.now, "mm")
-                    renderType: Fonts.renderType
-                    font.hintingPreference: Fonts.hintingPreference
                     color: Appearance.colors.colSecondary
                     font.family: Fonts.numeric
                     font.pixelSize: Math.floor(Metrics.lockTimeFontSize * root.centerScale)
@@ -105,8 +98,6 @@ Item {
                     Layout.alignment: Qt.AlignVCenter
                     visible: UiPreferences.useTwelveHourClock
                     text: Qt.formatTime(clockTimer.now, "AP")
-                    renderType: Fonts.renderType
-                    font.hintingPreference: Fonts.hintingPreference
                     color: Appearance.colors.colPrimary
                     font.family: Fonts.numeric
                     font.pixelSize: Math.floor(Metrics.lockTimeSuffixFontSize * root.centerScale)
@@ -118,8 +109,6 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: -Metrics.lockOuterPadding * 2
                 text: Qt.formatDate(clockTimer.now, "dddd, d MMMM yyyy")
-                renderType: Fonts.renderType
-                font.hintingPreference: Fonts.hintingPreference
                 color: Appearance.colors.colTertiary
                 font.family: Fonts.numeric
                 font.pixelSize: Math.floor(Metrics.lockDateFontSize * root.centerScale)
@@ -178,8 +167,6 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     text: "person"
-                    renderType: Fonts.renderType === Text.CurveRendering ? Text.CurveRendering : Text.NativeRendering
-                    font.hintingPreference: Font.PreferNoHinting
                     visible: avatarImg.status !== Image.Ready && fallbackAvatarImg.status !== Image.Ready
                     color: Appearance.colors.colOnSurfaceVariant
                     font.family: Fonts.materialSymbolsRounded
@@ -208,8 +195,6 @@ Item {
                 Text {
                     id: errorMessage
 
-                    renderType: Fonts.renderType
-                    font.hintingPreference: Fonts.hintingPreference
                     property string msg: root.context && root.context.showFailure ? I18n.tr("Incorrect password. Try again.") : ""
                     property string pendingText: ""
 
@@ -264,18 +249,22 @@ Item {
 
                         onFinished: errorFlashAnim.restart()
 
-                        M3SpatialAnim {
-                            speed: M3Motion.normal
+                        NumberAnimation {
                             target: errorMessage
                             property: "scale"
                             to: 1
+                            duration: Appearance.animation.expressiveDefaultSpatial.duration
+                            easing.type: Appearance.animation.expressiveDefaultSpatial.type
+                            easing.bezierCurve: Appearance.animation.expressiveDefaultSpatial.bezierCurve
                         }
 
-                        M3EffectsAnim {
-                            speed: M3Motion.fast
+                        NumberAnimation {
                             target: errorMessage
                             property: "opacity"
                             to: 1
+                            duration: Appearance.animation.expressiveEffects.duration
+                            easing.type: Appearance.animation.expressiveEffects.type
+                            easing.bezierCurve: Appearance.animation.expressiveEffects.bezierCurve
                         }
                     }
 
@@ -285,18 +274,22 @@ Item {
                         onFinished: errorFlashAnim.restart()
 
                         ParallelAnimation {
-                            M3SpatialAnim {
-                                speed: M3Motion.normal
+                            NumberAnimation {
                                 target: errorMessage
                                 property: "scale"
                                 to: 0.7
+                                duration: Appearance.animation.standard.duration
+                                easing.type: Appearance.animation.standard.type
+                                easing.bezierCurve: Appearance.animation.standard.bezierCurve
                             }
 
-                            M3EffectsAnim {
-                                speed: M3Motion.fast
+                            NumberAnimation {
                                 target: errorMessage
                                 property: "opacity"
                                 to: 0
+                                duration: Appearance.animation.standard.duration
+                                easing.type: Appearance.animation.standard.type
+                                easing.bezierCurve: Appearance.animation.standard.bezierCurve
                             }
                         }
 
@@ -308,18 +301,22 @@ Item {
                         }
 
                         ParallelAnimation {
-                            M3SpatialAnim {
-                                speed: M3Motion.normal
+                            NumberAnimation {
                                 target: errorMessage
                                 property: "scale"
                                 to: 1
+                                duration: Appearance.animation.expressiveDefaultSpatial.duration
+                                easing.type: Appearance.animation.expressiveDefaultSpatial.type
+                                easing.bezierCurve: Appearance.animation.expressiveDefaultSpatial.bezierCurve
                             }
 
-                            M3EffectsAnim {
-                                speed: M3Motion.fast
+                            NumberAnimation {
                                 target: errorMessage
                                 property: "opacity"
                                 to: 1
+                                duration: Appearance.animation.expressiveEffects.duration
+                                easing.type: Appearance.animation.expressiveEffects.type
+                                easing.bezierCurve: Appearance.animation.expressiveEffects.bezierCurve
                             }
                         }
                     }
@@ -333,44 +330,48 @@ Item {
                                 root.context.showFailure = false;
                         }
 
-                        M3EffectsAnim {
-                            speed: M3Motion.fast
+                        NumberAnimation {
                             target: errorMessage
                             property: "opacity"
                             to: 0.3
+                            duration: Animations.durations.small
+                            easing.type: Easing.Linear
                         }
 
-                        M3EffectsAnim {
-                            speed: M3Motion.fast
+                        NumberAnimation {
                             target: errorMessage
                             property: "opacity"
                             to: 1
+                            duration: Animations.durations.small
+                            easing.type: Easing.Linear
                         }
                     }
 
                     ParallelAnimation {
                         id: errorExitAnim
 
-                        M3SpatialAnim {
-                            speed: M3Motion.normal
+                        NumberAnimation {
                             target: errorMessage
                             property: "scale"
                             to: 0.7
+                            duration: Appearance.animation.standardLarge.duration
+                            easing.type: Appearance.animation.standardLarge.type
+                            easing.bezierCurve: Appearance.animation.standardLarge.bezierCurve
                         }
 
-                        M3EffectsAnim {
-                            speed: M3Motion.slow
+                        NumberAnimation {
                             target: errorMessage
                             property: "opacity"
                             to: 0
+                            duration: Appearance.animation.standardLarge.duration
+                            easing.type: Appearance.animation.standardLarge.type
+                            easing.bezierCurve: Appearance.animation.standardLarge.bezierCurve
                         }
                     }
                 }
 
                 Text {
                     id: stateMessage
-                    renderType: Fonts.renderType
-                    font.hintingPreference: Fonts.hintingPreference
                     // Hide immediately on loss of trust, including any fading old text.
                     visible: KeyboardIndicators.available
 
@@ -442,18 +443,22 @@ Item {
                     ParallelAnimation {
                         id: stateEnterAnim
 
-                        M3SpatialAnim {
-                            speed: M3Motion.normal
+                        NumberAnimation {
                             target: stateMessage
                             property: "scale"
                             to: 1
+                            duration: Appearance.animation.expressiveDefaultSpatial.duration
+                            easing.type: Appearance.animation.expressiveDefaultSpatial.type
+                            easing.bezierCurve: Appearance.animation.expressiveDefaultSpatial.bezierCurve
                         }
 
-                        M3EffectsAnim {
-                            speed: M3Motion.fast
+                        NumberAnimation {
                             target: stateMessage
                             property: "opacity"
                             to: 1
+                            duration: Appearance.animation.expressiveEffects.duration
+                            easing.type: Appearance.animation.expressiveEffects.type
+                            easing.bezierCurve: Appearance.animation.expressiveEffects.bezierCurve
                         }
                     }
 
@@ -461,18 +466,22 @@ Item {
                         id: stateSwapAnim
 
                         ParallelAnimation {
-                            M3SpatialAnim {
-                                speed: M3Motion.normal
+                            NumberAnimation {
                                 target: stateMessage
                                 property: "scale"
                                 to: 0.7
+                                duration: Appearance.animation.standard.duration
+                                easing.type: Appearance.animation.standard.type
+                                easing.bezierCurve: Appearance.animation.standard.bezierCurve
                             }
 
-                            M3EffectsAnim {
-                                speed: M3Motion.fast
+                            NumberAnimation {
                                 target: stateMessage
                                 property: "opacity"
                                 to: 0
+                                duration: Appearance.animation.standard.duration
+                                easing.type: Appearance.animation.standard.type
+                                easing.bezierCurve: Appearance.animation.standard.bezierCurve
                             }
                         }
 
@@ -484,18 +493,22 @@ Item {
                         }
 
                         ParallelAnimation {
-                            M3SpatialAnim {
-                                speed: M3Motion.normal
+                            NumberAnimation {
                                 target: stateMessage
                                 property: "scale"
                                 to: 1
+                                duration: Appearance.animation.expressiveDefaultSpatial.duration
+                                easing.type: Appearance.animation.expressiveDefaultSpatial.type
+                                easing.bezierCurve: Appearance.animation.expressiveDefaultSpatial.bezierCurve
                             }
 
-                            M3EffectsAnim {
-                                speed: M3Motion.fast
+                            NumberAnimation {
                                 target: stateMessage
                                 property: "opacity"
                                 to: 1
+                                duration: Appearance.animation.expressiveEffects.duration
+                                easing.type: Appearance.animation.expressiveEffects.type
+                                easing.bezierCurve: Appearance.animation.expressiveEffects.bezierCurve
                             }
                         }
                     }
@@ -508,25 +521,31 @@ Item {
                                 stateMessage.text = "";
                         }
 
-                        M3SpatialAnim {
-                            speed: M3Motion.normal
+                        NumberAnimation {
                             target: stateMessage
                             property: "scale"
                             to: 0.7
+                            duration: Appearance.animation.standardLarge.duration
+                            easing.type: Appearance.animation.standardLarge.type
+                            easing.bezierCurve: Appearance.animation.standardLarge.bezierCurve
                         }
 
-                        M3EffectsAnim {
-                            speed: M3Motion.slow
+                        NumberAnimation {
                             target: stateMessage
                             property: "opacity"
                             to: 0
+                            duration: Appearance.animation.standardLarge.duration
+                            easing.type: Appearance.animation.standardLarge.type
+                            easing.bezierCurve: Appearance.animation.standardLarge.bezierCurve
                         }
                     }
                 }
 
                 Behavior on implicitHeight {
-                    M3SpatialAnim {
-                        speed: M3Motion.normal
+                    NumberAnimation {
+                        duration: Appearance.animation.standard.duration
+                        easing.type: Appearance.animation.standard.type
+                        easing.bezierCurve: Appearance.animation.standard.bezierCurve
                     }
                 }
             }

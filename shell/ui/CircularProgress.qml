@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
 import qs.commons
-import qs.ui
 
 // Material 3 circular progress. Ported 1:1 from end4-pC's CircularProgress.
 // https://m3.material.io/components/progress-indicators/specs
@@ -33,9 +32,9 @@ Item {
     Behavior on degree {
         enabled: root.enableAnimation
 
-        M3SpatialAnim {
-            speed: M3Motion.fast
-            schemeOverride: "standard"
+        NumberAnimation {
+            duration: root.animationDuration
+            easing.type: root.easingType
         }
     }
 

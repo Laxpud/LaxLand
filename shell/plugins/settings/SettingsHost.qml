@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.services
+import "dashwindow"
 
 Scope {
     id: root
@@ -12,7 +13,11 @@ Scope {
     property string pendingSearchId: ""
     property var todoService: null
 
-    readonly property var activeWindow: controlCenterLoader.item
+    // "dashboard" gets end4-pC's card-grid window; every other style keeps the
+    // rail + page window. The switch is at window granularity, not a body swap,
+    // so each style owns its own chrome and geometry.
+    readonly property bool dashboardStyle: PersonalizationConfig.settingsPanelStyle === "dashboard"
+    readonly property var activeWindow: root.dashboardStyle ? dashboardLoader.item : controlCenterLoader.item
     property bool _inOpen: false
 
     function pageKnown(pageId) {
@@ -92,6 +97,23 @@ Scope {
         }
     }
 
+    // Route-preserving hot-switching
+    Connections {
+        target: PersonalizationConfig
+
+        function onSettingsPanelStyleChanged() {
+            if (!root.active || !root.activeWindow)
+                return;
+
+            const currentRoute = root.activeWindow.currentRouteId || "";
+            if (typeof root.activeWindow.closeChildWindows === "function")
+                root.activeWindow.closeChildWindows();
+
+            root.pendingPage = currentRoute;
+            root.pendingSearchId = "";
+        }
+    }
+
     Connections {
         target: ActionGateway
 
@@ -138,18 +160,6 @@ Scope {
             return ActionGateway.requestSettingsClose() ? "OK" : "CLOSED";
         }
 
-        function state(): string {
-            const window = SettingsBackend.controlCenterWindow;
-            const item = window ? window.currentPageItem : null;
-            return JSON.stringify({
-                visible: SettingsBackend.visible,
-                route: window ? window.currentRouteId : "",
-                view: item && item.currentView !== undefined ? String(item.currentView) : "",
-                subpage: item && item.subpageLoaded !== undefined ? item.subpageLoaded : null,
-                prompt: BluetoothPairingAgent.promptActive
-            });
-        }
-
         function toggle(pageId: string): string {
             if (!root.pageKnown(pageId))
                 return "UNKNOWN_PAGE";
@@ -170,18 +180,6 @@ Scope {
             return ActionGateway.requestSettingsClose() ? "OK" : "CLOSED";
         }
 
-        function state(): string {
-            const window = SettingsBackend.controlCenterWindow;
-            const item = window ? window.currentPageItem : null;
-            return JSON.stringify({
-                visible: SettingsBackend.visible,
-                route: window ? window.currentRouteId : "",
-                view: item && item.currentView !== undefined ? String(item.currentView) : "",
-                subpage: item && item.subpageLoaded !== undefined ? item.subpageLoaded : null,
-                prompt: BluetoothPairingAgent.promptActive
-            });
-        }
-
         function toggle(pageId: string): string {
             if (!root.pageKnown(pageId))
                 return "UNKNOWN_PAGE";
@@ -191,7 +189,7 @@ Scope {
 
     LazyLoader {
         id: controlCenterLoader
-        active: root.active
+        active: root.active && !root.dashboardStyle
 
         onItemChanged: {
             if (item)
@@ -204,6 +202,26 @@ Scope {
             onPopoutClosed: {
                 root.active = false;
                 SettingsBackend.windowClosed(controlCenterWindow);
+            }
+        }
+    }
+
+    LazyLoader {
+        id: dashboardLoader
+        active: root.active && root.dashboardStyle
+
+        onItemChanged: {
+            if (item)
+                root.handleWindowLoaded(item);
+        }
+
+        Dashboard {
+            id: dashboardWindow
+            todoService: root.todoService
+
+            onPopoutClosed: {
+                root.active = false;
+                SettingsBackend.windowClosed(dashboardWindow);
             }
         }
     }

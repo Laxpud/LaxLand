@@ -130,8 +130,6 @@ Singleton {
             return false;
         if (entry.pluginId && !StateProjection.isEnabledUnit(entry.pluginId))
             return false;
-        if (entry.pluginCategory === "compositor" && entry.pluginDomain !== CompositorDriver.sessionCompositor)
-            return false;
         switch (entry.availability || "always") {
         case "always":
             return true;

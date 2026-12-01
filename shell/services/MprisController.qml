@@ -10,8 +10,6 @@ Singleton {
 
     readonly property var activePlayer: MediaService.active ?? null
     readonly property var players: MediaService.list
-    readonly property var barActivePlayer: MediaService.barActive ?? null
-    readonly property var barPlayers: MediaService.barList
 
     function artUrlOf(player) {
         return player?.trackArtUrl ?? "";
@@ -34,17 +32,14 @@ Singleton {
     }
 
     function previousForPlayer(player) {
-        if (player && player.canGoPrevious)
-            player.previous();
+        if (player && player.canGoPrevious) player.previous();
     }
 
     function nextForPlayer(player) {
-        if (player && player.canGoNext)
-            player.next();
+        if (player && player.canGoNext) player.next();
     }
 
     function playPauseForPlayer(player) {
-        if (player && player.canControl)
-            player.playPause();
+        if (player && player.canControl) player.playPause();
     }
 }

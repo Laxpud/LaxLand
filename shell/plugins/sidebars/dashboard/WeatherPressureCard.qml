@@ -18,7 +18,8 @@ Item {
     readonly property color ink: Appearance.colors.colOnWeatherCardSurface
     readonly property color mutedInk: Appearance.colors.colOnWeatherCardSurfaceVariant
     readonly property color cardFill: Appearance.colors.colWeatherCardSurface
-    readonly property color trackTint: Qt.rgba(Qt.darker(accent, 3.1).r, Qt.darker(accent, 3.1).g, Qt.darker(accent, 3.1).b, 0.58)
+    readonly property color trackTint: Qt.rgba(Qt.darker(accent, 3.1).r, Qt.darker(accent, 3.1).g, Qt.darker(accent,
+                                                                                                             3.1).b, 0.58)
 
     WeatherAnimatedValue {
         id: pressureAnimation
@@ -98,8 +99,6 @@ Item {
 
             Text {
                 text: I18n.tr("Pressure")
-                renderType: Fonts.renderType
-                font.hintingPreference: Fonts.hintingPreference
                 color: root.mutedInk
                 font.family: Fonts.expressive
                 font.pixelSize: NexusStyle.font.bodyLarge
@@ -111,8 +110,6 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: -4
-            renderType: Fonts.renderType
-            font.hintingPreference: Fonts.hintingPreference
             text: root.formattedPressureText()
             color: root.ink
             font.family: Fonts.expressive
@@ -125,8 +122,6 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.verticalCenter
             anchors.topMargin: 20
-            renderType: Fonts.renderType
-            font.hintingPreference: Fonts.hintingPreference
             text: root.unitText
             color: root.ink
             font.family: Fonts.expressive

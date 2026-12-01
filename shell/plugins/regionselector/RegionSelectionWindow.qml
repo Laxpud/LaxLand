@@ -52,7 +52,8 @@ PanelWindow {
     }
 
     function finishSelection() {
-        if (!RegionSelectionService.accept(root.targetScreen, root.selectionX, root.selectionY, root.selectionWidth, root.selectionHeight)) {
+        if (!RegionSelectionService.accept(root.targetScreen, root.selectionX, root.selectionY,
+                                           root.selectionWidth, root.selectionHeight)) {
             root.resetSelection();
         }
     }
@@ -156,7 +157,9 @@ PanelWindow {
     Rectangle {
         id: dimensionLabel
         readonly property real preferredX: root.selectionX + root.selectionWidth - width
-        readonly property real preferredY: root.selectionY > height + 20 ? root.selectionY - height - 8 : root.selectionY + root.selectionHeight + 8
+        readonly property real preferredY: root.selectionY > height + 20 ? root.selectionY - height - 8 :
+                                                                           root.selectionY
+                                                                           + root.selectionHeight + 8
 
         x: Math.max(12, Math.min(preferredX, root.width - width - 12))
         y: Math.max(12, Math.min(preferredY, root.height - height - 12))
@@ -173,8 +176,6 @@ PanelWindow {
 
             Text {
                 text: "crop_free"
-                renderType: Fonts.renderType === Text.CurveRendering ? Text.CurveRendering : Text.NativeRendering
-                font.hintingPreference: Font.PreferNoHinting
                 font.family: Fonts.materialSymbolsRounded
                 font.pixelSize: NexusStyle.icon.small
                 color: Appearance.colors.colPrimary
@@ -182,8 +183,6 @@ PanelWindow {
 
             Text {
                 text: Math.round(root.selectionWidth) + " × " + Math.round(root.selectionHeight)
-                renderType: Fonts.renderType
-                font.hintingPreference: Fonts.hintingPreference
                 font.family: Fonts.numeric
                 font.pixelSize: NexusStyle.font.bodySmall
                 font.weight: Font.DemiBold
@@ -211,8 +210,6 @@ PanelWindow {
 
             Text {
                 text: "drag_pan"
-                renderType: Fonts.renderType === Text.CurveRendering ? Text.CurveRendering : Text.NativeRendering
-                font.hintingPreference: Font.PreferNoHinting
                 font.family: Fonts.materialSymbolsRounded
                 font.pixelSize: NexusStyle.icon.small
                 color: Appearance.colors.colOnPrimaryContainer
@@ -220,8 +217,6 @@ PanelWindow {
 
             Text {
                 text: I18n.tr("Drag to select a region  ·  Esc to cancel")
-                renderType: Fonts.renderType
-                font.hintingPreference: Fonts.hintingPreference
                 font.family: Fonts.ui
                 font.pixelSize: NexusStyle.font.bodySmall
                 color: Appearance.colors.colOnPrimaryContainer

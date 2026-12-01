@@ -31,8 +31,8 @@ NAV_ORDER = [
     "account", "theme", "wallpaper",
     "bar", "dock", "notifications", "sidebar",
     "network", "connected-devices",
-    "spotlight", "clipboard",
-    "power", "language-region", "plugins", "compositor-niri", "compositor-umbriel", "shell",
+    "spotlight",
+    "language-region", "plugins", "shell",
     "about",
 ]
 

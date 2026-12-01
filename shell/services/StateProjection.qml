@@ -29,7 +29,7 @@ Singleton {
     // (冷启动未启用域零实例化, shell AGENTS).
     property bool primed: false
 
-    signal unitsChanged
+    signal unitsChanged()
 
     property var _units: ({})
 
@@ -38,16 +38,13 @@ Singleton {
     function isEnabledUnit(unitId) {
         if (!unitId)
             return true;
-        const isFirstParty = String(unitId).indexOf("shell.") === 0;
         const record = root._units[unitId];
         if (!record)
-            // First-party shell.* plugins default enabled; third-party plugins
-            // stay off until an explicit ledger entry enables them (S1).
-            return isFirstParty;
+            return true;
         if (typeof record === "string")
             return record !== "disabled";
         if (typeof record !== "object" || Array.isArray(record))
-            return isFirstParty;
+            return true;
         return record.state === "enabled";
     }
 
@@ -70,7 +67,6 @@ Singleton {
             root._units = parsed.plugins && typeof parsed.plugins === "object" ? parsed.plugins : {};
         } catch (error) {
             root.degraded = true;
-            root._units = {};
             console.warn("[StateProjection] ledger unreadable; projecting every unit as enabled:", error);
         }
         root.primed = true;
@@ -93,9 +89,6 @@ Singleton {
                 return;
             }
             root.degraded = true;
-            root._units = {};
-            root.primed = true;
-            root.unitsChanged();
             console.warn("[StateProjection] ledger could not be read:", error);
         }
     }

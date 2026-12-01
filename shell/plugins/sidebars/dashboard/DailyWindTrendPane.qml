@@ -33,7 +33,8 @@ Item {
             return I18n.tr("Tomorrow");
         if (!epoch)
             return "--";
-        const week = [I18n.tr("Sun"), I18n.tr("Mon"), I18n.tr("Tue"), I18n.tr("Wed"), I18n.tr("Thu"), I18n.tr("Fri"), I18n.tr("Sat")];
+        const week = [I18n.tr("Sun"), I18n.tr("Mon"), I18n.tr("Tue"), I18n.tr("Wed"), I18n.tr("Thu"), I18n.tr(
+                          "Fri"), I18n.tr("Sat")];
         return week[new Date(epoch * 1000).getDay()];
     }
 
@@ -115,7 +116,9 @@ Item {
         const list = [];
         let highest = 0;
         let validCount = 0;
-        const modelCount = root.sourceModel ? (typeof root.sourceModel.count === "function" ? root.sourceModel.count() : Number(root.sourceModel.count || 0)) : 0;
+        const modelCount = root.sourceModel ? (typeof root.sourceModel.count === "function"
+                                               ? root.sourceModel.count() : Number(root.sourceModel.count
+                                                                                   || 0)) : 0;
         const count = Math.min(root.maxItems, modelCount);
         for (let i = 0; i < count; ++i) {
             const dayItem = root.sourceModel.get(i) || ({});
@@ -132,19 +135,19 @@ Item {
                 validCount += 1;
             }
             list.push({
-                time: dayItem.time || 0,
-                dayText: root.dayLabel(i, dayItem.time || 0),
-                dateText: root.dateLabel(dayItem.time || 0),
-                daySpeed: daySpeed,
-                nightSpeed: nightSpeed,
-                dayTextValue: root.formatSpeedValue(daySpeed),
-                nightTextValue: root.formatSpeedValue(nightSpeed),
-                dayDirection: Number(dayPart.windDirection),
-                nightDirection: Number(nightPart.windDirection),
-                dayColor: root.windColor(daySpeed),
-                nightColor: root.windColor(nightSpeed),
-                emphasized: i !== 0
-            });
+                          time: dayItem.time || 0,
+                          dayText: root.dayLabel(i, dayItem.time || 0),
+                          dateText: root.dateLabel(dayItem.time || 0),
+                          daySpeed: daySpeed,
+                          nightSpeed: nightSpeed,
+                          dayTextValue: root.formatSpeedValue(daySpeed),
+                          nightTextValue: root.formatSpeedValue(nightSpeed),
+                          dayDirection: Number(dayPart.windDirection),
+                          nightDirection: Number(nightPart.windDirection),
+                          dayColor: root.windColor(daySpeed),
+                          nightColor: root.windColor(nightSpeed),
+                          emphasized: i !== 0
+                      });
         }
         items = list;
         chartMax = root.chartUpperBound(highest);
@@ -163,7 +166,8 @@ Item {
     Component.onCompleted: rebuild()
 
     Connections {
-        target: (root.sourceModel && typeof root.sourceModel === "object" && !Array.isArray(root.sourceModel)) ? root.sourceModel : null
+        target: (root.sourceModel && typeof root.sourceModel === "object" && !Array.isArray(
+                     root.sourceModel)) ? root.sourceModel : null
         ignoreUnknownSignals: true
 
         function onModelReset() {
@@ -208,8 +212,16 @@ Item {
                     width: root.itemWidth
                     height: root.height
 
-                    readonly property color weekColor: modelData.emphasized ? Appearance.colors.colOnSurface : Qt.rgba(Appearance.colors.colOnSurfaceVariant.r, Appearance.colors.colOnSurfaceVariant.g, Appearance.colors.colOnSurfaceVariant.b, 0.78)
-                    readonly property color dateColor: modelData.emphasized ? Appearance.colors.colOnSurfaceVariant : Qt.rgba(Appearance.colors.colOnSurfaceVariant.r, Appearance.colors.colOnSurfaceVariant.g, Appearance.colors.colOnSurfaceVariant.b, 0.62)
+                    readonly property color weekColor: modelData.emphasized ? Appearance.colors.colOnSurface :
+                                                                              Qt.rgba(Appearance.colors.colOnSurfaceVariant.r,
+                                                                                      Appearance.colors.colOnSurfaceVariant.g,
+                                                                                      Appearance.colors.colOnSurfaceVariant.b,
+                                                                                      0.78)
+                    readonly property color dateColor: modelData.emphasized
+                                                       ? Appearance.colors.colOnSurfaceVariant : Qt.rgba(
+                                                             Appearance.colors.colOnSurfaceVariant.r,
+                                                             Appearance.colors.colOnSurfaceVariant.g,
+                                                             Appearance.colors.colOnSurfaceVariant.b, 0.62)
                     readonly property real dayBarHeight: root.barHeight(modelData.daySpeed)
                     readonly property real nightBarHeight: root.barHeight(modelData.nightSpeed)
 
@@ -217,8 +229,6 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: root.topPadding
                         text: modelData.dayText
-                        renderType: Fonts.renderType
-                        font.hintingPreference: Fonts.hintingPreference
                         color: parent.weekColor
                         font.family: Fonts.ui
                         font.pixelSize: NexusStyle.font.bodyMedium
@@ -229,8 +239,6 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: root.topPadding + 22
                         text: modelData.dateText
-                        renderType: Fonts.renderType
-                        font.hintingPreference: Fonts.hintingPreference
                         color: parent.dateColor
                         font.family: Fonts.numeric
                         font.pixelSize: NexusStyle.font.labelSmall
@@ -251,8 +259,6 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: root.topBarBaseY - parent.dayBarHeight - 28
                         text: modelData.dayTextValue
-                        renderType: Fonts.renderType
-                        font.hintingPreference: Fonts.hintingPreference
                         color: Appearance.colors.colOnSurfaceVariant
                         font.family: Fonts.numeric
                         font.pixelSize: NexusStyle.font.bodySmall
@@ -265,7 +271,8 @@ Item {
                         x: (parent.width - width) / 2
                         y: root.topBarBaseY - height
                         radius: width / 2
-                        color: Qt.rgba(Qt.color(modelData.dayColor).r, Qt.color(modelData.dayColor).g, Qt.color(modelData.dayColor).b, 0.96)
+                        color: Qt.rgba(Qt.color(modelData.dayColor).r, Qt.color(modelData.dayColor).g,
+                                       Qt.color(modelData.dayColor).b, 0.96)
                     }
 
                     Rectangle {
@@ -275,7 +282,8 @@ Item {
                         x: (parent.width - width) / 2
                         y: root.bottomBarBaseY
                         radius: width / 2
-                        color: Qt.rgba(Qt.color(modelData.nightColor).r, Qt.color(modelData.nightColor).g, Qt.color(modelData.nightColor).b, 0.58)
+                        color: Qt.rgba(Qt.color(modelData.nightColor).r, Qt.color(modelData.nightColor).g,
+                                       Qt.color(modelData.nightColor).b, 0.58)
                     }
 
                     Text {
@@ -283,8 +291,6 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: root.bottomBarBaseY + parent.nightBarHeight + 8
                         text: modelData.nightTextValue
-                        renderType: Fonts.renderType
-                        font.hintingPreference: Fonts.hintingPreference
                         color: Appearance.colors.colOnSurfaceVariant
                         font.family: Fonts.numeric
                         font.pixelSize: NexusStyle.font.bodySmall
@@ -335,8 +341,6 @@ Item {
         anchors.centerIn: parent
         visible: !root.hasData
         text: I18n.tr("Wind data is unavailable")
-        renderType: Fonts.renderType
-        font.hintingPreference: Fonts.hintingPreference
         color: Appearance.colors.colOnSurfaceVariant
         font.family: Fonts.ui
         font.pixelSize: NexusStyle.font.bodyLarge

@@ -20,14 +20,14 @@ Item {
         anchors.fill: parent
         spacing: 16
 
-        StyledText {
+        Text {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
             text: I18n.tr("Cursor theme")
-            color: M3Tokens.color.m3onSurface
+            color: Appearance.colors.colOnSurface
             font.family: Fonts.ui
-            font.pixelSize: M3Tokens.scaledSize(M3Tokens.type.baseline.bodyLarge.size)
-            font.weight: M3Tokens.type.baseline.bodyLarge.weight
+            font.pixelSize: NexusStyle.font.bodyMedium
+            font.weight: Font.Medium
             elide: Text.ElideRight
         }
 

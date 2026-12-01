@@ -15,8 +15,6 @@ Rectangle {
 
     Text {
         anchors.centerIn: parent
-        renderType: Fonts.renderType
-        font.hintingPreference: Fonts.hintingPreference
         text: String(root.day).padStart(2, "0")
         color: root.textColor
         font.family: Fonts.expressive

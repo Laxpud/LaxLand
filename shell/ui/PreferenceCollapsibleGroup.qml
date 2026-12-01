@@ -3,7 +3,9 @@ import QtQuick.Layouts
 import qs.commons
 import qs.ui
 
-// Collapsible M3 Expressive preference group (for Advanced / optional sections).
+// Collapsible preference section (for Advanced / optional groups). Uses an
+// explicit height-clipped host rather than flipping ColumnLayout child
+// visibility directly, keeping width layout stable on expand.
 ColumnLayout {
     id: root
 
@@ -12,12 +14,11 @@ ColumnLayout {
     property string icon: "tune"
     property bool expanded: false
     property bool first: false
-    property Component bodyComponent: null
     default property alias content: innerGroup.data
 
     Layout.fillWidth: true
-    Layout.topMargin: root.first ? 0 : M3Tokens.spacing.large - ((parent as ColumnLayout)?.spacing ?? 0)
-    spacing: M3Tokens.dp(2)
+    Layout.topMargin: root.first ? 0 : NexusStyle.padding.medium - ((parent as ColumnLayout)?.spacing ?? 0)
+    spacing: NexusStyle.padding.extraSmall / 2
 
     ConnectedRect {
         id: headerCard
@@ -25,12 +26,12 @@ ColumnLayout {
         Layout.fillWidth: true
         first: true
         last: !root.expanded && bodyHost.height === 0
-        implicitHeight: headerRow.implicitHeight + M3Tokens.padding.medium * 2
+        implicitHeight: headerRow.implicitHeight + NexusStyle.padding.medium * 2
 
-        M3StateLayer {
-            id: stateLayer
+        StateLayer {
             anchors.fill: parent
-            color: M3Tokens.color.m3onSurface
+            layerRadius: NexusStyle.rounding.extraLarge
+            color: Appearance.m3colors.m3onSurface
             hovered: headerMouse.containsMouse
             pressed: headerMouse.pressed
         }
@@ -41,9 +42,6 @@ ColumnLayout {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onPressed: mouse => stateLayer.startRipple(mouse.x, mouse.y)
-            onReleased: stateLayer.finishRipple()
-            onCanceled: stateLayer.clearRipple()
             onClicked: root.expanded = !root.expanded
         }
 
@@ -53,17 +51,17 @@ ColumnLayout {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: M3Tokens.padding.largeIncreased
-            anchors.rightMargin: M3Tokens.padding.largeIncreased
-            spacing: M3Tokens.spacing.small
+            anchors.leftMargin: NexusStyle.padding.largeIncreased
+            anchors.rightMargin: NexusStyle.padding.largeIncreased
+            spacing: NexusStyle.padding.small
 
             MaterialSymbol {
                 visible: root.icon.length > 0
                 Layout.preferredWidth: root.icon.length > 0 ? implicitWidth : 0
                 text: root.icon
-                iconSize: M3Tokens.size.iconM
+                iconSize: NexusStyle.icon.medium
                 fill: 1
-                color: M3Tokens.color.m3onSurfaceVariant
+                color: Appearance.m3colors.m3onSurfaceVariant
             }
 
             ColumnLayout {
@@ -73,9 +71,9 @@ ColumnLayout {
                 StyledText {
                     Layout.fillWidth: true
                     text: root.title
-                    color: M3Tokens.color.m3onSurface
-                    font.pixelSize: M3Tokens.scaledSize(M3Tokens.type.baseline.bodyMedium.size)
-                    font.weight: M3Tokens.type.baseline.bodyMedium.weight
+                    color: Appearance.m3colors.m3onSurface
+                    font.pixelSize: NexusStyle.font.bodyMedium
+                    font.weight: NexusStyle.font.titleWeight
                     elide: Text.ElideRight
                 }
 
@@ -83,23 +81,23 @@ ColumnLayout {
                     Layout.fillWidth: true
                     visible: root.subtitle.length > 0
                     text: root.subtitle
-                    color: M3Tokens.color.m3onSurfaceVariant
-                    font.pixelSize: M3Tokens.scaledSize(M3Tokens.type.baseline.labelSmall.size)
-                    font.weight: M3Tokens.type.baseline.labelSmall.weight
+                    color: Appearance.m3colors.m3outline
+                    font.pixelSize: NexusStyle.font.labelSmall
                     elide: Text.ElideRight
                 }
             }
 
             MaterialSymbol {
                 text: "expand_more"
-                iconSize: M3Tokens.size.iconM
-                color: M3Tokens.color.m3onSurfaceVariant
+                iconSize: NexusStyle.icon.medium
+                color: Appearance.m3colors.m3onSurfaceVariant
                 rotation: root.expanded ? 180 : 0
 
                 Behavior on rotation {
-                    M3SpatialAnim {
-                        schemeOverride: "standard"
-                        speed: M3Motion.fast
+                    NumberAnimation {
+                        duration: Appearance.animation.expressiveFastEffects.duration
+                        easing.type: Appearance.animation.expressiveFastEffects.type
+                        easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
                     }
                 }
             }
@@ -110,34 +108,25 @@ ColumnLayout {
         id: bodyHost
 
         Layout.fillWidth: true
-        implicitHeight: root.expanded ? (root.bodyComponent !== null ? (bodyLoader.item ? bodyLoader.item.implicitHeight : 0) : innerGroup.implicitHeight) : 0
+        implicitHeight: root.expanded ? innerGroup.implicitHeight : 0
         height: implicitHeight
         clip: true
         visible: height > 0 || root.expanded
 
         Behavior on implicitHeight {
-            M3SpatialAnim {
-                speed: M3Motion.normal
+            NumberAnimation {
+                duration: Appearance.animation.expressiveDefaultSpatial.duration
+                easing.type: Appearance.animation.expressiveDefaultSpatial.type
+                easing.bezierCurve: Appearance.animation.expressiveDefaultSpatial.bezierCurve
             }
         }
 
         PreferenceGroup {
             id: innerGroup
 
-            visible: root.bodyComponent === null
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
-        }
-
-        Loader {
-            id: bodyLoader
-
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            active: root.bodyComponent !== null && (root.expanded || bodyHost.height > 0)
-            sourceComponent: root.bodyComponent
         }
     }
 }

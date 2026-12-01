@@ -45,8 +45,7 @@ Scope {
             WlrLayershell.exclusionMode: ExclusionMode.Ignore
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
-            readonly property bool hasPopups: NotificationService.popupList.length > 0 && !NotificationService.popupInhibited
-            visible: hasPopups || notifReveal.presented
+            visible: NotificationService.popupList.length > 0 && !NotificationService.popupInhibited
 
             anchors {
                 top: !popupWindow.isBottom
@@ -68,43 +67,36 @@ Scope {
             Item {
                 anchors.fill: parent
 
-                M3RevealContainer {
-                    id: notifReveal
+                StyledRectangularShadow {
+                    target: cardBackground
+                    opacity: cardBackground.opacity
+                }
+
+                Rectangle {
+                    id: cardBackground
+
                     anchors.centerIn: parent
                     width: popupWindow.notifWidth
                     height: popupWindow.cardHeight
-                    open: popupWindow.hasPopups
-                    originEdge: popupWindow.isBottom ? "bottom" : "top"
-                    revealMode: "grow"
-                    speed: M3Motion.fast
-                    collapsedScale: 0.94
+                    radius: Appearance.rounding.large
+                    color: Appearance.applyAlpha(Appearance.colors.colLayer0Base, popupWindow.notifOpacity)
+                    border.width: 1
+                    border.color: Appearance.colors.colLayer0Border
+                    clip: true
 
-                    StyledRectangularShadow {
-                        target: cardBackground
+                    Behavior on height {
+                        NumberAnimation {
+                            duration: Appearance.animation.expressiveEffects.duration
+                            easing.type: Appearance.animation.expressiveEffects.type
+                            easing.bezierCurve: Appearance.animation.expressiveEffects.bezierCurve
+                        }
                     }
 
-                    Rectangle {
-                        id: cardBackground
-
-                        anchors.fill: parent
-                        radius: Appearance.rounding.large
-                        color: Appearance.applyAlpha(Appearance.colors.colLayer0Base, popupWindow.notifOpacity)
-                        border.width: 1
-                        border.color: Appearance.colors.colLayer0Border
-                        clip: true
-
-                        Behavior on height {
-                            M3SpatialAnim {
-                                speed: M3Motion.fast
-                            }
-                        }
-
-                        NotificationContent {
-                            anchors.centerIn: parent
-                            width: parent.width - 20
-                            height: Math.max(0, parent.height - 20)
-                            manager: NotificationService
-                        }
+                    NotificationContent {
+                        anchors.centerIn: parent
+                        width: parent.width - 20
+                        height: Math.max(0, parent.height - 20)
+                        manager: NotificationService
                     }
                 }
 

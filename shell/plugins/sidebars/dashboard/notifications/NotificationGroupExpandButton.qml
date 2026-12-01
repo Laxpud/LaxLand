@@ -29,9 +29,9 @@ RippleButton {
             anchors.centerIn: parent
             spacing: 2
 
-            StyledText {
+            Text {
                 visible: root.count > 1
-                text: root.count > 20 ? "20+" : root.count
+                text: root.count
                 font.family: Fonts.numeric
                 font.pixelSize: root.fontSize
                 font.weight: Font.Medium
@@ -40,16 +40,16 @@ RippleButton {
 
             Text {
                 text: "keyboard_arrow_down"
-                renderType: Fonts.renderType === Text.CurveRendering ? Text.CurveRendering : Text.QtRendering
-                font.hintingPreference: Font.PreferNoHinting
                 font.family: Fonts.materialSymbolsRounded
                 font.pixelSize: NexusStyle.icon.small
                 rotation: root.expanded ? 180 : 0
                 color: Appearance.colors.colOnLayer2
 
                 Behavior on rotation {
-                    M3SpatialAnim {
-                        speed: M3Motion.normal
+                    NumberAnimation {
+                        duration: Appearance.animation.expressiveDefaultEffects.duration
+                        easing.type: Appearance.animation.expressiveDefaultEffects.type
+                        easing.bezierCurve: Appearance.animation.expressiveDefaultEffects.bezierCurve
                     }
                 }
             }

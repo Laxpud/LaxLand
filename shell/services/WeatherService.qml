@@ -14,8 +14,6 @@ Item {
     readonly property string normalsModel: backend ? backend.normalsModel : ""
     readonly property bool hasValidData: backend ? backend.hasValidData : false
     readonly property bool hasManualLocation: backend ? backend.hasManualLocation : false
-    readonly property string locationSource: backend ? backend.locationSource : "auto"
-    readonly property bool geocodingLoading: backend ? backend.geocodingLoading : false
     readonly property string status: backend ? backend.status : "unavailable"
     readonly property string errorMessage: backend ? backend.errorMessage : ""
     readonly property string locationName: backend ? backend.locationName : ""
@@ -59,16 +57,8 @@ Item {
     signal dataChanged
     signal normalsChanged
 
-    function refresh(force) {
-        return backend ? backend.refresh(force) : false;
-    }
-
-    function searchLocations(query, callback) {
-        return backend ? backend.searchLocations(query, callback) : false;
-    }
-
-    function resolveAndSetLocation(query, callback) {
-        return backend ? backend.resolveAndSetLocation(query, callback) : false;
+    function refresh() {
+        return backend ? backend.refresh() : false;
     }
 
     function setManualLocation(latitudeValue, longitudeValue, name) {

@@ -17,6 +17,7 @@ Item {
     onRunningChanged: {
         if (!running)
             frameIndex = 0;
+
     }
 
     Timer {
@@ -56,6 +57,7 @@ Item {
                         duration: 90
                         easing.type: Easing.OutCubic
                     }
+
                 }
 
                 Behavior on scale {
@@ -63,8 +65,13 @@ Item {
                         duration: 90
                         easing.type: Easing.OutCubic
                     }
+
                 }
+
             }
+
         }
+
     }
+
 }

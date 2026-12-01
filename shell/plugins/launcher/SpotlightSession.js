@@ -1,9 +1,10 @@
 // Session-only navigation. These functions never mutate preferences or execute actions.
-var modes = ["search", "apps", "wallpapers", "files", "commands"];
-var tools = ["web", "settings", "actions"];
+var modes = ["search", "apps", "wallpapers", "clipboard", "files", "commands"];
+var tools = ["web", "settings", "actions", "calculator", "currency", "time"];
 var overrideValues = {
     appsLayout: ["list", "grid"],
-    appsOrder: ["smart", "most-used", "recently-used", "name"]
+    appsOrder: ["smart", "most-used", "recently-used", "name"],
+    clipboardLayout: ["default", "details"]
 };
 
 function create(mode, serial) {
@@ -52,7 +53,8 @@ function effective(state, key, saved) {
 }
 
 function setOverride(state, key, value, saved) {
-    if (state.tool || state.mode !== "apps" || !overrideValues[key]
+    const scope = key === "clipboardLayout" ? "clipboard" : "apps";
+    if (state.tool || state.mode !== scope || !overrideValues[key]
             || overrideValues[key].indexOf(value) < 0) return state;
     const current = state.overrides.find(entry => entry.key === key);
     // Consume the slash draft even for a repeated/no-op override.

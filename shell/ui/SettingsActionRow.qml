@@ -39,17 +39,17 @@ RippleButton {
             Layout.fillWidth: true
             spacing: 1
 
-            StyledText {
+            Text {
                 Layout.fillWidth: true
                 text: root.text
                 color: Appearance.colors.colOnSurface
-                font.family: Fonts.ui
+                font.family: root.description === "" ? Fonts.ui : Fonts.ui
                 font.pixelSize: root.description === "" ? NexusStyle.font.bodyLarge : NexusStyle.font.bodyMedium
                 font.weight: root.description === "" ? Font.Medium : Font.Normal
                 elide: Text.ElideRight
             }
 
-            StyledText {
+            Text {
                 Layout.fillWidth: true
                 visible: root.description !== ""
                 text: root.description

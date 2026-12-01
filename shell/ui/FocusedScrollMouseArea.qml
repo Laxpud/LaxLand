@@ -7,9 +7,8 @@ MouseArea {
 
     signal scrollUp(int delta)
     signal scrollDown(int delta)
-    signal movedAway
+    signal movedAway()
     signal rightClicked(point point)
-    signal middleClicked(point point)
 
     property bool hovered: false
     property real lastScrollX: 0
@@ -17,15 +16,8 @@ MouseArea {
     property bool trackingScroll: false
     property real moveThreshold: 20
 
-    acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+    acceptedButtons: Qt.LeftButton | Qt.RightButton
     hoverEnabled: true
-
-    onClicked: mouse => {
-        if (mouse.button === Qt.RightButton)
-            root.rightClicked(Qt.point(mouse.x, mouse.y));
-        else if (mouse.button === Qt.MiddleButton)
-            root.middleClicked(Qt.point(mouse.x, mouse.y));
-    }
 
     onEntered: {
         root.hovered = true;

@@ -5,46 +5,17 @@ import qs.services
 import qs.ui
 import qs.commons.i18n
 
-// Weather entry options (D4b): "default" keeps the built-in behavior.
+// Weather entry options (D4b): "default" keeps the built-in behavior
+// (popup on clickForDetails, right-press refresh).
 ColumnLayout {
     id: root
 
     property var page: null
 
-    spacing: NexusStyle.padding.extraSmall / 2
+    spacing: 0
 
     PreferenceHeader {
         first: true
-        text: I18n.tr("Weather")
-    }
-
-    PreferenceGroup {
-        PreferenceToggle {
-            text: I18n.tr("Show temperature")
-            checked: root.page.value("showTemp")
-            modified: root.page.isModified("showTemp")
-            onToggled: checked => root.page.set("showTemp", checked)
-            onResetRequested: root.page.reset("showTemp")
-        }
-
-        PreferenceToggle {
-            text: I18n.tr("Show weather icon")
-            checked: root.page.value("showConditionIcon")
-            modified: root.page.isModified("showConditionIcon")
-            onToggled: checked => root.page.set("showConditionIcon", checked)
-            onResetRequested: root.page.reset("showConditionIcon")
-        }
-
-        PreferenceToggle {
-            text: I18n.tr("Compact mode")
-            checked: root.page.value("compactMode")
-            modified: root.page.isModified("compactMode")
-            onToggled: checked => root.page.set("compactMode", checked)
-            onResetRequested: root.page.reset("compactMode")
-        }
-    }
-
-    PreferenceHeader {
         text: I18n.tr("Actions")
     }
 

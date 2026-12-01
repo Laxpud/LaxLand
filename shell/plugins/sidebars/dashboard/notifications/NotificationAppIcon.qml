@@ -3,5 +3,5 @@ import qs.services
 import qs.ui
 
 NotificationVisual {
-    resolvedAppIcon: IconThemeService.resolveIcon(appIcon)
+    resolvedAppIcon: ThemeService.resolveIcon(appIcon)
 }

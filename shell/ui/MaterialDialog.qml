@@ -16,7 +16,6 @@ Dialog {
     property Item initialFocusItem
     property real contentPadding: Metrics.spacingXL
     property real contentSpacing: Metrics.spacingM
-    property bool _materializing: false
     readonly property alias blurRegionItem: dialogSurface.blurRegionItem
 
     implicitWidth: 380
@@ -28,11 +27,6 @@ Dialog {
     dim: false
     focus: true
     closePolicy: Popup.CloseOnEscape
-    onAboutToShow: root._materializing = true
-    onVisibleChanged: {
-        if (!root.visible)
-            root._materializing = false;
-    }
     Overlay.modal: Rectangle {
         color: "transparent"
     }
@@ -50,7 +44,8 @@ Dialog {
             anchors.fill: parent
             visible: root.visible
             radius: Appearance.rounding.extraLarge
-            color: Appearance.applyAlpha(Appearance.m3colors.m3surfaceContainerHigh, Appearance.backgroundOpacity)
+            color: Appearance.applyAlpha(Appearance.m3colors.m3surfaceContainerHigh,
+                                         Appearance.backgroundOpacity)
             antialiasing: true
         }
     }
@@ -68,7 +63,7 @@ Dialog {
             anchors.margins: root.contentPadding
             spacing: root.contentSpacing
 
-            StyledText {
+            Text {
                 Layout.fillWidth: true
                 visible: root.dialogTitle.length > 0
                 text: root.dialogTitle
@@ -79,7 +74,7 @@ Dialog {
                 wrapMode: Text.Wrap
             }
 
-            StyledText {
+            Text {
                 Layout.fillWidth: true
                 visible: root.messageText.length > 0
                 text: root.messageText
@@ -95,7 +90,7 @@ Dialog {
 
                 Layout.fillWidth: true
                 visible: root.contentComponent !== null
-                active: (root.visible || root._materializing) && root.contentComponent !== null
+                active: root.contentComponent !== null
                 sourceComponent: root.contentComponent
                 Layout.preferredHeight: item ? item.implicitHeight : 0
             }
@@ -105,7 +100,7 @@ Dialog {
 
                 Layout.fillWidth: true
                 visible: root.actionsComponent !== null
-                active: (root.visible || root._materializing) && root.actionsComponent !== null
+                active: root.actionsComponent !== null
                 sourceComponent: root.actionsComponent
                 Layout.preferredHeight: item ? item.implicitHeight : 0
             }

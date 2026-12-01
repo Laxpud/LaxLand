@@ -14,7 +14,8 @@ Region {
     property var cornerActions: ({})
 
     function cornerSize(corner, onEdge) {
-        return active && onEdge && root.cornerActions[corner] && root.cornerActions[corner] !== "disabled" ? Metrics.hotCornerSize : 0;
+        return active && onEdge && root.cornerActions[corner] && root.cornerActions[corner] !== "disabled"
+                ? Metrics.hotCornerSize : 0;
     }
 
     intersection: Intersection.Subtract

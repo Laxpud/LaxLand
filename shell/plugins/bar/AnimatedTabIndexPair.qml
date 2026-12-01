@@ -2,8 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick
-import qs.commons
-import qs.ui
 
 // idx1 is the "leading" indicator position, idx2 is the "following" one
 // The former animates faster than the latter, see the NumberAnimations below
@@ -17,15 +15,15 @@ QtObject {
     property int idx2Duration: 300
 
     Behavior on idx1 {
-        M3SpatialAnim {
-            speed: M3Motion.fast
-            schemeOverride: "standard"
+        NumberAnimation {
+            duration: root.idx1Duration
+            easing.type: Easing.OutSine
         }
     }
     Behavior on idx2 {
-        M3SpatialAnim {
-            speed: M3Motion.fast
-            schemeOverride: "standard"
+        NumberAnimation {
+            duration: root.idx2Duration
+            easing.type: Easing.OutSine
         }
     }
 }

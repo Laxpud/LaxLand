@@ -105,7 +105,8 @@ Singleton {
     function focusWindow() {
         if (!root.visible || !root.controlCenterWindow)
             return;
-        const target = ToplevelManager.toplevels.values.find(window => window.title === root.controlCenterWindow.title);
+        const target = ToplevelManager.toplevels.values.find(window => window.title
+                                                                       === root.controlCenterWindow.title);
         if (target)
             target.activate();
     }
@@ -113,7 +114,8 @@ Singleton {
     function openOrFocus() {
         WidgetState.closeAllPopups();
         if (root.visible && root.controlCenterWindow) {
-            const target = ToplevelManager.toplevels.values.find(window => window.title === root.controlCenterWindow.title);
+            const target = ToplevelManager.toplevels.values.find(window => window.title
+                                                                           === root.controlCenterWindow.title);
             if (target) {
                 target.activate();
                 return true;

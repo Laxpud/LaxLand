@@ -45,7 +45,8 @@ FocusScope {
             // Swallow shortcuts: no clipboard or command access on the lock surface.
         } else {
             const character = event.text;
-            if (!root.busy && character.length === 1 && character.charCodeAt(0) >= 32 && root.context.currentText.length < root.maxLength)
+            if (!root.busy && character.length === 1 && character.charCodeAt(0) >= 32
+                    && root.context.currentText.length < root.maxLength)
                 root.context.currentText += character;
         }
         event.accepted = true;

@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.commons
-import qs.ui
 
 // Default text primitive for the dashboard tree. Ported from end4-pC's
 // StyledText, including the number-font switch and the slide/fade text-change
@@ -30,21 +29,22 @@ Text {
     property bool animateChange: false
     property real animationDistanceX: 0
     property real animationDistanceY: 6
-    property bool useNumericFont: true
 
-    renderType: Fonts.renderType !== undefined ? Fonts.renderType : Text.NativeRendering
+    renderType: Text.NativeRendering
     verticalAlignment: Text.AlignVCenter
 
     // Numeric strings get the numeric family so digits stay tabular; everything
     // else uses the UI family. Same rule as upstream.
-    readonly property bool shouldUseNumberFont: root.useNumericFont && /^\d+$/.test(root.text)
+    readonly property bool shouldUseNumberFont: /^\d+$/.test(root.text)
     readonly property string defaultFont: root.shouldUseNumberFont ? Fonts.numeric : Fonts.ui
 
     font {
-        hintingPreference: Fonts.hintingPreference !== undefined ? Fonts.hintingPreference : Font.PreferDefaultHinting
+        hintingPreference: Font.PreferDefaultHinting
         family: root.defaultFont
         pixelSize: NexusStyle.font.bodyLarge
-        weight: Fonts.uiWeight !== undefined ? Fonts.uiWeight : Font.Normal
+        variableAxes: root.shouldUseNumberFont ? ({}) : ({
+                "wght": 450
+            })
     }
     color: Appearance.m3colors.m3onBackground
     linkColor: Appearance.m3colors.m3primary
@@ -55,9 +55,11 @@ Text {
         y: 0
     }
 
-    component Anim: M3SpatialAnim {
-        speed: M3Motion.fast
+    component Anim: NumberAnimation {
         target: slideTransform
+        duration: 150
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Appearance.animationCurves.expressiveFastEffects
     }
 
     Behavior on text {

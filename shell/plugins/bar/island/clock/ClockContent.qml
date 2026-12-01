@@ -127,9 +127,10 @@ Item {
         visible: !root.vertical
 
         // --- 左侧日期部分 ---
-        StyledText {
+        Text {
             text: root.dateStr
             visible: !root.hideDate
+            width: root.hideDate ? 0 : implicitWidth
             color: Appearance.colors.colPrimary
             font.family: Fonts.ui
             font.pixelSize: NexusStyle.font.bodySmall
@@ -229,7 +230,7 @@ Item {
             Repeater {
                 model: root.verticalDateParts
 
-                StyledText {
+                Text {
                     required property string modelData
 
                     width: 28
@@ -268,8 +269,6 @@ Item {
                 width: 28
                 height: 20
                 text: String(root.h0) + String(root.h1)
-                renderType: Fonts.renderType
-                font.hintingPreference: Fonts.hintingPreference
                 color: Appearance.colors.colPrimary
                 font.family: root.clockFamily
                 font.pixelSize: NexusStyle.font.titleLarge
@@ -307,8 +306,6 @@ Item {
                 width: 28
                 height: 20
                 text: String(root.m0) + String(root.m1)
-                renderType: Fonts.renderType
-                font.hintingPreference: Fonts.hintingPreference
                 color: Appearance.colors.colPrimary
                 font.family: root.clockFamily
                 font.pixelSize: NexusStyle.font.titleLarge
@@ -324,8 +321,6 @@ Item {
                 width: 28
                 height: 15
                 text: root.periodLead + "M"
-                renderType: Fonts.renderType
-                font.hintingPreference: Fonts.hintingPreference
                 color: Appearance.colors.colPrimary
                 font.family: root.clockFamily
                 font.pixelSize: NexusStyle.font.bodyMedium
@@ -372,7 +367,6 @@ Item {
             id: digitText
 
             // 一次性渲染 0-9，通过改变 y 坐标来实现滚动
-            renderType: Fonts.renderType === Text.CurveRendering ? Text.CurveRendering : Text.QtRendering
             text: "0\n1\n2\n3\n4\n5\n6\n7\n8\n9"
             color: digitContainer.digitColor
             font.family: root.clockFamily
@@ -384,9 +378,12 @@ Item {
             // 计算 y 轴偏移量
             y: -digitContainer.targetDigit * digitContainer.lineHeight
 
+            // 弹性动画，带来带有惯性回弹的机械翻页感
             Behavior on y {
-                M3SpatialAnim {
-                    speed: M3Motion.fast
+                SpringAnimation {
+                    spring: 3.5
+                    damping: 0.75
+                    mass: 1
                 }
             }
         }
@@ -421,7 +418,6 @@ Item {
             id: letterText
 
             text: letterContainer.value
-            renderType: Fonts.renderType === Text.CurveRendering ? Text.CurveRendering : Text.QtRendering
             color: root.horizontalDigitColor(letterContainer.letterId)
             font.family: root.clockFamily
             font.weight: Font.Black

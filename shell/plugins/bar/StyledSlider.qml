@@ -65,16 +65,12 @@ Slider {
 
     Behavior on value { // This makes the adjusted value (like volume) shift smoothly
         SmoothedAnimation {
-            duration: Appearance.animation.elementMoveFast.duration
-            easing.type: Appearance.animation.elementMoveFast.type
-            easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve
+            velocity: Appearance.animation.elementMoveFast.velocity
         }
     }
 
     Behavior on handleMargins {
-        M3SpatialAnim {
-            speed: M3Motion.fast
-        }
+        animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
     }
 
     component TrackDot: Rectangle {
@@ -88,9 +84,7 @@ Slider {
         color: normalizedValue > root.visualPosition ? root.dotColor : root.dotColorHighlighted
 
         Behavior on color {
-            M3ColorAnim {
-                speed: M3Motion.fast
-            }
+            animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
         }
     }
 
@@ -177,9 +171,7 @@ Slider {
         color: root.handleColor
 
         Behavior on implicitWidth {
-            M3SpatialAnim {
-                speed: M3Motion.fast
-            }
+            animation: Appearance?.animation.elementMoveFast.numberAnimation.createObject(this)
         }
 
         PopupToolTip {

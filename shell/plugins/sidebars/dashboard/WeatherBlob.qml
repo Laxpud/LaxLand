@@ -113,8 +113,6 @@ Item {
 
         Text {
             text: root.title
-            renderType: Fonts.renderType
-            font.hintingPreference: Fonts.hintingPreference
             color: Appearance.colors.colOnWeatherCardSurfaceVariant
             font.family: Fonts.expressive
             font.bold: true
@@ -126,8 +124,6 @@ Item {
     Text {
         anchors.centerIn: parent
         anchors.verticalCenterOffset: -2
-        renderType: Fonts.renderType
-        font.hintingPreference: Fonts.hintingPreference
         text: isNaN(valueAnimation.currentValue) ? "--" : Math.round(valueAnimation.currentValue)
         color: Appearance.colors.colOnWeatherCardSurface
         font.family: Fonts.expressive
@@ -140,8 +136,6 @@ Item {
         anchors.top: parent.verticalCenter
         anchors.topMargin: 18
         width: parent.width * 0.40
-        renderType: Fonts.renderType
-        font.hintingPreference: Fonts.hintingPreference
         text: root.level
         color: Appearance.colors.colOnWeatherCardSurface
         font.family: Fonts.expressive

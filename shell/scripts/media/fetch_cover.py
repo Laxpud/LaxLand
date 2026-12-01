@@ -34,10 +34,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import sys
-import tempfile
-import time
 import urllib.parse
 from http.client import HTTPConnection, HTTPSConnection
 from pathlib import Path
@@ -103,8 +100,6 @@ def sniff_extension(payload: bytes) -> str:
 def find_cached(directory: Path, key: str) -> Path | None:
     # The extension is part of the stored name, so glob rather than guess.
     for candidate in directory.glob(key + ".*"):
-        if candidate.suffix not in {ext for _, ext in _MAGIC}:
-            continue
         if candidate.is_file() and candidate.stat().st_size > 0:
             return candidate
     return None
@@ -117,10 +112,8 @@ def parse_url(url: str) -> urllib.parse.SplitResult | None:
         return None
 
 
-def http_get(url: str, redirects: int = 0, deadline: float | None = None) -> tuple[bytes, str]:
+def http_get(url: str) -> tuple[bytes, str]:
     """Returns (body, error). Body is empty on failure."""
-    if deadline is None:
-        deadline = time.monotonic() + TIMEOUT_SECONDS
     parsed = parse_url(url)
     if parsed is None:
         return b"", "unparsable url"
@@ -133,9 +126,9 @@ def http_get(url: str, redirects: int = 0, deadline: float | None = None) -> tup
     if not host:
         return b"", "no host in url"
 
-    path = urllib.parse.quote(parsed.path or "/", safe="/%:@!$&'()*+,;=-._~")
+    path = parsed.path or "/"
     if parsed.query:
-        path += "?" + urllib.parse.quote(parsed.query, safe="=&%:@!$'()*+,;/?-._~")
+        path += "?" + parsed.query
 
     encrypted = parsed.scheme == "https"
     connection_type = HTTPSConnection if encrypted else HTTPConnection
@@ -144,30 +137,12 @@ def http_get(url: str, redirects: int = 0, deadline: float | None = None) -> tup
     try:
         connection.request("GET", path, headers={"User-Agent": USER_AGENT, "Accept": "image/*"})
         response = connection.getresponse()
-        if response.status in (301, 302, 303, 307, 308) and redirects < 3:
-            location = response.getheader("Location")
-            if location:
-                target = urllib.parse.urljoin(url, location)
-                next_parsed = parse_url(target)
-                if next_parsed is not None and next_parsed.scheme in ("http", "https"):
-                    return http_get(target, redirects + 1, deadline)
         if response.status != 200:
             return b"", "http %d" % response.status
 
         # Read one byte past the cap so an over-large body is detectable
         # rather than silently truncated into a corrupt image.
-        chunks = []
-        total = 0
-        while total <= MAX_BYTES:
-            if time.monotonic() > deadline:
-                return b"", "timeout"
-            remaining = min(65536, MAX_BYTES + 1 - total)
-            chunk = response.read(remaining)
-            if not chunk:
-                break
-            chunks.append(chunk)
-            total += len(chunk)
-        body = b"".join(chunks)
+        body = response.read(MAX_BYTES + 1)
         if len(body) > MAX_BYTES:
             return b"", "exceeds %d bytes" % MAX_BYTES
         return body, ""
@@ -223,24 +198,9 @@ def main() -> int:
         # Write to a temporary name then rename, so a reader never observes a
         # half-written file. Same-directory rename is atomic on the platforms
         # this ships on.
-        descriptor, temporary_name = tempfile.mkstemp(dir=directory, prefix="." + key + ".", suffix=".part")
-        temporary = Path(temporary_name)
-        try:
-            with os.fdopen(descriptor, "wb") as handle:
-                handle.write(body)
-            temporary.replace(target)
-        except Exception:
-            try:
-                temporary.unlink()
-            except OSError:
-                pass
-            raise
-        for stale in directory.glob(key + ".*"):
-            if stale != target and stale.suffix in {ext for _, ext in _MAGIC}:
-                try:
-                    stale.unlink()
-                except OSError:
-                    pass
+        temporary = directory / (key + extension + ".part")
+        temporary.write_bytes(body)
+        temporary.replace(target)
     except Exception as error:  # noqa: BLE001
         return emit("", "none", 0, "write failed: %s" % type(error).__name__)
 

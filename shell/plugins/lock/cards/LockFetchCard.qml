@@ -10,9 +10,11 @@ Rectangle {
     readonly property string systemUser: SystemIdentityService.accountName
     readonly property string hostName: SystemIdentityService.hostName
     readonly property string distroId: SystemIdentityService.distroId
-    readonly property int sidePadding: detailLevel <= 1 ? Metrics.lockOuterPadding : Metrics.lockOuterPadding * 2
+    readonly property int sidePadding: detailLevel <= 1 ? Metrics.lockOuterPadding : Metrics.lockOuterPadding
+                                                          * 2
     readonly property int topPadding: Metrics.lockOuterPadding
-    readonly property int bottomPadding: detailLevel <= 1 ? Metrics.lockOuterPadding : Metrics.lockOuterPadding * 2
+    readonly property int bottomPadding: detailLevel <= 1 ? Metrics.lockOuterPadding :
+                                                            Metrics.lockOuterPadding * 2
     readonly property int promptSize: 45
     readonly property int fetchFontSize: width >= 533 ? 20 : 17
     readonly property int headerFontSize: width >= 533 ? 20 : 17
@@ -21,7 +23,8 @@ Rectangle {
     readonly property int bodySpacing: Math.max(18, Math.min(32, Math.floor(bodyRow.height * 0.15)))
     readonly property int contentWidth: Math.max(0, width - sidePadding * 2)
     readonly property int logoColumnWidth: Math.max(118, Math.floor(contentWidth * 0.42))
-    readonly property int infoColumnWidth: Math.max(0, contentWidth - (root.width >= 300 ? logoColumnWidth + bodySpacing : 0))
+    readonly property int infoColumnWidth: Math.max(0, contentWidth - (root.width >= 300 ? logoColumnWidth + bodySpacing :
+                                                                                           0))
 
     function distroLogo() {
         const id = String(root.distroId || "").toLowerCase();
@@ -42,7 +45,10 @@ Rectangle {
     }
 
     function paletteModel() {
-        const colors = [Appearance.colors.colPrimary, Appearance.colors.colSecondary, Appearance.colors.colTertiary, Appearance.colors.colPrimaryContainer, Appearance.colors.colSecondaryContainer, Appearance.colors.colTertiaryContainer, Appearance.colors.colPrimary, Appearance.colors.colSecondary];
+        const colors = [Appearance.colors.colPrimary, Appearance.colors.colSecondary,
+                        Appearance.colors.colTertiary, Appearance.colors.colPrimaryContainer,
+                        Appearance.colors.colSecondaryContainer, Appearance.colors.colTertiaryContainer,
+                        Appearance.colors.colPrimary, Appearance.colors.colSecondary];
         const count = Math.max(0, Math.min(8, Math.floor(root.infoColumnWidth / 34)));
         return colors.slice(0, count);
     }
@@ -77,8 +83,6 @@ Rectangle {
                 Text {
                     anchors.centerIn: parent
                     text: ">"
-                    renderType: Fonts.renderType
-                    font.hintingPreference: Fonts.hintingPreference
                     color: Appearance.colors.colOnPrimary
                     font.family: Fonts.numeric
                     font.pixelSize: root.headerFontSize
@@ -89,8 +93,6 @@ Rectangle {
             Text {
                 Layout.fillWidth: true
                 text: "fastfetch"
-                renderType: Fonts.renderType
-                font.hintingPreference: Fonts.hintingPreference
                 color: Appearance.colors.colOnSurface
                 font.family: Fonts.numeric
                 font.pixelSize: root.headerFontSize
@@ -116,8 +118,6 @@ Rectangle {
                 Text {
                     anchors.centerIn: parent
                     text: root.distroLogo()
-                    renderType: Fonts.renderType
-                    font.hintingPreference: Fonts.hintingPreference
                     color: Appearance.colors.colPrimary
                     font.family: Fonts.numeric
                     font.pixelSize: Math.floor(Math.min(parent.width, parent.height) * 0.94)
@@ -136,8 +136,6 @@ Rectangle {
                 Text {
                     Layout.fillWidth: true
                     text: root.systemUser + "@" + root.hostName
-                    renderType: Fonts.renderType
-                    font.hintingPreference: Fonts.hintingPreference
                     color: Appearance.colors.colPrimary
                     font.family: Fonts.numeric
                     font.pixelSize: root.fetchFontSize
@@ -238,8 +236,6 @@ Rectangle {
         Text {
             Layout.preferredWidth: 22
             text: line.icon
-            renderType: Fonts.renderType === Text.CurveRendering ? Text.CurveRendering : Text.NativeRendering
-            font.hintingPreference: Font.PreferNoHinting
             color: line.accent
             font.family: Fonts.materialSymbolsOutlined
             font.pixelSize: NexusStyle.icon.medium
@@ -250,8 +246,6 @@ Rectangle {
         Text {
             Layout.preferredWidth: root.lineLabelWidth
             text: line.label + ":"
-            renderType: Fonts.renderType
-            font.hintingPreference: Fonts.hintingPreference
             color: line.accent
             font.family: Fonts.numeric
             font.pixelSize: root.fetchFontSize
@@ -262,8 +256,6 @@ Rectangle {
         Text {
             Layout.fillWidth: true
             text: line.value || "--"
-            renderType: Fonts.renderType
-            font.hintingPreference: Fonts.hintingPreference
             color: Appearance.colors.colOnSurface
             font.family: Fonts.numeric
             font.pixelSize: root.fetchFontSize

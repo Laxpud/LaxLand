@@ -49,22 +49,18 @@ Singleton {
             return;
         const oldNightEnabled = preferences.nightEnabled;
         preferences = Schedule.normalize(Object.assign({}, preferences, {
-            [key]: value
-        }));
+                                                           [key]: value
+                                                       }));
         ConfigService.updateSection("display", preferences);
 
         if (key === "nightEnabled" && oldNightEnabled !== value) {
-            if (CompositorDriver.eyecareManagedByDriver) {
-                CompositorDriver.setEyecareEnabled(value);
-            } else {
-                root._syncFallbackGamma();
-            }
+            eyecareToggleProc.command = [Paths.xdgConfigHome + "/niri/scripts/toggle-eyecare.sh", value
+                                         ? "on" : "off"];
+            eyecareToggleProc.running = true;
         } else if (key === "nightTemperature") {
-            if (CompositorDriver.eyecareManagedByDriver) {
-                CompositorDriver.setEyecareTemperature(value);
-            } else if (preferences.nightEnabled) {
-                root._syncFallbackGamma();
-            }
+            eyecareTempProc.command = [Paths.xdgConfigHome + "/niri/scripts/toggle-eyecare.sh", "set-temp",
+                                       String(value)];
+            eyecareTempProc.running = true;
         }
 
         if (key === "useIP") {
@@ -87,9 +83,9 @@ Singleton {
         if (!WeatherService.hasValidData)
             return;
         preferences = Schedule.normalize(Object.assign({}, preferences, {
-            latitude: WeatherService.latitude,
-            longitude: WeatherService.longitude
-        }));
+                                                           latitude: WeatherService.latitude,
+                                                           longitude: WeatherService.longitude
+                                                       }));
         ConfigService.updateSection("display", preferences);
         evaluate();
     }
@@ -110,14 +106,17 @@ Singleton {
             root.locationRequest = null;
             try {
                 const data = JSON.parse(request.responseText);
-                if (request.status !== 200 || !data.success || typeof data.latitude !== "number" || typeof data.longitude !== "number" || !isFinite(data.latitude) || !isFinite(data.longitude) || Math.abs(data.latitude) > 90 || Math.abs(data.longitude) > 180)
+                if (request.status !== 200 || !data.success || typeof data.latitude !== "number"
+                        || typeof data.longitude !== "number" || !isFinite(data.latitude) || !isFinite(
+                            data.longitude) || Math.abs(data.latitude) > 90 || Math.abs(data.longitude) > 180)
                     throw new Error("Invalid location response");
                 root.ipLocation = {
                     latitude: data.latitude,
                     longitude: data.longitude
                 };
             } catch (e) {
-                root.locationError = I18n.tr("Location lookup failed. Using the manual location or fixed night temperature.");
+                root.locationError = I18n.tr(
+                            "Location lookup failed. Using the manual location or fixed night temperature.");
             }
             root.evaluate();
         };
@@ -129,7 +128,8 @@ Singleton {
     function evaluate() {
         if (ready && preferences.useIP && !locationAttempted)
             locate();
-        const effective = preferences.useIP && ipLocation ? Object.assign({}, preferences, ipLocation) : preferences;
+        const effective = preferences.useIP && ipLocation ? Object.assign({}, preferences, ipLocation) :
+                                                            preferences;
         schedule = Schedule.evaluate(effective, Date.now());
         deadline.interval = Math.max(100, Math.min(2147483647, schedule.wake - Date.now()));
         deadline.restart();
@@ -145,23 +145,9 @@ Singleton {
         if (target === root._appliedScheduledTemperature)
             return;
         root._appliedScheduledTemperature = target;
-        if (CompositorDriver.eyecareManagedByDriver) {
-            CompositorDriver.setEyecareTemperature(target);
-        } else {
-            root._syncFallbackGamma(target);
-        }
-    }
-
-    function _syncFallbackGamma(tempOverride) {
-        if (CompositorDriver.eyecareManagedByDriver)
-            return;
-        if (wlsunsetProc.running)
-            wlsunsetProc.running = false;
-        if (!preferences.nightEnabled)
-            return;
-        const temp = Math.round(tempOverride !== undefined ? tempOverride : (preferences.mode === "fixed" ? preferences.nightTemperature : schedule.temperature));
-        wlsunsetProc.command = ["wlsunset", "-T", "6500", "-t", String(Math.max(1000, Math.min(10000, temp))), "-d", "0.3", "-S", "00:00", "-s", "00:00"];
-        wlsunsetProc.running = true;
+        eyecareTempProc.command = [Paths.xdgConfigHome + "/niri/scripts/toggle-eyecare.sh", "set-temp",
+                                   String(target)];
+        eyecareTempProc.running = true;
     }
 
     function setConsumer(owner, active) {
@@ -177,28 +163,40 @@ Singleton {
     }
 
     function checkSystemEyecareSync() {
-        if (CompositorDriver.eyecareManagedByDriver) {
-            const isOn = CompositorDriver.eyecareActive;
-            if (root.ready && root.preferences.nightEnabled !== isOn) {
-                root.preferences = Schedule.normalize(Object.assign({}, root.preferences, {
-                    nightEnabled: isOn
-                }));
-                root.evaluate();
-            }
-        }
+        if (!effectsCheckProc.running)
+            effectsCheckProc.running = true;
     }
 
     Process {
-        id: wlsunsetProc
+        id: eyecareToggleProc
+        onExited: root.checkSystemEyecareSync()
     }
 
-    Connections {
-        target: CompositorDriver
-        function onEyecareActiveChanged() {
-            root.checkSystemEyecareSync();
+    Process {
+        id: eyecareTempProc
+    }
+
+    Process {
+        id: effectsCheckProc
+        command: ["readlink", Paths.xdgConfigHome + "/niri/effects.kdl"]
+        property string linkTarget: ""
+        onRunningChanged: {
+            if (running)
+                effectsCheckProc.linkTarget = "";
         }
-        function onEyecareManagedByDriverChanged() {
-            root.checkSystemEyecareSync();
+        onExited: exitCode => {
+            if (exitCode !== 0 || effectsCheckProc.linkTarget === "")
+                return;
+            const isOn = effectsCheckProc.linkTarget.indexOf("effects_eyecare.kdl") >= 0;
+            if (root.ready && root.preferences.nightEnabled !== isOn) {
+                root.preferences = Schedule.normalize(Object.assign({}, root.preferences, {
+                                                                        nightEnabled: isOn
+                                                                    }));
+                root.evaluate();
+            }
+        }
+        stdout: StdioCollector {
+            onStreamFinished: effectsCheckProc.linkTarget = (this.text || "").trim()
         }
     }
 
@@ -219,7 +217,8 @@ Singleton {
             if (request)
                 request.abort();
             root.locating = false;
-            root.locationError = I18n.tr("Location lookup timed out. Using the manual location or fixed night temperature.");
+            root.locationError = I18n.tr(
+                        "Location lookup timed out. Using the manual location or fixed night temperature.");
         }
     }
 
@@ -265,7 +264,11 @@ Singleton {
     Component.onDestruction: {
         deadline.stop();
         eyecarePollTimer.stop();
-        if (wlsunsetProc)
-            wlsunsetProc.running = false;
+        if (effectsCheckProc)
+            effectsCheckProc.running = false;
+        if (eyecareToggleProc)
+            eyecareToggleProc.running = false;
+        if (eyecareTempProc)
+            eyecareTempProc.running = false;
     }
 }

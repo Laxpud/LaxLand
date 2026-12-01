@@ -26,7 +26,7 @@ TextField {
     Material.background: root.containerColor
     Material.foreground: Appearance.colors.colOnSurface
     Material.containerStyle: Material.Filled
-    renderType: Fonts.renderType === Text.CurveRendering ? Text.CurveRendering : Text.QtRendering
+    renderType: Text.QtRendering
     selectByMouse: true
     wrapMode: TextInput.NoWrap
     activeFocusOnTab: true
@@ -92,5 +92,7 @@ TextField {
             opacity: root.enabled ? 1 : 0.38
             color: root.error ? Appearance.colors.colError : root.activeFocus ? root.effectiveAccent : root.hovered ? Appearance.colors.colOutline : Appearance.colors.colOutlineVariant
         }
+
     }
+
 }

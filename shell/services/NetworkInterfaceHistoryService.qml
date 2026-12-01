@@ -34,8 +34,10 @@ Singleton {
             if (name === "")
                 continue;
 
-            nextDownloads[name] = root.appendHistory(root.downloadHistories[name] || [], networkInterface.downloadBytesPerSecond);
-            nextUploads[name] = root.appendHistory(root.uploadHistories[name] || [], networkInterface.uploadBytesPerSecond);
+            nextDownloads[name] = root.appendHistory(root.downloadHistories[name] || [],
+                                                     networkInterface.downloadBytesPerSecond);
+            nextUploads[name] = root.appendHistory(root.uploadHistories[name] || [],
+                                                   networkInterface.uploadBytesPerSecond);
         }
         root.downloadHistories = nextDownloads;
         root.uploadHistories = nextUploads;

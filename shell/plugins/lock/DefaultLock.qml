@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell.Wayland
 import qs.commons
-import qs.ui
 import qs.services
 
 Item {
@@ -12,7 +11,8 @@ Item {
     required property var context
     property var snapshotProvider: null
     property var screen: null
-    readonly property var snapshotResult: snapshotProvider && screen ? snapshotProvider.snapshot(screen) : null
+    readonly property var snapshotResult: snapshotProvider && screen ? snapshotProvider.snapshot(screen) :
+                                                                       null
     readonly property bool snapshotReady: snapshotResult !== null && snapshot.status === Image.Ready
     property bool useSnapshot: true
     property bool started: false
@@ -134,12 +134,8 @@ Item {
             }
             Connections {
                 target: wallpaper.item
-                function onReadyChanged() {
-                    Qt.callLater(root.startReveal);
-                }
-                function onImageStatusChanged() {
-                    Qt.callLater(root.startReveal);
-                }
+                function onReadyChanged() { Qt.callLater(root.startReveal); }
+                function onImageStatusChanged() { Qt.callLater(root.startReveal); }
             }
             layer.enabled: true
             layer.effect: MultiEffect {
@@ -176,21 +172,25 @@ Item {
         }
     }
 
-    M3SpatialAnim {
+    NumberAnimation {
         id: entrance
-        speed: M3Motion.slow
         target: root
         property: "reveal"
         from: 0
         to: 1
+        duration: 850
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: [0.2, 0, 0, 1, 1, 1]
     }
 
-    M3EffectsAnim {
+    NumberAnimation {
         id: exitAnimation
-        speed: M3Motion.normal
         target: root
         property: "sceneOpacity"
         to: 0
+        duration: 300
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: [0.3, 0, 1, 1, 1, 1]
         onFinished: root.context.finishUnlock()
     }
 }

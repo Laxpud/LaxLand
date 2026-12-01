@@ -12,13 +12,11 @@ Item {
     implicitHeight: Metrics.iconM
     Accessible.ignored: true
 
-    Loader {
+    BrailleSpinner {
         anchors.centerIn: parent
-        active: root.busy
         visible: root.busy
-        sourceComponent: BrailleSpinner {
-            running: root.busy && root.visible
-            dotColor: root.spinnerColor
-        }
+        running: root.busy && root.visible
+        dotColor: root.spinnerColor
     }
+
 }

@@ -2,17 +2,18 @@ import QtQuick
 import QtQuick.Layouts
 import qs.commons
 import qs.ui
+import qs.commons.i18n
+import qs.ui
 
-// Two-line navigation row (Caelestia Nexus NavLocations item on M3Tokens):
-// uniform circular secondaryContainer icon badge, bodyMedium label, labelSmall
-// description. Active row fills with secondaryContainer and morphs into a
-// full-height pill (extraLargeIncreased); pressing any row collapses corners
-// to medium. Text keeps its calm resting colours and weight in every state.
+// Two-line navigation row (Caelestia Nexus NavLocations item): circular
+// accent icon badge, body-medium label, label-small description. The active
+// row fills with the secondary container and morphs into a full-height pill
+// (extraLargeIncreased); pressing any row collapses its corners to `medium`
+// for the MD3 shape response. Text keeps its resting colours in every state.
 ConnectedRect {
     id: root
 
     property bool active: false
-    property bool highlighted: false
     property string title: ""
     property string description: ""
     property string icon: ""
@@ -20,18 +21,27 @@ ConnectedRect {
     signal activated
 
     Layout.fillWidth: true
-    implicitHeight: rowContent.implicitHeight + M3Tokens.padding.large * 2
-    interactive: true
-    pressed: rowPress.pressed
-    surfaceColor: root.active ? M3Tokens.color.m3secondaryContainer : M3Tokens.color.m3surfaceContainerHigh
-    uniformRadius: rowPress.pressed ? M3Tokens.shape.medium : (root.active ? M3Tokens.shape.extraLargeIncreased : -1)
+    implicitHeight: rowContent.implicitHeight + NexusStyle.padding.large * 2
 
-    M3StateLayer {
-        id: stateLayer
+    color: root.active ? Appearance.m3colors.m3secondaryContainer : Appearance.colors.colSurfaceContainerHigh
+    uniformRadius: rowPress.pressed ? NexusStyle.rounding.medium : root.active
+                                      ? NexusStyle.rounding.extraLargeIncreased : -1
 
+    Behavior on color {
+        ColorAnimation {
+            duration: Appearance.animation.expressiveEffects.duration
+            easing.type: Appearance.animation.expressiveEffects.type
+            easing.bezierCurve: Appearance.animation.expressiveEffects.bezierCurve
+        }
+    }
+
+    StateLayer {
         anchors.fill: parent
-        color: M3Tokens.color.m3onSurface
-        hovered: rowPress.containsMouse || root.highlighted
+        layerRadius: root.uniformRadius >= 0 ? root.uniformRadius : (root.first || root.last)
+                                               ? NexusStyle.rounding.extraLarge :
+                                                 NexusStyle.rounding.extraSmall
+        color: Appearance.m3colors.m3onSurface
+        hovered: rowPress.containsMouse
         pressed: rowPress.pressed
     }
 
@@ -41,9 +51,6 @@ ConnectedRect {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onPressed: mouse => stateLayer.startRipple(mouse.x, mouse.y)
-        onReleased: stateLayer.finishRipple()
-        onCanceled: stateLayer.clearRipple()
         onClicked: root.activated()
     }
 
@@ -53,9 +60,9 @@ ConnectedRect {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        anchors.leftMargin: M3Tokens.padding.large
-        anchors.rightMargin: M3Tokens.padding.large
-        spacing: M3Tokens.spacing.medium
+        anchors.leftMargin: NexusStyle.padding.large
+        anchors.rightMargin: NexusStyle.padding.large
+        spacing: NexusStyle.spacing.medium
 
         Rectangle {
             id: badge
@@ -64,27 +71,32 @@ ConnectedRect {
             Layout.topMargin: -1
             Layout.bottomMargin: -1
             implicitWidth: height
-            radius: M3Tokens.shape.full
-            color: root.active ? M3Tokens.color.m3primary : M3Tokens.color.m3secondaryContainer
+            radius: NexusStyle.rounding.full
+            color: root.active ? Appearance.m3colors.m3primary : Appearance.m3colors.m3secondaryContainer
 
             Behavior on color {
-                M3ColorAnim {
-                    speed: M3Motion.fast
+                ColorAnimation {
+                    duration: Appearance.animation.expressiveEffects.duration
+                    easing.type: Appearance.animation.expressiveEffects.type
+                    easing.bezierCurve: Appearance.animation.expressiveEffects.bezierCurve
                 }
             }
 
             MaterialSymbol {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 1
-                iconSize: M3Tokens.size.iconM
+                iconSize: NexusStyle.icon.medium
                 fill: 1
                 grade: 25
                 text: root.icon
-                color: root.active ? M3Tokens.color.m3onPrimary : M3Tokens.color.m3onSecondaryContainer
+                color: root.active ? Appearance.m3colors.m3onPrimary :
+                                     Appearance.m3colors.m3onSecondaryContainer
 
                 Behavior on color {
-                    M3ColorAnim {
-                        speed: M3Motion.fast
+                    ColorAnimation {
+                        duration: Appearance.animation.expressiveEffects.duration
+                        easing.type: Appearance.animation.expressiveEffects.type
+                        easing.bezierCurve: Appearance.animation.expressiveEffects.bezierCurve
                     }
                 }
             }
@@ -97,9 +109,8 @@ ConnectedRect {
             StyledText {
                 Layout.fillWidth: true
                 text: root.title
-                color: M3Tokens.color.m3onSurface
-                font.pixelSize: M3Tokens.scaledSize(M3Tokens.type.baseline.bodyMedium.size)
-                font.weight: M3Tokens.type.baseline.bodyMedium.weight
+                color: Appearance.m3colors.m3onSurface
+                font.pixelSize: NexusStyle.font.bodyMedium
                 elide: Text.ElideRight
             }
 
@@ -107,9 +118,8 @@ ConnectedRect {
                 Layout.fillWidth: true
                 visible: text.length > 0
                 text: root.description
-                color: M3Tokens.color.m3onSurfaceVariant
-                font.pixelSize: M3Tokens.scaledSize(M3Tokens.type.baseline.labelSmall.size)
-                font.weight: M3Tokens.type.baseline.labelSmall.weight
+                color: Appearance.m3colors.m3onSurfaceVariant
+                font.pixelSize: NexusStyle.font.labelSmall
                 elide: Text.ElideRight
             }
         }

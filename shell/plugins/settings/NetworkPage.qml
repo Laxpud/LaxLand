@@ -2,11 +2,11 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import qs.commons
 import qs.ui
 import qs.services
 import qs.commons.i18n
+import qs.ui
 
 // Network page (T3 M4): NexusPageBase scaffold + M1 atom rows. Wired and
 // active rows ride the action/info atoms; the nearby list keeps its fixed
@@ -29,12 +29,17 @@ NexusPageBase {
         return !network.active;
     })
     readonly property var activeNetwork: NetworkService.activeNetwork
-    readonly property string activeConnectionKey: activeNetwork ? [activeNetwork.type, activeNetwork.deviceName, activeNetwork.name].join(":") : ""
-    readonly property bool runtimeMatchesActive: activeNetwork !== null && NetworkService.runtimeDetails.interfaceName === String(activeNetwork.deviceName || "")
+    readonly property string activeConnectionKey: activeNetwork ? [activeNetwork.type,
+                                                                   activeNetwork.deviceName,
+                                                                   activeNetwork.name].join(":") : ""
+    readonly property bool runtimeMatchesActive: activeNetwork !== null
+                                                 && NetworkService.runtimeDetails.interfaceName === String(
+                                                     activeNetwork.deviceName || "")
     readonly property bool multipleWifiDevices: NetworkService.wifiDevices.length > 1
 
     function beginInitialLoad() {
-        if (root.initialLoadAttempted || !NetworkService.available || !NetworkService.wifiAvailable || !NetworkService.wifiEnabled)
+        if (root.initialLoadAttempted || !NetworkService.available || !NetworkService.wifiAvailable ||
+                !NetworkService.wifiEnabled)
             return;
 
         root.initialLoadAttempted = true;
@@ -63,7 +68,8 @@ NexusPageBase {
 
     function activeWifiDetails() {
         const details = [I18n.tr("Signal %1%").arg(NetworkService.signalStrength)];
-        const exception = root.activeNetwork && root.activeNetwork.type === "wifi" ? root.connectivityException() : "";
+        const exception = root.activeNetwork && root.activeNetwork.type === "wifi"
+              ? root.connectivityException() : "";
         if (exception.length > 0)
             details.push(exception);
 
@@ -84,7 +90,8 @@ NexusPageBase {
 
         let profiles = [];
         if (target.nativeSettings) {
-            profiles = target.type === "wired" ? NetworkService.wiredProfiles : NetworkService.savedWifiProfiles;
+            profiles = target.type === "wired" ? NetworkService.wiredProfiles :
+                                                 NetworkService.savedWifiProfiles;
             return profiles.find(profile => {
                 return profile.uuid === target.uuid;
             }) || null;
@@ -100,7 +107,8 @@ NexusPageBase {
         if (profiles.length === 0)
             return null;
 
-        const activeUuid = root.runtimeMatchesActive ? String(NetworkService.runtimeDetails.connectionUuid || "") : "";
+        const activeUuid = root.runtimeMatchesActive ? String(NetworkService.runtimeDetails.connectionUuid
+                                                              || "") : "";
         const activeProfile = profiles.find(profile => {
             return activeUuid.length > 0 && profile.uuid === activeUuid;
         }) || null;
@@ -167,10 +175,11 @@ NexusPageBase {
         first: wifiListRow.index === 0
         last: wifiListRow.index === root.nearbyNetworks.length - 1
 
-        M3StateLayer {
-            id: stateLayer
+        StateLayer {
             anchors.fill: parent
-            color: M3Tokens.color.m3onSurface
+            layerRadius: (wifiListRow.first || wifiListRow.last) ? NexusStyle.rounding.extraLarge :
+                                                                   NexusStyle.rounding.extraSmall
+            color: Appearance.m3colors.m3onSurface
             hovered: rowPress.containsMouse
             pressed: rowPress.pressed
         }
@@ -181,9 +190,6 @@ NexusPageBase {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onPressed: mouse => stateLayer.startRipple(mouse.x, mouse.y)
-            onReleased: stateLayer.finishRipple()
-            onCanceled: stateLayer.finishRipple()
             onClicked: {
                 if (wifiListRow.modelData.isSecure && !wifiListRow.modelData.known)
                     root.passwordTarget = wifiListRow.modelData;
@@ -196,26 +202,28 @@ NexusPageBase {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: M3Tokens.padding.largeIncreased
-            anchors.rightMargin: M3Tokens.padding.largeIncreased
-            spacing: M3Tokens.spacing.large
+            anchors.leftMargin: NexusStyle.padding.largeIncreased
+            anchors.rightMargin: NexusStyle.padding.largeIncreased
+            spacing: NexusStyle.padding.small
 
             MaterialSymbol {
-                text: NetworkService.wifiStrengthIcon(wifiListRow.modelData.strength)
-                iconSize: M3Tokens.size.iconM
+                text: wifiListRow.modelData.strength >= 70 ? "signal_wifi_4_bar" :
+                                                             wifiListRow.modelData.strength >= 35
+                                                             ? "network_wifi_2_bar" : "network_wifi_1_bar"
+                iconSize: NexusStyle.icon.medium
                 fill: 1
-                color: M3Tokens.color.m3onSurfaceVariant
+                color: Appearance.m3colors.m3onSurfaceVariant
             }
 
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: M3Tokens.dp(2)
+                spacing: 0
 
                 StyledText {
                     Layout.fillWidth: true
                     text: wifiListRow.modelData.ssid
-                    color: M3Tokens.color.m3onSurface
-                    font.pixelSize: M3Tokens.scaledSize(M3Tokens.type.baseline.bodyLarge.size)
+                    color: Appearance.m3colors.m3onSurface
+                    font.pixelSize: NexusStyle.font.bodyMedium
                     elide: Text.ElideRight
                 }
 
@@ -293,13 +301,14 @@ NexusPageBase {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
             width: root.cappedWidth
-            spacing: M3Tokens.dp(2)
+            spacing: NexusStyle.padding.extraSmall / 2
 
             InlineStatusBanner {
                 Layout.fillWidth: true
                 visible: !NetworkService.available || NetworkService.lastError.length > 0
                 tone: "error"
-                message: NetworkService.lastError.length > 0 ? NetworkService.lastError : I18n.tr("Network service unavailable")
+                message: NetworkService.lastError.length > 0 ? NetworkService.lastError : I18n.tr(
+                                                                   "Network service unavailable")
             }
 
             // Wired connections
@@ -344,7 +353,8 @@ NexusPageBase {
                         if (wiredRow.device.connected && wiredRow.device.linkSpeed > 0)
                             details.push(I18n.tr("%1 Mbps").arg(wiredRow.device.linkSpeed));
 
-                        if (wiredRow.device.connected && root.activeNetwork && root.activeNetwork.type === "wired" && root.activeNetwork.deviceName === wiredRow.device.deviceName) {
+                        if (wiredRow.device.connected && root.activeNetwork && root.activeNetwork.type
+                                === "wired" && root.activeNetwork.deviceName === wiredRow.device.deviceName) {
                             const exception = root.connectivityException();
                             if (exception.length > 0)
                                 details.push(exception);
@@ -380,7 +390,8 @@ NexusPageBase {
                     last: unconfiguredWiredRow.index === unconfiguredWiredList.count - 1
                     icon: unconfiguredWiredRow.modelData.connected ? "link" : "link_off"
                     label: unconfiguredWiredRow.modelData.name || I18n.tr("Wired network")
-                    subtext: unconfiguredWiredRow.modelData.hasLink ? I18n.tr("No editable connection") : I18n.tr("Network cable unplugged")
+                    subtext: unconfiguredWiredRow.modelData.hasLink ? I18n.tr("No editable connection") :
+                                                                      I18n.tr("Network cable unplugged")
                 }
             }
 
@@ -403,9 +414,15 @@ NexusPageBase {
                 first: true
                 last: true
                 text: I18n.tr("Wi-Fi")
-                subtext: !NetworkService.available ? "" : !NetworkService.wifiAvailable ? I18n.tr("No wireless adapter detected") : !NetworkService.wifiHardwareEnabled ? I18n.tr("Disabled by a hardware switch or rfkill") : ""
+                subtext: !NetworkService.available ? "" : !NetworkService.wifiAvailable ? I18n.tr(
+                                                                                              "No wireless adapter detected") :
+                                                                                          !NetworkService.wifiHardwareEnabled
+                                                                                          ? I18n.tr(
+                                                                                                "Disabled by a hardware switch or rfkill") :
+                                                                                            ""
                 checked: NetworkService.wifiEnabled
-                enabled: NetworkService.available && NetworkService.wifiAvailable && NetworkService.wifiHardwareEnabled && !NetworkService.busy
+                enabled: NetworkService.available && NetworkService.wifiAvailable
+                         && NetworkService.wifiHardwareEnabled && !NetworkService.busy
                 onToggled: NetworkService.setWifiEnabled(checked)
             }
 
@@ -421,35 +438,39 @@ NexusPageBase {
                     id: expandedWifiContent
 
                     width: parent.width
-                    spacing: M3Tokens.spacing.small
+                    spacing: NexusStyle.padding.small
 
                     PreferenceAction {
-                        Layout.topMargin: M3Tokens.dp(2)
+                        Layout.topMargin: NexusStyle.padding.extraSmall / 2
                         visible: NetworkService.activeWifi !== null
                         icon: "wifi"
                         text: NetworkService.activeWifi ? NetworkService.activeWifi.ssid : ""
                         subtext: root.activeWifiDetails()
                         enabled: root.profileForTarget(NetworkService.activeWifi) !== null
-                        trailingIcon: root.profileForTarget(NetworkService.activeWifi) !== null ? "settings" : ""
+                        trailingIcon: root.profileForTarget(NetworkService.activeWifi) !== null ? "settings" :
+                                                                                                  ""
                         onClicked: root.openProfile(NetworkService.activeWifi)
                     }
 
                     StyledText {
                         Layout.fillWidth: true
-                        Layout.topMargin: M3Tokens.padding.extraSmall
-                        Layout.leftMargin: M3Tokens.padding.extraSmall
+                        Layout.topMargin: NexusStyle.padding.extraSmall
+                        Layout.leftMargin: NexusStyle.padding.extraSmall
                         text: I18n.tr("Nearby networks")
-                        color: M3Tokens.color.m3primary
-                        font.pixelSize: M3Tokens.scaledSize(M3Tokens.type.emphasized.titleSmall.size)
-                        font.weight: M3Tokens.type.emphasized.titleSmall.weight
+                        color: Appearance.m3colors.m3onSurfaceVariant
+                        font.pixelSize: NexusStyle.font.labelMedium
+                        font.weight: NexusStyle.font.labelMediumWeight
                         elide: Text.ElideRight
                     }
 
                     Item {
                         id: nearbyViewport
 
-                        readonly property real rowHeight: Math.max(M3Tokens.dp(60), M3Tokens.padding.medium * 2 + M3Tokens.type.baseline.bodyLarge.size + M3Tokens.type.baseline.bodySmall.size + M3Tokens.padding.extraSmall)
-                        readonly property real rowSpacing: M3Tokens.dp(2)
+                        readonly property real rowHeight: NexusStyle.padding.medium * 2
+                                                          + NexusStyle.font.bodyMedium
+                                                          + NexusStyle.font.labelSmall
+                                                          + NexusStyle.padding.extraSmall
+                        readonly property real rowSpacing: NexusStyle.padding.extraSmall / 2
                         readonly property real viewportHeight: rowHeight * 5 + rowSpacing * 4
 
                         Layout.fillWidth: true
@@ -472,7 +493,7 @@ NexusPageBase {
                             delegate: WifiListRow {}
 
                             Behavior on opacity {
-                                M3EffectsAnim {}
+                                ElementMoveAnimation {}
                             }
                         }
 
@@ -496,7 +517,7 @@ NexusPageBase {
                             }
 
                             Behavior on opacity {
-                                M3EffectsAnim {}
+                                ElementMoveAnimation {}
                             }
                         }
 
@@ -531,9 +552,13 @@ NexusPageBase {
                             id: nearbyPassword
 
                             Layout.fillWidth: true
-                            labelText: root.passwordTarget ? I18n.tr("Password for %1").arg(root.passwordTarget.ssid) : I18n.tr("Password")
+                            labelText: root.passwordTarget ? I18n.tr("Password for %1").arg(
+                                                                 root.passwordTarget.ssid) : I18n.tr(
+                                                                 "Password")
                             passwordToggle: true
-                            errorText: text.length > 0 && text.length < 8 ? I18n.tr("Password must be at least 8 characters") : ""
+                            errorText: text.length > 0 && text.length < 8 ? I18n.tr(
+                                                                                "Password must be at least 8 characters") :
+                                                                            ""
                         }
 
                         RowLayout {
@@ -543,9 +568,7 @@ NexusPageBase {
                                 Layout.fillWidth: true
                             }
 
-                            M3Button {
-                                size: "s"
-                                variant: "text"
+                            ActionButton {
                                 text: I18n.tr("Cancel")
                                 onClicked: {
                                     nearbyPassword.text = "";
@@ -553,10 +576,9 @@ NexusPageBase {
                                 }
                             }
 
-                            M3Button {
-                                size: "s"
-                                variant: "filled"
+                            ActionButton {
                                 text: I18n.tr("Connect")
+                                filled: true
                                 enabled: nearbyPassword.text.length >= 8 && !NetworkService.busy
                                 onClicked: {
                                     NetworkService.changePassword(root.passwordTarget, nearbyPassword.text);
@@ -569,7 +591,7 @@ NexusPageBase {
                 }
 
                 Behavior on opacity {
-                    M3EffectsAnim {}
+                    ElementMoveAnimation {}
                 }
             }
 
@@ -628,7 +650,8 @@ NexusPageBase {
 
             PreferenceInfo {
                 label: I18n.tr("IP address")
-                subtext: root.runtimeMatchesActive && NetworkService.runtimeDetails.addresses ? NetworkService.runtimeDetails.addresses.join(", ") : "—"
+                subtext: root.runtimeMatchesActive && NetworkService.runtimeDetails.addresses
+                         ? NetworkService.runtimeDetails.addresses.join(", ") : "—"
             }
 
             PreferenceInfo {
@@ -638,7 +661,8 @@ NexusPageBase {
 
             PreferenceInfo {
                 label: I18n.tr("DNS")
-                subtext: root.runtimeMatchesActive && NetworkService.runtimeDetails.dns ? NetworkService.runtimeDetails.dns.join(", ") : "—"
+                subtext: root.runtimeMatchesActive && NetworkService.runtimeDetails.dns
+                         ? NetworkService.runtimeDetails.dns.join(", ") : "—"
             }
 
             PreferenceInfo {
@@ -662,82 +686,16 @@ NexusPageBase {
                 last: true
                 visible: root.activeNetwork !== null && root.activeNetwork.type === "wired"
                 label: I18n.tr("Link speed")
-                subtext: root.activeNetwork && root.activeNetwork.linkSpeed > 0 ? I18n.tr("%1 Mbps").arg(root.activeNetwork.linkSpeed) : "—"
+                subtext: root.activeNetwork && root.activeNetwork.linkSpeed > 0 ? I18n.tr("%1 Mbps").arg(
+                                                                                      root.activeNetwork.linkSpeed) :
+                                                                                  "—"
             }
         }
 
-        Item {
+        NetworkConfigWindow {
             id: configWindow
 
-            property bool _requested: false
-            property string _pendingAction: ""
-            property var _pendingProfile: null
-            property string _pendingParentPage: ""
-
-            function _invoke(action, profile, parentPage) {
-                _pendingAction = action;
-                _pendingProfile = profile || null;
-                _pendingParentPage = String(parentPage || "");
-                _requested = true;
-                if (configWindowLoader.item)
-                    _dispatch(configWindowLoader.item);
-            }
-
-            function _dispatch(target) {
-                const action = _pendingAction;
-                const profile = _pendingProfile;
-                const parentPage = _pendingParentPage;
-                _pendingAction = "";
-                _pendingProfile = null;
-                _pendingParentPage = "";
-                if (action === "saved")
-                    target.openSavedNetworks();
-                else if (action === "profile")
-                    target.openProfile(profile, parentPage);
-                else if (action === "add")
-                    target.openAddNetwork();
-            }
-
-            function openSavedNetworks() {
-                _invoke("saved", null, "");
-            }
-
-            function openProfile(profile, parentPage) {
-                _invoke("profile", profile, parentPage);
-            }
-
-            function openAddNetwork() {
-                _invoke("add", null, "");
-            }
-
-            function dismiss() {
-                _pendingAction = "";
-                _pendingProfile = null;
-                _pendingParentPage = "";
-                if (configWindowLoader.item)
-                    configWindowLoader.item.dismiss();
-                _requested = false;
-            }
-
-            LazyLoader {
-                id: configWindowLoader
-
-                active: configWindow._requested
-                onItemChanged: {
-                    if (item && configWindow._requested)
-                        configWindow._dispatch(item);
-                }
-
-                NetworkConfigWindow {
-                    parentModal: root.parentModal
-                    onVisibleChanged: {
-                        if (!visible)
-                            Qt.callLater(() => {
-                                configWindow._requested = false;
-                            });
-                    }
-                }
-            }
+            parentModal: root.parentModal
         }
     }
 }

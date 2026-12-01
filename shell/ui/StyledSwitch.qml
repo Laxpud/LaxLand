@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import qs.commons
-import qs.ui
 import QtQuick.Shapes
 
 Switch {
@@ -23,26 +22,36 @@ Switch {
         border.color: root.checked ? root.activeColor : Appearance.colors.colOutline
 
         Behavior on color {
-            M3ColorAnim {
-                speed: M3Motion.fast
+            ColorAnimation {
+                duration: Appearance.animation.expressiveEffects.duration
+                easing.type: Appearance.animation.expressiveEffects.type
+                easing.bezierCurve: Appearance.animation.expressiveEffects.bezierCurve
             }
         }
 
         Behavior on border.color {
-            M3ColorAnim {
-                speed: M3Motion.fast
+            ColorAnimation {
+                duration: Appearance.animation.expressiveEffects.duration
+                easing.type: Appearance.animation.expressiveEffects.type
+                easing.bezierCurve: Appearance.animation.expressiveEffects.bezierCurve
             }
         }
     }
 
     indicator: Rectangle {
-        width: (root.pressed || root.down) ? (28 * root.scale) : root.checked ? (24 * root.scale) : (16 * root.scale)
-        height: (root.pressed || root.down) ? (28 * root.scale) : root.checked ? (24 * root.scale) : (16 * root.scale)
+        width: (root.pressed || root.down) ? (28 * root.scale) : root.checked ? (24 * root.scale) : (16
+                                                                                                     * root.scale)
+        height: (root.pressed || root.down) ? (28 * root.scale) : root.checked ? (24 * root.scale) : (16
+                                                                                                      * root.scale)
         radius: Appearance.rounding.full
         color: root.checked ? Appearance.colors.colOnPrimary : Appearance.colors.colOutline
         anchors.verticalCenter: parent.verticalCenter
         anchors.left: parent.left
-        anchors.leftMargin: root.checked ? ((root.pressed || root.down) ? (22 * root.scale) : 24 * root.scale) : ((root.pressed || root.down) ? (2 * root.scale) : 8 * root.scale)
+        anchors.leftMargin: root.checked ? ((root.pressed || root.down) ? (22 * root.scale) : 24
+                                                                          * root.scale) : ((root.pressed
+                                                                                            || root.down) ? (
+                                                                                                                2 * root.scale) :
+                                                                                                            8 * root.scale)
 
         Shape {
             anchors.centerIn: parent
@@ -63,33 +72,43 @@ Switch {
             }
 
             Behavior on opacity {
-                M3EffectsAnim {
-                    speed: M3Motion.fast
+                NumberAnimation {
+                    duration: Appearance.animation.expressiveEffects.duration
+                    easing.type: Appearance.animation.expressiveEffects.type
+                    easing.bezierCurve: Appearance.animation.expressiveEffects.bezierCurve
                 }
             }
         }
 
         Behavior on anchors.leftMargin {
-            M3SpatialAnim {
-                speed: M3Motion.fast
+            NumberAnimation {
+                duration: Appearance.animation.expressiveFastSpatial.duration
+                easing.type: Appearance.animation.expressiveFastSpatial.type
+                easing.bezierCurve: Appearance.animation.expressiveFastSpatial.bezierCurve
             }
         }
 
         Behavior on width {
-            M3SpatialAnim {
-                speed: M3Motion.fast
+            NumberAnimation {
+                duration: Appearance.animation.expressiveFastSpatial.duration
+                easing.type: Appearance.animation.expressiveFastSpatial.type
+                easing.bezierCurve: Appearance.animation.expressiveFastSpatial.bezierCurve
             }
         }
 
         Behavior on height {
-            M3SpatialAnim {
-                speed: M3Motion.fast
+            NumberAnimation {
+                duration: Appearance.animation.expressiveFastSpatial.duration
+                easing.type: Appearance.animation.expressiveFastSpatial.type
+                easing.bezierCurve: Appearance.animation.expressiveFastSpatial.bezierCurve
             }
         }
 
         Behavior on color {
-            M3ColorAnim {
-                speed: M3Motion.fast
+            ColorAnimation {
+                duration: Appearance.animation.expressiveEffects.duration
+                easing.type: Appearance.animation.expressiveEffects.type
+                easing.bezierCurve: Appearance.animation.expressiveEffects.bezierCurve
             }
         }
     }

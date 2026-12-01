@@ -1,15 +1,13 @@
 import QtQuick
 import Quickshell
-import "."
+import qs.services
 
 Item {
     id: root
 
-    readonly property var realScreens: (Quickshell.screens || []).filter(screen => String(screen?.name ?? "").length > 0)
-
     // Recreate the layer surface when its anchoring topology changes.
     Variants {
-        model: DockService.enabled && DockService.position === "bottom" ? root.realScreens : []
+        model: DockService.enabled && DockService.position === "bottom" ? Quickshell.screens : []
         DockSurface {
             required property var modelData
             screen: modelData
@@ -17,15 +15,7 @@ Item {
         }
     }
     Variants {
-        model: DockService.enabled && DockService.position === "top" ? root.realScreens : []
-        DockSurface {
-            required property var modelData
-            screen: modelData
-            edge: "top"
-        }
-    }
-    Variants {
-        model: DockService.enabled && DockService.position === "left" ? root.realScreens : []
+        model: DockService.enabled && DockService.position === "left" ? Quickshell.screens : []
         DockSurface {
             required property var modelData
             screen: modelData
@@ -33,7 +23,7 @@ Item {
         }
     }
     Variants {
-        model: DockService.enabled && DockService.position === "right" ? root.realScreens : []
+        model: DockService.enabled && DockService.position === "right" ? Quickshell.screens : []
         DockSurface {
             required property var modelData
             screen: modelData

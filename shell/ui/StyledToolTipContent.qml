@@ -1,6 +1,5 @@
 import QtQuick
 import qs.commons
-import qs.ui
 
 Item {
     id: root
@@ -12,6 +11,7 @@ Item {
     property real verticalPadding: 5
     property alias font: tooltipText.font
     readonly property alias blurBackgroundItem: backgroundRectangle
+    readonly property QtObject revealAnimation: Appearance.animation.expressiveEffects
 
     implicitWidth: tooltipText.implicitWidth + root.horizontalPadding * 2
     implicitHeight: tooltipText.implicitHeight + root.verticalPadding * 2
@@ -36,25 +36,29 @@ Item {
         clip: true
 
         Behavior on width {
-            M3SpatialAnim {
+            NumberAnimation {
                 alwaysRunToEnd: true
-                speed: M3Motion.fast
-                exiting: !root.shown
+                duration: root.revealAnimation.duration
+                easing.type: root.revealAnimation.type
+                easing.bezierCurve: root.revealAnimation.bezierCurve
             }
         }
 
         Behavior on height {
-            M3SpatialAnim {
+            NumberAnimation {
                 alwaysRunToEnd: true
-                speed: M3Motion.fast
-                exiting: !root.shown
+                duration: root.revealAnimation.duration
+                easing.type: root.revealAnimation.type
+                easing.bezierCurve: root.revealAnimation.bezierCurve
             }
         }
 
         Behavior on opacity {
-            M3EffectsAnim {
+            NumberAnimation {
                 alwaysRunToEnd: true
-                speed: M3Motion.fast
+                duration: root.revealAnimation.duration
+                easing.type: root.revealAnimation.type
+                easing.bezierCurve: root.revealAnimation.bezierCurve
             }
         }
 
@@ -64,7 +68,6 @@ Item {
             anchors.centerIn: parent
             text: root.text
             textFormat: root.textFormat
-            renderType: Fonts.renderType !== undefined ? Fonts.renderType : Text.NativeRendering
             color: Appearance.colors.colOnTooltip
             wrapMode: Text.Wrap
             font.family: Fonts.ui

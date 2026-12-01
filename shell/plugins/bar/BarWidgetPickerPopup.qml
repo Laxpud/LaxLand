@@ -12,7 +12,6 @@ MaterialDialog {
     id: root
 
     property string targetZone: "left"
-    property string searchQuery: ""
     readonly property bool islandTaken: PersonalizationConfig.anyBarUsesWidget("island")
     // D4g batch two: the picker targets the selected bar, so a rail disables
     // the widgets the catalog verdict gives no rail face. Settings-side
@@ -30,28 +29,12 @@ MaterialDialog {
 
     contentComponent: Item {
         implicitWidth: 360
-        implicitHeight: Math.min(440, searchInput.implicitHeight + flick.contentHeight + NexusStyle.padding.small)
-
-        PreferenceInput {
-            id: searchInput
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            label: I18n.tr("Search widgets")
-            placeholderText: I18n.tr("Filter by name or id...")
-            value: root.searchQuery
-            emptyIsValid: true
-            onEditingFinished: value => root.searchQuery = String(value || "").trim().toLowerCase()
-        }
+        implicitHeight: Math.min(420, flick.contentHeight)
 
         Flickable {
             id: flick
 
-            anchors.top: searchInput.bottom
-            anchors.topMargin: NexusStyle.padding.extraSmall
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
+            anchors.fill: parent
             contentWidth: width
             contentHeight: listCol.implicitHeight
             clip: true
@@ -64,7 +47,7 @@ MaterialDialog {
 
                 PreferenceGroup {
                     Repeater {
-                        model: widgetCatalog.options().filter(opt => root.searchQuery === "" || String(opt.label || "").toLowerCase().includes(root.searchQuery) || String(opt.value || "").toLowerCase().includes(root.searchQuery))
+                        model: widgetCatalog.options()
 
                         PreferenceAction {
                             required property var modelData

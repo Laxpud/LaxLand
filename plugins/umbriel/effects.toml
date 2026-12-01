@@ -1,3 +1,0 @@
-# Cached wallpaper blur (low GPU cost, equivalent to Niri xray-blur)
-[appearance.blur]
-optimized = true

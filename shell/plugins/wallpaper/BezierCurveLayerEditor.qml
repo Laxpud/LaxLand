@@ -151,7 +151,8 @@ FloatingWindow {
             return current;
 
         function isValid(value) {
-            return movingFirst ? dimensionAllowed(value, fixed, requireFunction) : dimensionAllowed(fixed, value, requireFunction);
+            return movingFirst ? dimensionAllowed(value, fixed, requireFunction) : dimensionAllowed(fixed,
+                                                                                                    value, requireFunction);
         }
 
         if (isValid(target))
@@ -184,11 +185,13 @@ FloatingWindow {
 
     function curveText(curve) {
         const c = normalizeCurve(curve || workingCurve);
-        return formatNumber(c[0]) + ", " + formatNumber(c[1]) + ", " + formatNumber(c[2]) + ", " + formatNumber(c[3]);
+        return formatNumber(c[0]) + ", " + formatNumber(c[1]) + ", " + formatNumber(c[2]) + ", " + formatNumber(
+                    c[3]);
     }
 
     function copyCurve() {
-        ActionGateway.execute(["wl-copy", curveText([renderX1, renderY1, renderX2, renderY2, 1, 1])], "settings:bezier-layer-copy");
+        ActionGateway.execute(["wl-copy", curveText([renderX1, renderY1, renderX2, renderY2, 1, 1])],
+                              "settings:bezier-layer-copy");
     }
 
     function p1() {
@@ -315,7 +318,8 @@ FloatingWindow {
     function resetView() {
         if (editorCanvas.width <= 0 || editorCanvas.height <= 0)
             return;
-        pixelsPerUnit = Math.max(140, Math.min(280, Math.min(editorCanvas.width, editorCanvas.height) * 0.46));
+        pixelsPerUnit = Math.max(140, Math.min(280, Math.min(editorCanvas.width, editorCanvas.height)
+                                               * 0.46));
         panX = 0;
         panY = 0;
         editorCanvas.requestPaint();
@@ -424,7 +428,8 @@ FloatingWindow {
         property: "playhead"
         easing.type: Easing.Linear
         onStopped: {
-            if ((root.playbackDirection > 0 && root.playhead >= 1) || (root.playbackDirection < 0 && root.playhead <= 0))
+            if ((root.playbackDirection > 0 && root.playhead >= 1) || (root.playbackDirection < 0
+                                                                       && root.playhead <= 0))
                 root.playing = false;
         }
     }
@@ -432,36 +437,40 @@ FloatingWindow {
     ParallelAnimation {
         id: curveAnimation
 
-        M3SpatialAnim {
-            speed: M3Motion.normal
-            schemeOverride: "standard"
+        NumberAnimation {
             target: root
             property: "renderX1"
             to: root.animationTargetCurve[0]
+            duration: Appearance.animation.standard.duration
+            easing.type: Appearance.animation.standard.type
+            easing.bezierCurve: Appearance.animation.standard.bezierCurve
         }
 
-        M3SpatialAnim {
-            speed: M3Motion.normal
-            schemeOverride: "standard"
+        NumberAnimation {
             target: root
             property: "renderY1"
             to: root.animationTargetCurve[1]
+            duration: Appearance.animation.standard.duration
+            easing.type: Appearance.animation.standard.type
+            easing.bezierCurve: Appearance.animation.standard.bezierCurve
         }
 
-        M3SpatialAnim {
-            speed: M3Motion.normal
-            schemeOverride: "standard"
+        NumberAnimation {
             target: root
             property: "renderX2"
             to: root.animationTargetCurve[2]
+            duration: Appearance.animation.standard.duration
+            easing.type: Appearance.animation.standard.type
+            easing.bezierCurve: Appearance.animation.standard.bezierCurve
         }
 
-        M3SpatialAnim {
-            speed: M3Motion.normal
-            schemeOverride: "standard"
+        NumberAnimation {
             target: root
             property: "renderY2"
             to: root.animationTargetCurve[3]
+            duration: Appearance.animation.standard.duration
+            easing.type: Appearance.animation.standard.type
+            easing.bezierCurve: Appearance.animation.standard.bezierCurve
         }
 
         onStopped: root.workingCurve = root.animationTargetCurve
@@ -536,14 +545,18 @@ FloatingWindow {
                 const maxX = root.worldX(w);
                 const minY = root.worldY(h);
                 const maxY = root.worldY(0);
-                const step = root.pixelsPerUnit >= 320 ? 0.1 : root.pixelsPerUnit >= 160 ? 0.25 : root.pixelsPerUnit >= 80 ? 0.5 : 1;
+                const step = root.pixelsPerUnit >= 320 ? 0.1 : root.pixelsPerUnit >= 160 ? 0.25 :
+                                                                                           root.pixelsPerUnit
+                                                                                           >= 80 ? 0.5 : 1;
 
                 function drawGridLines(gridStep, major) {
                     const xStart = Math.floor(minX / gridStep) * gridStep;
                     const xEnd = Math.ceil(maxX / gridStep) * gridStep;
                     const yStart = Math.floor(minY / gridStep) * gridStep;
                     const yEnd = Math.ceil(maxY / gridStep) * gridStep;
-                    ctx.strokeStyle = major ? Appearance.applyAlpha(Appearance.colors.colOnSurfaceVariant, 0.24) : Appearance.applyAlpha(Appearance.colors.colOnSurfaceVariant, 0.10);
+                    ctx.strokeStyle = major ? Appearance.applyAlpha(Appearance.colors.colOnSurfaceVariant,
+                                                                    0.24) : Appearance.applyAlpha(
+                                                  Appearance.colors.colOnSurfaceVariant, 0.10);
                     ctx.lineWidth = major ? 1.1 : 0.8;
                     ctx.beginPath();
                     for (let x = xStart; x <= xEnd + gridStep / 2; x += gridStep) {
@@ -634,7 +647,8 @@ FloatingWindow {
                 function drawControlPoint(x, y, selected) {
                     const side = selected ? 17 : 15;
                     ctx.fillStyle = Appearance.m3colors.m3surfaceContainerLowest;
-                    ctx.strokeStyle = selected ? Appearance.colors.colTertiary : Appearance.colors.colSecondary;
+                    ctx.strokeStyle = selected ? Appearance.colors.colTertiary :
+                                                 Appearance.colors.colSecondary;
                     ctx.lineWidth = selected ? 2.7 : 2.2;
                     ctx.beginPath();
                     ctx.rect(x - side / 2, y - side / 2, side, side);
@@ -656,7 +670,10 @@ FloatingWindow {
             acceptedButtons: Qt.LeftButton
             hoverEnabled: true
             preventStealing: true
-            cursorShape: root.activePoint >= 0 || root.panning ? Qt.ClosedHandCursor : root.hitTest(mouseX, mouseY) >= 0 ? Qt.PointingHandCursor : Qt.OpenHandCursor
+            cursorShape: root.activePoint >= 0 || root.panning ? Qt.ClosedHandCursor : root.hitTest(mouseX,
+                                                                                                    mouseY)
+                                                                 >= 0 ? Qt.PointingHandCursor :
+                                                                        Qt.OpenHandCursor
 
             onPressed: mouse => {
                 const hit = root.hitTest(mouse.x, mouse.y);
@@ -702,8 +719,10 @@ FloatingWindow {
                 const beforeY = root.worldY(wheel.y);
                 const factor = wheel.angleDelta.y > 0 ? 1.12 : 0.89;
                 root.pixelsPerUnit = Math.max(48, Math.min(720, root.pixelsPerUnit * factor));
-                root.panX = wheel.x - (editorCanvas.width / 2 - root.pixelsPerUnit / 2) - beforeX * root.pixelsPerUnit;
-                root.panY = wheel.y + beforeY * root.pixelsPerUnit - editorCanvas.height / 2 - root.pixelsPerUnit / 2;
+                root.panX = wheel.x - (editorCanvas.width / 2 - root.pixelsPerUnit / 2) - beforeX
+                        * root.pixelsPerUnit;
+                root.panY = wheel.y + beforeY * root.pixelsPerUnit - editorCanvas.height / 2
+                        - root.pixelsPerUnit / 2;
                 wheel.accepted = true;
                 editorCanvas.requestPaint();
             }
@@ -725,7 +744,7 @@ FloatingWindow {
                 anchors.fill: parent
                 spacing: 2
 
-                StyledText {
+                Text {
                     Layout.fillWidth: true
                     text: "P1 " + root.formatNumber(root.renderX1) + ", " + root.formatNumber(root.renderY1)
                     color: Appearance.colors.colSubtext
@@ -737,7 +756,7 @@ FloatingWindow {
                     wrapMode: Text.NoWrap
                 }
 
-                StyledText {
+                Text {
                     Layout.fillWidth: true
                     text: "P2 " + root.formatNumber(root.renderX2) + ", " + root.formatNumber(root.renderY2)
                     color: Appearance.colors.colSubtext
@@ -796,14 +815,18 @@ FloatingWindow {
             scale: root.manualInputVisible ? 1 : 0.96
 
             Behavior on opacity {
-                M3EffectsAnim {
-                    speed: M3Motion.fast
+                NumberAnimation {
+                    duration: Appearance.animation.expressiveEffects.duration
+                    easing.type: Appearance.animation.expressiveEffects.type
+                    easing.bezierCurve: Appearance.animation.expressiveEffects.bezierCurve
                 }
             }
 
             Behavior on scale {
-                M3SpatialAnim {
-                    speed: M3Motion.normal
+                NumberAnimation {
+                    duration: Appearance.animation.standard.duration
+                    easing.type: Appearance.animation.standard.type
+                    easing.bezierCurve: Appearance.animation.standard.bezierCurve
                 }
             }
         }
@@ -822,7 +845,8 @@ FloatingWindow {
             anchors.bottom: parent.bottom
             anchors.rightMargin: 18
             anchors.bottomMargin: 18
-            width: Math.max(collapsedMainSize, playMiniFab.implicitWidth, reverseMiniFab.implicitWidth, flipMiniFab.implicitWidth, manualMiniFab.implicitWidth)
+            width: Math.max(collapsedMainSize, playMiniFab.implicitWidth, reverseMiniFab.implicitWidth,
+                            flipMiniFab.implicitWidth, manualMiniFab.implicitWidth)
             height: expandedMainSize + mainGap + actionCount * actionSize + (actionCount - 1) * actionGap
 
             Item {
@@ -839,7 +863,8 @@ FloatingWindow {
                     order: 4
                     itemCount: fabMenu.actionCount
                     actionSize: fabMenu.actionSize
-                    expandedY: fabMenu.height - fabMenu.expandedMainSize - fabMenu.mainGap - order * fabMenu.actionSize - (order - 1) * fabMenu.actionGap
+                    expandedY: fabMenu.height - fabMenu.expandedMainSize - fabMenu.mainGap - order
+                               * fabMenu.actionSize - (order - 1) * fabMenu.actionGap
                     onClicked: root.togglePlayback()
                 }
 
@@ -852,7 +877,8 @@ FloatingWindow {
                     order: 3
                     itemCount: fabMenu.actionCount
                     actionSize: fabMenu.actionSize
-                    expandedY: fabMenu.height - fabMenu.expandedMainSize - fabMenu.mainGap - order * fabMenu.actionSize - (order - 1) * fabMenu.actionGap
+                    expandedY: fabMenu.height - fabMenu.expandedMainSize - fabMenu.mainGap - order
+                               * fabMenu.actionSize - (order - 1) * fabMenu.actionGap
                     onClicked: root.reversePlayback()
                 }
 
@@ -865,7 +891,8 @@ FloatingWindow {
                     order: 2
                     itemCount: fabMenu.actionCount
                     actionSize: fabMenu.actionSize
-                    expandedY: fabMenu.height - fabMenu.expandedMainSize - fabMenu.mainGap - order * fabMenu.actionSize - (order - 1) * fabMenu.actionGap
+                    expandedY: fabMenu.height - fabMenu.expandedMainSize - fabMenu.mainGap - order
+                               * fabMenu.actionSize - (order - 1) * fabMenu.actionGap
                     onClicked: root.flipCurve()
                 }
 
@@ -878,7 +905,8 @@ FloatingWindow {
                     order: 1
                     itemCount: fabMenu.actionCount
                     actionSize: fabMenu.actionSize
-                    expandedY: fabMenu.height - fabMenu.expandedMainSize - fabMenu.mainGap - order * fabMenu.actionSize - (order - 1) * fabMenu.actionGap
+                    expandedY: fabMenu.height - fabMenu.expandedMainSize - fabMenu.mainGap - order
+                               * fabMenu.actionSize - (order - 1) * fabMenu.actionGap
                     onClicked: root.toggleManualInput()
                 }
 
@@ -913,7 +941,8 @@ FloatingWindow {
         property real morphProgress: expanded ? 1 : 0
         readonly property QtObject spatialMotion: Appearance.animation.elementMoveFast
         readonly property real currentSize: collapsedSize + (expandedSize - collapsedSize) * morphProgress
-        readonly property real currentRadius: collapsedRadius + (expandedSize / 2 - collapsedRadius) * morphProgress
+        readonly property real currentRadius: collapsedRadius + (expandedSize / 2 - collapsedRadius)
+                                              * morphProgress
 
         signal clicked
 
@@ -923,8 +952,10 @@ FloatingWindow {
         height: currentSize
 
         Behavior on morphProgress {
-            M3SpatialAnim {
-                speed: M3Motion.fast
+            NumberAnimation {
+                duration: fab.spatialMotion.duration
+                easing.type: fab.spatialMotion.type
+                easing.bezierCurve: fab.spatialMotion.bezierCurve
             }
         }
 
@@ -983,8 +1014,10 @@ FloatingWindow {
                 PauseAnimation {
                     duration: miniFab.motionDelay
                 }
-                M3SpatialAnim {
-                    speed: M3Motion.fast
+                NumberAnimation {
+                    duration: miniFab.spatialMotion.duration
+                    easing.type: miniFab.spatialMotion.type
+                    easing.bezierCurve: miniFab.spatialMotion.bezierCurve
                 }
             }
         }
@@ -1023,7 +1056,8 @@ FloatingWindow {
         radius: Appearance.rounding.normal
         color: Appearance.applyAlpha(Appearance.m3colors.m3surfaceContainerHigh, 0.92)
         border.width: 1
-        border.color: root.manualInputInvalid ? Appearance.colors.colError : Appearance.applyAlpha(Appearance.colors.colOnSurfaceVariant, 0.22)
+        border.color: root.manualInputInvalid ? Appearance.colors.colError : Appearance.applyAlpha(
+                                                    Appearance.colors.colOnSurfaceVariant, 0.22)
 
         function focusInput() {
             manualInput.forceActiveFocus();
@@ -1049,7 +1083,11 @@ FloatingWindow {
                     radius: Appearance.rounding.small
                     color: "transparent"
                     border.width: 1
-                    border.color: root.manualInputInvalid ? Appearance.colors.colError : manualInput.activeFocus ? Appearance.colors.colPrimary : Appearance.applyAlpha(Appearance.colors.colOnSurfaceVariant, 0.32)
+                    border.color: root.manualInputInvalid ? Appearance.colors.colError :
+                                                            manualInput.activeFocus
+                                                            ? Appearance.colors.colPrimary :
+                                                              Appearance.applyAlpha(
+                                                                  Appearance.colors.colOnSurfaceVariant, 0.32)
                 }
 
                 Rectangle {
@@ -1060,13 +1098,15 @@ FloatingWindow {
                     color: Appearance.m3colors.m3surfaceContainerHigh
                 }
 
-                StyledText {
+                Text {
                     id: outlinedInputLabel
 
                     x: 14
                     y: 0
                     text: "x1, y1, x2, y2"
-                    color: root.manualInputInvalid ? Appearance.colors.colError : manualInput.activeFocus ? Appearance.colors.colPrimary : Appearance.colors.colSubtext
+                    color: root.manualInputInvalid ? Appearance.colors.colError : manualInput.activeFocus
+                                                     ? Appearance.colors.colPrimary :
+                                                       Appearance.colors.colSubtext
                     font.family: Fonts.ui
                     font.pixelSize: NexusStyle.font.bodySmall
                 }
@@ -1076,8 +1116,6 @@ FloatingWindow {
 
                     anchors.fill: outlinedInputFrame
                     text: root.manualInputText
-                    renderType: Fonts.renderType
-                    font.hintingPreference: Fonts.hintingPreference
                     color: Appearance.colors.colOnSurface
                     selectedTextColor: Appearance.colors.colOnPrimary
                     selectionColor: Appearance.colors.colPrimary

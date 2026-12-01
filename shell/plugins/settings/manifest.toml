@@ -97,7 +97,7 @@ aliases = ["manage-plugins", "marketplace"]
 id = "shell"
 source = "ShellPage.qml"
 title = "System Status & Diagnostics"
-description = "Session log, resource sampling, and compositor connection"
+description = "Session log, resource sampling, and Niri connection"
 context = "ControlCenterWindow"
 icon = "monitor_heart"
 group = "system"
@@ -130,14 +130,6 @@ route = "account"
 title = "Keyboard shortcuts"
 context = "AccountPage"
 icon = "settings"
-
-[[settings]]
-id = "account.section.hot-corners"
-route = "account"
-title = "Hot corners"
-context = "AccountPage"
-icon = "touch_app"
-aliases = ["corner", "hot corner", "gesture"]
 
 [[settings]]
 id = "account.section.language"
@@ -306,22 +298,6 @@ icon = "add"
 aliases = ["install", "add", "git clone"]
 
 [[settings]]
-id = "plugins.section.browse"
-route = "plugins"
-title = "Browse repositories"
-context = "PluginsPage"
-icon = "manage_search"
-aliases = ["browse", "catalog", "marketplace", "search plugins"]
-
-[[settings]]
-id = "plugins.section.repos"
-route = "plugins"
-title = "Plugin repositories"
-context = "PluginsPage"
-icon = "sync"
-aliases = ["repo", "repository", "git", "subscribe"]
-
-[[settings]]
 id = "theme.section.cursor-theme"
 route = "theme"
 title = "Cursor theme"
@@ -350,13 +326,6 @@ context = "ThemePage"
 icon = "palette"
 
 [[settings]]
-id = "theme.section.matugen-extract"
-route = "theme"
-title = "Color scheme"
-context = "ThemePage"
-icon = "palette"
-
-[[settings]]
 id = "theme.section.matugen-color-scheme"
 route = "theme"
 title = "matugen color scheme"
@@ -372,12 +341,18 @@ icon = "tune"
 aliases = ["advanced.section.matugen-template-generation"]
 
 [[settings]]
-id = "theme.section.m3-expressive"
+id = "theme.section.settings-panel-style"
 route = "theme"
-title = "Interface & motion"
+title = "Settings panel style"
 context = "ThemePage"
-icon = "animation"
-aliases = ["density", "corner radius", "motion", "reduced motion", "expressive"]
+icon = "palette"
+
+[[settings]]
+id = "theme.section.super-key-appearance"
+route = "theme"
+title = "Super key appearance"
+context = "ThemePage"
+icon = "palette"
 
 [[settings]]
 id = "theme.section.transparency-and-blur"

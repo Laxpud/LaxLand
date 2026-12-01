@@ -257,6 +257,13 @@ function sidebarPosition(raw, version) {
     return {x: Math.max(0, Math.round(x / 8) * 8), y: Math.max(0, Math.round(y / 8) * 8)};
 }
 
+function setSidebarAnchor(state, id, x, y) {
+    return updateCard(state, id, function(next) {
+        next.sidebar = sidebarPosition({x: Number(x), y: Number(y)}, schemaVersion);
+        return next;
+    });
+}
+
 function setSidebarLayout(state, layout) {
     var next = normalize(state);
     (Array.isArray(layout) ? layout : []).forEach(function(tile) {
@@ -306,6 +313,13 @@ function desktopIdsForScreen(state, screenName, screenNames) {
     return activeDesktopIds(state).filter(function(id) {
         return resolvedScreenName(state, id, screenNames) === screenName;
     });
+}
+
+function requiresMonitor(state, id) {
+    var item = card(state, id);
+    var definition = definitionFor(id);
+    return !!item && item.enabled && item.container === "desktop"
+        && !!definition && (definition.monitorModules || []).length > 0;
 }
 
 function serialize(state) {

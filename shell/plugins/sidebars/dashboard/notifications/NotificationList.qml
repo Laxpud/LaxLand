@@ -1,86 +1,86 @@
 import QtQuick
 import QtQuick.Layouts
+import Qt5Compat.GraphicalEffects
 import M3Shapes
 import qs.commons
-import qs.ui
 import qs.services
 import qs.commons.i18n
 
 Rectangle {
     id: root
 
-    property bool collapsed: false
-    readonly property real innerPad: NexusStyle.padding.small
-    readonly property real desiredContentHeight: root.collapsed ? (statusRow.implicitHeight + innerPad * 2) : (NotificationService.list.length === 0 ? 156 : Math.max(160, listView.contentHeight + statusRow.height + innerPad * 3))
-
-    implicitHeight: desiredContentHeight
-    radius: NexusStyle.rounding.largeIncreased
-    color: Appearance.m3colors.m3surfaceContainer
+    radius: Appearance.rounding.normal
+    color: BlurService.opaqueBackgroundColor(Appearance.m3colors.m3surfaceContainerLow)
     clip: true
 
     NotificationListView {
         id: listView
-        visible: !root.collapsed
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: statusRow.top
-        anchors.margins: root.innerPad
-        anchors.bottomMargin: root.innerPad
+        anchors.margins: 5
+        anchors.bottomMargin: 8
 
         clip: true
+        layer.enabled: true
+        layer.effect: OpacityMask {
+            maskSource: Rectangle {
+                width: listView.width
+                height: listView.height
+                radius: Appearance.rounding.normal
+            }
+        }
+
         popup: false
     }
 
     Item {
         id: emptyState
 
-        readonly property bool shown: !root.collapsed && NotificationService.list.length === 0
+        readonly property bool shown: NotificationService.list.length === 0
 
         anchors.fill: listView
-        anchors.topMargin: -24 * (1 - opacity)
-        anchors.bottomMargin: 24 * (1 - opacity)
+        anchors.topMargin: -30 * (1 - opacity)
+        anchors.bottomMargin: 30 * (1 - opacity)
         opacity: shown ? 1 : 0
         visible: opacity > 0
 
         Behavior on opacity {
-            enabled: Appearance.animationsEnabled
-            M3EffectsAnim {
-                speed: M3Motion.fast
+            NumberAnimation {
+                duration: Appearance.animation.standard.duration
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Appearance.animationCurves.emphasizedDecel
             }
         }
 
         ColumnLayout {
             anchors.centerIn: parent
-            spacing: NexusStyle.spacing.extraSmall
+            spacing: 5
 
             MaterialShape {
                 Layout.alignment: Qt.AlignHCenter
-                implicitSize: 64
+                implicitSize: 80
                 shape: MaterialShape.Ghostish
-                color: Appearance.m3colors.m3secondaryContainer
+                color: Appearance.colors.colSecondaryContainer
                 rotation: -30 * (1 - emptyState.opacity)
 
                 Text {
                     anchors.centerIn: parent
-                    text: NotificationService.silent ? "notifications_paused" : "notifications_active"
-                    renderType: Fonts.renderType === Text.CurveRendering ? Text.CurveRendering : Text.NativeRendering
-                    font.hintingPreference: Font.PreferNoHinting
+                    text: "notifications_active"
                     font.family: Fonts.materialSymbolsRounded
-                    font.pixelSize: NexusStyle.icon.large
-                    color: Appearance.m3colors.m3onSecondaryContainer
+                    font.pixelSize: NexusStyle.icon.extraLarge
+                    color: Appearance.colors.colOnSecondaryContainer
                 }
             }
 
             Text {
                 Layout.alignment: Qt.AlignHCenter
-                text: NotificationService.silent ? I18n.tr("Muted") : I18n.tr("No notifications")
-                renderType: Fonts.renderType
-                font.hintingPreference: Fonts.hintingPreference
+                text: I18n.tr("No notifications")
                 font.family: Fonts.ui
                 font.pixelSize: NexusStyle.font.bodyMedium
-                font.weight: NexusStyle.font.titleWeight
-                color: Appearance.m3colors.m3onSurfaceVariant
+                font.weight: Font.Medium
+                color: Appearance.colors.colOnSurfaceVariant
             }
         }
     }
@@ -90,8 +90,8 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.margins: root.innerPad
-        spacing: NexusStyle.spacing.extraSmall
+        anchors.margins: 5
+        spacing: 5
 
         NotificationStatusButton {
             Layout.fillWidth: false
@@ -109,7 +109,6 @@ Rectangle {
         NotificationStatusButton {
             Layout.fillWidth: false
             buttonIcon: "delete_sweep"
-            enabled: NotificationService.list.length > 0
             onClicked: NotificationService.discardAllNotifications()
         }
     }

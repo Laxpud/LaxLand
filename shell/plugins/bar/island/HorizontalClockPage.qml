@@ -33,7 +33,8 @@ NexusPageBase {
     function selectedDigitData() {
         const defaults = PersonalizationConfig.horizontalClockDigitDefaults;
         const configured = PersonalizationConfig.horizontalClockDigits;
-        return configured && configured[root.selectedDigit] ? configured[root.selectedDigit] : defaults[root.selectedDigit];
+        return configured && configured[root.selectedDigit] ? configured[root.selectedDigit] :
+                                                              defaults[root.selectedDigit];
     }
 
     function selectedDigitCustomColor() {
@@ -49,7 +50,8 @@ NexusPageBase {
 
     function selectedDigitThemeColor() {
         const data = root.selectedDigitData();
-        return data && data.colorRole === "inversePrimary" ? Appearance.colors.colInversePrimary.toString() : Appearance.colors.colPrimary.toString();
+        return data && data.colorRole === "inversePrimary" ? Appearance.colors.colInversePrimary.toString() :
+                                                             Appearance.colors.colPrimary.toString();
     }
 
     Component.onCompleted: root.updateCustomColorDraft()
@@ -59,7 +61,7 @@ NexusPageBase {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         width: root.cappedWidth
-        spacing: M3Tokens.dp(2)
+        spacing: NexusStyle.padding.extraSmall / 2
 
         PreferenceHeader {
             first: true
@@ -116,7 +118,8 @@ NexusPageBase {
             to: 1000
             stepSize: 1
             onMoved: value => PersonalizationConfig.setHorizontalClockAxis("wght", Math.round(value), false)
-            onCommitted: value => PersonalizationConfig.setHorizontalClockAxis("wght", Math.round(value), true)
+            onCommitted: value => PersonalizationConfig.setHorizontalClockAxis("wght", Math.round(value),
+                                                                               true)
         }
 
         PreferenceSlider {
@@ -127,7 +130,8 @@ NexusPageBase {
             to: 151
             stepSize: 1
             onMoved: value => PersonalizationConfig.setHorizontalClockAxis("wdth", Math.round(value), false)
-            onCommitted: value => PersonalizationConfig.setHorizontalClockAxis("wdth", Math.round(value), true)
+            onCommitted: value => PersonalizationConfig.setHorizontalClockAxis("wdth", Math.round(value),
+                                                                               true)
         }
 
         PreferenceSlider {
@@ -138,7 +142,8 @@ NexusPageBase {
             to: 144
             stepSize: 1
             onMoved: value => PersonalizationConfig.setHorizontalClockAxis("opsz", Math.round(value), false)
-            onCommitted: value => PersonalizationConfig.setHorizontalClockAxis("opsz", Math.round(value), true)
+            onCommitted: value => PersonalizationConfig.setHorizontalClockAxis("opsz", Math.round(value),
+                                                                               true)
         }
 
         PreferenceSlider {
@@ -149,7 +154,8 @@ NexusPageBase {
             to: 100
             stepSize: 1
             onMoved: value => PersonalizationConfig.setHorizontalClockAxis("GRAD", Math.round(value), false)
-            onCommitted: value => PersonalizationConfig.setHorizontalClockAxis("GRAD", Math.round(value), true)
+            onCommitted: value => PersonalizationConfig.setHorizontalClockAxis("GRAD", Math.round(value),
+                                                                               true)
         }
 
         PreferenceSlider {
@@ -160,7 +166,8 @@ NexusPageBase {
             to: 100
             stepSize: 1
             onMoved: value => PersonalizationConfig.setHorizontalClockAxis("ROND", Math.round(value), false)
-            onCommitted: value => PersonalizationConfig.setHorizontalClockAxis("ROND", Math.round(value), true)
+            onCommitted: value => PersonalizationConfig.setHorizontalClockAxis("ROND", Math.round(value),
+                                                                               true)
         }
 
         PreferenceSlider {
@@ -171,7 +178,8 @@ NexusPageBase {
             to: 0
             stepSize: 1
             onMoved: value => PersonalizationConfig.setHorizontalClockAxis("slnt", Math.round(value), false)
-            onCommitted: value => PersonalizationConfig.setHorizontalClockAxis("slnt", Math.round(value), true)
+            onCommitted: value => PersonalizationConfig.setHorizontalClockAxis("slnt", Math.round(value),
+                                                                               true)
         }
 
         // The digit picker's labels are the live clock digits — a pill menu
@@ -263,7 +271,9 @@ NexusPageBase {
             inputRegionService: PopupInputRegionService
             onSelected: value => {
                 const role = String(value);
-                const color = role === "custom" ? root.selectedDigitCustomColor() || root.selectedDigitThemeColor() : root.selectedDigitCustomColor();
+                const color = role === "custom" ? root.selectedDigitCustomColor()
+                                                  || root.selectedDigitThemeColor() :
+                                                  root.selectedDigitCustomColor();
                 PersonalizationConfig.setHorizontalClockDigitColor(root.selectedDigit, role, color, true);
             }
         }
@@ -288,7 +298,8 @@ NexusPageBase {
                     if (activeFocus)
                         root.customColorDraft = text;
                 }
-                onEditingFinished: PersonalizationConfig.setHorizontalClockDigitColor(root.selectedDigit, "custom", text, true)
+                onEditingFinished: PersonalizationConfig.setHorizontalClockDigitColor(root.selectedDigit,
+                                                                                      "custom", text, true)
             }
         }
 
@@ -311,8 +322,10 @@ NexusPageBase {
             from: -8
             to: 8
             stepSize: 1
-            onMoved: value => PersonalizationConfig.setHorizontalClockDigitValue(root.selectedDigit, "x", Math.round(value), false)
-            onCommitted: value => PersonalizationConfig.setHorizontalClockDigitValue(root.selectedDigit, "x", Math.round(value), true)
+            onMoved: value => PersonalizationConfig.setHorizontalClockDigitValue(root.selectedDigit, "x",
+                                                                                 Math.round(value), false)
+            onCommitted: value => PersonalizationConfig.setHorizontalClockDigitValue(root.selectedDigit, "x",
+                                                                                     Math.round(value), true)
         }
 
         PreferenceSlider {
@@ -322,8 +335,10 @@ NexusPageBase {
             from: -6
             to: 6
             stepSize: 1
-            onMoved: value => PersonalizationConfig.setHorizontalClockDigitValue(root.selectedDigit, "y", Math.round(value), false)
-            onCommitted: value => PersonalizationConfig.setHorizontalClockDigitValue(root.selectedDigit, "y", Math.round(value), true)
+            onMoved: value => PersonalizationConfig.setHorizontalClockDigitValue(root.selectedDigit, "y",
+                                                                                 Math.round(value), false)
+            onCommitted: value => PersonalizationConfig.setHorizontalClockDigitValue(root.selectedDigit, "y",
+                                                                                     Math.round(value), true)
         }
 
         PreferenceSlider {
@@ -334,8 +349,12 @@ NexusPageBase {
             from: -12
             to: 12
             stepSize: 1
-            onMoved: value => PersonalizationConfig.setHorizontalClockDigitValue(root.selectedDigit, "rotation", Math.round(value), false)
-            onCommitted: value => PersonalizationConfig.setHorizontalClockDigitValue(root.selectedDigit, "rotation", Math.round(value), true)
+            onMoved: value => PersonalizationConfig.setHorizontalClockDigitValue(root.selectedDigit,
+                                                                                 "rotation", Math.round(value),
+                                                                                 false)
+            onCommitted: value => PersonalizationConfig.setHorizontalClockDigitValue(root.selectedDigit,
+                                                                                     "rotation", Math.round(
+                                                                                         value), true)
         }
 
         // NexusPageBase takes exactly one content child, so a page-level

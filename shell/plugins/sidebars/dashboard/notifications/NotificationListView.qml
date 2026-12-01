@@ -33,6 +33,7 @@ StyledListView {
         dragHost: root
         popup: root.popup
         width: ListView.view.width
-        notificationGroup: root.popup ? NotificationService.popupGroupsByAppName[modelData] : NotificationService.groupsByAppName[modelData]
+        notificationGroup: root.popup ? NotificationService.popupGroupsByAppName[modelData] :
+                                        NotificationService.groupsByAppName[modelData]
     }
 }

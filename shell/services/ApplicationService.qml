@@ -2,7 +2,6 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import qs.services
 import qs.commons.i18n
 
@@ -10,10 +9,9 @@ Singleton {
     id: root
 
     property var applications: []
-    property string _scopeSupport: "unknown"
     readonly property string settingsIconName: {
         // Re-evaluate availability after Qt has applied the selected theme.
-        const revision = IconThemeService.iconThemeRevision;
+        const revision = ThemeService.iconThemeRevision;
         for (const name of ["preferences-system", "preferences-desktop"]) {
             if (Quickshell.hasThemeIcon(name))
                 return name;
@@ -21,58 +19,53 @@ Singleton {
         return "";
     }
     readonly property var settingsApplication: ({
-            id: "org.nyxuri.Settings",
-            name: I18n.tr("Settings", "ControlCenterWindow"),
-            genericName: "Nyxuri",
-            keywords: ["Nyxuri", "settings", "preferences", "control center"],
-            symbol: root.settingsIconName ? "" : "settings",
-            icon: root.settingsIconName
-        })
+                                                    id: "org.nyxuri.Settings",
+                                                    name: I18n.tr("Settings", "ControlCenterWindow"),
+                                                    genericName: "Nyxuri",
+                                                    keywords: ["Nyxuri", "settings", "preferences",
+                                                        "control center"],
+                                                    symbol: root.settingsIconName ? "" : "settings",
+                                                    icon: root.settingsIconName
+                                                })
     readonly property var spaceApplication: ({
-            id: "org.nyxuri.Space",
-            name: I18n.tr("Space"),
-            genericName: I18n.tr("Drag to Dock to add a blank space"),
-            keywords: ["space", "spacer", "blank", "dock"],
-            symbol: "check_box_outline_blank",
-            icon: "",
-            dragOnly: true
-        })
+                                                 id: "org.nyxuri.Space",
+                                                 name: I18n.tr("Space"),
+                                                 genericName: I18n.tr("Drag to Dock to add a blank space"),
+                                                 keywords: ["space", "spacer", "blank", "dock"],
+                                                 symbol: "check_box_outline_blank",
+                                                 icon: "",
+                                                 dragOnly: true
+                                             })
     readonly property var smallSpaceApplication: ({
-            id: "org.nyxuri.SmallSpace",
-            name: I18n.tr("Small Space"),
-            genericName: I18n.tr("Drag to Dock to add a blank space"),
-            keywords: ["space", "spacer", "blank", "dock", "small", "narrow"],
-            symbol: "check_box_outline_blank",
-            icon: "",
-            dragOnly: true
-        })
+                                                      id: "org.nyxuri.SmallSpace",
+                                                      name: I18n.tr("Small Space"),
+                                                      genericName: I18n.tr(
+                                                                       "Drag to Dock to add a blank space"),
+                                                      keywords: ["space", "spacer", "blank", "dock", "small",
+                                                          "narrow"],
+                                                      symbol: "check_box_outline_blank",
+                                                      icon: "",
+                                                      dragOnly: true
+                                                  })
     // Internal shell entries belong in the launcher, not in default-app or
     // autostart pickers that require an installed desktop application.
-    readonly property var launcherApplications: applications.concat([settingsApplication, spaceApplication, smallSpaceApplication])
+    readonly property var launcherApplications: applications.concat([settingsApplication, spaceApplication,
+                                                                     smallSpaceApplication])
 
     function launchCommand(command, workingDirectory) {
         const argv = Array.from(command || []);
         if (argv.length === 0 || !String(argv[0]).trim())
             return false;
 
-        if (root._scopeSupport === "available") {
-            const scopedCommand = ["systemd-run", "--user", "--scope", "--collect", "--quiet", "--slice=app.slice", "--expand-environment=no"];
-            if (workingDirectory)
-                scopedCommand.push("--working-directory=" + String(workingDirectory));
-            return ActionGateway.execute(scopedCommand.concat(["--"], argv), "app-service:launch");
-        }
-        if (root._scopeSupport === "unknown")
-            root.probeScope();
-        if (workingDirectory && String(workingDirectory).length > 0)
-            return ActionGateway.execute(["env", "-C", String(workingDirectory), "--"].concat(argv), "app-service:launch");
-        return ActionGateway.execute(argv, "app-service:launch");
-    }
-
-    function probeScope() {
-        if (root._scopeSupport !== "unknown" || scopeProbe.running)
-            return;
-        scopeProbe.running = true;
-        scopeProbeTimeout.restart();
+        // Enter the scope before executing the app, so even its earliest
+        // children cannot inherit the shell service's control group.
+        // Scope mode preserves the caller's environment and working directory.
+        const scopedCommand = ["systemd-run", "--user", "--scope", "--collect", "--quiet", "--slice=app.slice",
+                               "--expand-environment=no"];
+        if (workingDirectory)
+            scopedCommand.push("--working-directory=" + String(workingDirectory));
+        ActionGateway.execute(scopedCommand.concat(["--"], argv), "app-service:launch");
+        return true;
     }
 
     function launchApplication(application) {
@@ -90,7 +83,7 @@ Singleton {
         return actions.filter(action => {
             if (!action || !String(action.id || "").trim() || !String(action.name || "").trim())
                 return false;
-            return Array.isArray(action.command) && action.command.length > 0 && String(action.command[0]).trim() !== "";
+            return action.command.length > 0 && String(action.command[0]).trim() !== "";
         });
     }
 
@@ -133,7 +126,8 @@ Singleton {
             return false;
         if (application.noDisplay === true || application.hidden === true)
             return false;
-        return String(application.id || "").trim() !== "" && String(application.execString || application.exec || "").trim() !== "";
+        return String(application.id || "").trim() !== "" && String(application.execString || application.exec
+                                                                    || "").trim() !== "";
     }
 
     function refresh() {
@@ -168,7 +162,8 @@ Singleton {
             return root.spaceApplication;
         if (value === root.settingsApplication.id)
             return root.settingsApplication;
-        const withoutSuffix = value.endsWith(".desktop") ? value.substring(0, value.length - ".desktop".length) : value;
+        const withoutSuffix = value.endsWith(".desktop") ? value.substring(0, value.length
+                                                                           - ".desktop".length) : value;
         for (const application of root.applications) {
             const id = String(application.id || "");
             if (id === value || id === withoutSuffix || id === withoutSuffix + ".desktop") {
@@ -179,7 +174,7 @@ Singleton {
     }
 
     function iconSource(iconName) {
-        const revision = IconThemeService.iconThemeRevision;
+        const revision = ThemeService.iconThemeRevision;
         const value = String(iconName || "");
         if (value.startsWith("file://") || value.startsWith("image://"))
             return value;
@@ -202,7 +197,8 @@ Singleton {
         const commandName = command.substring(command.lastIndexOf("/") + 1);
         if (commandName) {
             for (const candidate of root.applications) {
-                const candidateCommand = String(candidate.execString || candidate.exec || "").trim().split(/\s+/)[0];
+                const candidateCommand = String(candidate.execString || candidate.exec || "").trim().split(
+                          /\s+/)[0];
                 if (candidateCommand.substring(candidateCommand.lastIndexOf("/") + 1) === commandName) {
                     return root.iconSource(candidate.icon);
                 }
@@ -219,34 +215,5 @@ Singleton {
         }
     }
 
-    Timer {
-        id: scopeProbeTimeout
-        interval: 3000
-        repeat: false
-        onTriggered: {
-            if (scopeProbe.running)
-                scopeProbe.running = false;
-            root._scopeSupport = "unavailable";
-        }
-    }
-
-    Process {
-        id: scopeProbe
-        command: ["systemd-run", "--user", "--scope", "--collect", "--quiet", "--", "true"]
-        onExited: exitCode => {
-            scopeProbeTimeout.stop();
-            root._scopeSupport = exitCode === 0 ? "available" : "unavailable";
-        }
-    }
-
-    Component.onCompleted: {
-        root.refresh();
-        root.probeScope();
-    }
-
-    Component.onDestruction: {
-        scopeProbeTimeout.stop();
-        if (scopeProbe.running)
-            scopeProbe.running = false;
-    }
+    Component.onCompleted: root.refresh()
 }

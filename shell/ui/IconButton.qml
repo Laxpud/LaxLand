@@ -58,7 +58,7 @@ RippleButton {
         cursorShape: Qt.ForbiddenCursor
     }
 
-    PopupToolTip {
+    StyledToolTip {
         text: root.effectiveTooltipText
         extraVisibleCondition: root.showTooltip && (root.pointerHovered || root.visualFocus || disabledHover.hovered)
     }

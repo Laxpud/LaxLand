@@ -15,49 +15,45 @@ RowLayout {
     signal backRequested
     signal closeRequested
 
-    spacing: M3Tokens.spacing.small
+    spacing: Metrics.spacingS
 
-    M3IconButton {
+    IconButton {
         visible: root.showBack
         enabled: root.closeEnabled
-        size: "s"
-        variant: "tonal"
-        icon: "arrow_back"
+        iconName: "arrow_back"
         accessibleName: I18n.tr("Back")
         onClicked: root.backRequested()
     }
 
     ColumnLayout {
         Layout.fillWidth: true
-        spacing: M3Tokens.dp(2)
+        spacing: Metrics.spacingXXS
 
-        StyledText {
+        Text {
             Layout.fillWidth: true
             text: root.title
-            color: M3Tokens.color.m3onSurface
+            color: Appearance.colors.colOnSurface
             font.family: Fonts.ui
-            font.pixelSize: M3Tokens.scaledSize(M3Tokens.type.emphasized.headlineSmall.size)
-            font.weight: M3Tokens.type.emphasized.headlineSmall.weight
+            font.pixelSize: NexusStyle.font.headlineSmall
+            font.weight: NexusStyle.font.headlineWeight
             elide: Text.ElideRight
         }
 
-        StyledText {
+        Text {
             Layout.fillWidth: true
             visible: root.subtitle.length > 0
             text: root.subtitle
-            color: M3Tokens.color.m3onSurfaceVariant
+            color: Appearance.colors.colOnSurfaceVariant
             font.family: Fonts.ui
-            font.pixelSize: M3Tokens.scaledSize(M3Tokens.type.baseline.bodyMedium.size)
-            font.weight: M3Tokens.type.baseline.bodyMedium.weight
+            font.pixelSize: NexusStyle.font.bodyMedium
+            font.weight: Font.Normal
             elide: Text.ElideRight
         }
     }
 
-    M3IconButton {
+    IconButton {
         enabled: root.closeEnabled
-        size: "s"
-        variant: "standard"
-        icon: "close"
+        iconName: "close"
         accessibleName: I18n.tr("Close")
         onClicked: root.closeRequested()
     }

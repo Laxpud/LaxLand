@@ -145,17 +145,6 @@ Singleton {
                         readonly property bool num: PersonalizationConfig.keyboardPanelNum
                     }
                 }
-
-                readonly property QtObject dockToPanel: QtObject {
-                    readonly property int iconSize: 0
-                    readonly property int buttonSize: 0
-                    readonly property int buttonSpacing: 2
-                }
-            }
-
-            readonly property QtObject dock: QtObject {
-                readonly property var pinnedApps: DockPinned.pinned
-                readonly property bool monochromeIcons: false
             }
         }
     }

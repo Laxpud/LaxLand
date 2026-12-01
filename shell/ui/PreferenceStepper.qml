@@ -3,8 +3,9 @@ import QtQuick.Layouts
 import qs.commons
 import qs.ui
 
-// M3 Expressive stepper row: bodyLarge label + bodySmall supporting text on
-// the left, pill stepper on the right.
+// Stepper row (Caelestia Nexus StepperRow): label plus optional subtext on
+// the left, the shared pill stepper (`-` value `+`) on the right with press
+// repeat.
 ConnectedRect {
     id: root
 
@@ -15,20 +16,19 @@ ConnectedRect {
     property alias to: stepper.to
     property alias stepSize: stepper.stepSize
     property alias busy: stepper.busy
-    property alias stepperWidth: stepper.implicitWidth
 
     signal moved(int value)
 
     Layout.fillWidth: true
-    implicitHeight: column.implicitHeight + M3Tokens.padding.medium * 2
+    implicitHeight: column.implicitHeight + NexusStyle.padding.medium * 2
 
     RowLayout {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        anchors.leftMargin: M3Tokens.padding.largeIncreased
-        anchors.rightMargin: M3Tokens.padding.largeIncreased
-        spacing: M3Tokens.spacing.small
+        anchors.leftMargin: NexusStyle.padding.largeIncreased
+        anchors.rightMargin: NexusStyle.padding.largeIncreased
+        spacing: NexusStyle.padding.small
 
         ColumnLayout {
             id: column
@@ -40,9 +40,8 @@ ConnectedRect {
                 id: titleLabel
 
                 Layout.fillWidth: true
-                color: M3Tokens.color.m3onSurface
-                font.pixelSize: M3Tokens.scaledSize(M3Tokens.type.baseline.bodyMedium.size)
-                font.weight: M3Tokens.type.baseline.bodyMedium.weight
+                color: Appearance.m3colors.m3onSurface
+                font.pixelSize: NexusStyle.font.bodyMedium
                 elide: Text.ElideRight
             }
 
@@ -50,9 +49,8 @@ ConnectedRect {
                 Layout.fillWidth: true
                 visible: root.subtext.length > 0
                 text: root.subtext
-                color: M3Tokens.color.m3onSurfaceVariant
-                font.pixelSize: M3Tokens.scaledSize(M3Tokens.type.baseline.labelSmall.size)
-                font.weight: M3Tokens.type.baseline.labelSmall.weight
+                color: Appearance.m3colors.m3outline
+                font.pixelSize: NexusStyle.font.labelSmall
                 elide: Text.ElideRight
             }
         }

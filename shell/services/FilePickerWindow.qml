@@ -11,7 +11,6 @@ import Quickshell
 import Quickshell.Wayland
 import qs.commons
 import qs.ui
-import qs.ui
 import qs.services
 import qs.commons.i18n
 
@@ -57,8 +56,15 @@ FloatingWindow {
     readonly property string videosDir: StandardPaths.writableLocation(StandardPaths.MoviesLocation)
     readonly property string downloadsDir: StandardPaths.writableLocation(StandardPaths.DownloadLocation)
     readonly property bool hasSelection: selectedPath !== ""
-    readonly property bool currentFolderIsSelection: allowCurrentFolderSelection && selectionMode !== FilePickerWindow.Files && selectedPath === ""
-    readonly property bool selectionValid: currentFolderIsSelection || (selectedPath !== "" && ((selectedIsDir && selectionMode !== FilePickerWindow.Files) || (!selectedIsDir && selectionMode !== FilePickerWindow.Folders)))
+    readonly property bool currentFolderIsSelection: allowCurrentFolderSelection && selectionMode
+                                                     !== FilePickerWindow.Files && selectedPath === ""
+    readonly property bool selectionValid: currentFolderIsSelection || (selectedPath !== "" && ((
+                                                                                                    selectedIsDir
+                                                                                                    && selectionMode
+                                                                                                    !== FilePickerWindow.Files)
+                                                                                                || (!selectedIsDir
+                                                                                                    && selectionMode
+                                                                                                    !== FilePickerWindow.Folders)))
     readonly property alias blurController: pickerBlurController
     readonly property alias blurBackground: outerBackground
     readonly property alias fileGridView: fileGrid
@@ -152,26 +158,26 @@ FloatingWindow {
 
         if (insideHome) {
             items.push({
-                label: I18n.tr("Home"),
-                path: normalizedHome,
-                iconName: "home"
-            });
+                           label: I18n.tr("Home"),
+                           path: normalizedHome,
+                           iconName: "home"
+                       });
             remainder = normalized.substring(normalizedHome.length);
         } else {
             items.push({
-                label: I18n.tr("File system"),
-                path: "/",
-                iconName: "hard_drive"
-            });
+                           label: I18n.tr("File system"),
+                           path: "/",
+                           iconName: "hard_drive"
+                       });
         }
 
         for (const part of remainder.split("/").filter(component => component !== "")) {
             cursor = cursor === "" ? "/" + part : cursor + "/" + part;
             items.push({
-                label: part,
-                path: cursor,
-                iconName: ""
-            });
+                           label: part,
+                           path: cursor,
+                           iconName: ""
+                       });
         }
         return items;
     }
@@ -220,7 +226,8 @@ FloatingWindow {
             console.warn("FilePickerWindow cannot open without parentModal");
             return;
         }
-        currentPath = normalizePath(path && path !== "" ? path : picturesDir) || normalizePath(picturesDir) || "/";
+        currentPath = normalizePath(path && path !== "" ? path : picturesDir) || normalizePath(picturesDir)
+                || "/";
         pathEditing = false;
         pathDraft = currentPath;
         refreshBreadcrumbs();
@@ -318,7 +325,9 @@ FloatingWindow {
 
     function isImageName(name) {
         const lower = String(name || "").toLowerCase();
-        return [".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif"].some(extension => lower.endsWith(extension));
+        return [".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif"].some(extension => lower.endsWith(
+                                                                                        extension));
+
     }
 
     FolderListModel {
@@ -350,8 +359,10 @@ FloatingWindow {
         scale: 0.97 + revealProgress * 0.03
 
         Behavior on revealProgress {
-            M3SpatialAnim {
-                speed: M3Motion.normal
+            NumberAnimation {
+                duration: Appearance.animation.expressiveDefaultSpatial.duration
+                easing.type: Appearance.animation.expressiveDefaultSpatial.type
+                easing.bezierCurve: Appearance.animation.expressiveDefaultSpatial.bezierCurve
             }
         }
 
@@ -422,7 +433,8 @@ FloatingWindow {
 
                 const topLeft = pathEditor.mapToItem(dialogFocus, 0, 0);
                 const position = eventPoint.position;
-                const insideEditor = position.x >= topLeft.x && position.x <= topLeft.x + pathEditor.width && position.y >= topLeft.y && position.y <= topLeft.y + pathEditor.height;
+                const insideEditor = position.x >= topLeft.x && position.x <= topLeft.x + pathEditor.width
+                      && position.y >= topLeft.y && position.y <= topLeft.y + pathEditor.height;
                 if (!insideEditor)
                     root.cancelPathEditing();
             }
@@ -464,7 +476,7 @@ FloatingWindow {
                         Layout.fillWidth: true
                         spacing: 1
 
-                        StyledText {
+                        Text {
                             Layout.fillWidth: true
                             text: root.dialogTitle
                             color: Appearance.colors.colOnSurface
@@ -474,7 +486,7 @@ FloatingWindow {
                             elide: Text.ElideRight
                         }
 
-                        StyledText {
+                        Text {
                             Layout.fillWidth: true
                             text: root.description
                             color: Appearance.colors.colSubtext
@@ -517,7 +529,7 @@ FloatingWindow {
                         anchors.margins: 12
                         spacing: 5
 
-                        StyledText {
+                        Text {
                             Layout.leftMargin: 12
                             Layout.topMargin: 4
                             Layout.bottomMargin: 6
@@ -580,7 +592,7 @@ FloatingWindow {
                             radius: Appearance.rounding.normal
                             color: Appearance.colors.colSurfaceContainerHigh
 
-                            StyledText {
+                            Text {
                                 id: formatLabel
 
                                 anchors.fill: parent
@@ -671,12 +683,14 @@ FloatingWindow {
                                                     required property string label
                                                     required property string path
                                                     required property string iconName
-                                                    readonly property bool current: index === breadcrumbModel.count - 1
+                                                    readonly property bool current: index
+                                                                                    === breadcrumbModel.count
+                                                                                    - 1
 
                                                     height: breadcrumbRow.height
                                                     spacing: 2
 
-                                                    StyledText {
+                                                    Text {
                                                         anchors.verticalCenter: parent.verticalCenter
                                                         visible: breadcrumbEntry.index > 0
                                                         text: "/"
@@ -724,10 +738,8 @@ FloatingWindow {
                                     selectionColor: Appearance.colors.colSecondaryContainer
                                     color: Appearance.colors.colOnSurface
                                     verticalAlignment: TextInput.AlignVCenter
-                                    renderType: Fonts.renderType
                                     font.family: Fonts.mono
                                     font.pixelSize: NexusStyle.font.monoSmall
-                                    font.hintingPreference: Fonts.hintingPreference
 
                                     background: Rectangle {
                                         radius: Appearance.rounding.full
@@ -750,7 +762,8 @@ FloatingWindow {
 
                             PickerToolButton {
                                 iconName: root.showHiddenFiles ? "visibility_off" : "visibility"
-                                tooltipText: root.showHiddenFiles ? I18n.tr("Hide hidden files") : I18n.tr("Show hidden files")
+                                tooltipText: root.showHiddenFiles ? I18n.tr("Hide hidden files") : I18n.tr(
+                                                                        "Show hidden files")
                                 active: root.showHiddenFiles
                                 onClicked: root.setHiddenFilesVisible(!root.showHiddenFiles)
                             }
@@ -776,7 +789,7 @@ FloatingWindow {
                                 color: Appearance.colors.colOutline
                             }
 
-                            StyledText {
+                            Text {
                                 text: root.emptyStateText
                                 color: Appearance.colors.colSubtext
                                 font.family: Fonts.ui
@@ -819,7 +832,8 @@ FloatingWindow {
                                 required property bool fileIsDir
 
                                 property bool appeared: false
-                                readonly property bool selected: root.selectedPath === root.normalizePath(filePath)
+                                readonly property bool selected: root.selectedPath === root.normalizePath(
+                                                                     filePath)
                                 readonly property real initialX: ((index * 37) % 3 - 1) * 24
                                 readonly property real initialY: ((index * 53) % 5 - 2) * 10
 
@@ -831,9 +845,13 @@ FloatingWindow {
                                 rotation: appeared ? 0 : ((index % 3) - 1) * 3
                                 toggled: selected
                                 buttonRadius: Appearance.rounding.large
-                                containerColor: fileItem.selected ? Appearance.colors.colSecondaryContainer : "transparent"
-                                stateLayerColor: fileItem.selected ? Appearance.colors.colSecondaryContainerHover : Appearance.colors.colLayer3Hover
-                                rippleColor: fileItem.selected ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnSurface
+                                containerColor: fileItem.selected ? Appearance.colors.colSecondaryContainer :
+                                                                    "transparent"
+                                stateLayerColor: fileItem.selected
+                                                 ? Appearance.colors.colSecondaryContainerHover :
+                                                   Appearance.colors.colLayer3Hover
+                                rippleColor: fileItem.selected ? Appearance.colors.colOnSecondaryContainer :
+                                                                 Appearance.colors.colOnSurface
                                 releaseAction: () => {
                                     root.selectEntry(filePath, fileName, fileIsDir);
                                 }
@@ -844,23 +862,30 @@ FloatingWindow {
                                 }
 
                                 Behavior on opacity {
-                                    M3EffectsAnim {
-                                        speed: M3Motion.fast
+                                    NumberAnimation {
+                                        duration: 190
                                     }
                                 }
                                 Behavior on scale {
-                                    M3SpatialAnim {
-                                        speed: M3Motion.normal
+                                    NumberAnimation {
+                                        duration: Appearance.animation.expressiveDefaultSpatial.duration
+                                        easing.type: Appearance.animation.expressiveDefaultSpatial.type
+                                        easing.bezierCurve:
+                                            Appearance.animation.expressiveDefaultSpatial.bezierCurve
                                     }
                                 }
                                 Behavior on rotation {
-                                    M3SpatialAnim {
-                                        speed: M3Motion.normal
+                                    NumberAnimation {
+                                        duration: Appearance.animation.expressiveDefaultSpatial.duration
+                                        easing.type: Appearance.animation.expressiveDefaultSpatial.type
+                                        easing.bezierCurve:
+                                            Appearance.animation.expressiveDefaultSpatial.bezierCurve
                                     }
                                 }
 
                                 Timer {
-                                    interval: Math.min(260, fileItem.index * 18) + ((fileItem.index * 29) % 5) * 8
+                                    interval: Math.min(260, fileItem.index * 18) + ((fileItem.index * 29)
+                                                                                    % 5) * 8
                                     running: true
                                     repeat: false
                                     onTriggered: fileItem.appeared = true
@@ -878,8 +903,11 @@ FloatingWindow {
                                             id: previewImage
 
                                             anchors.fill: parent
-                                            source: !fileItem.fileIsDir && root.isImageName(fileItem.fileName) ? root.encodeFileUrl(fileItem.filePath) : ""
-                                            sourceSize: Qt.size(Math.max(1, Math.ceil(width * Screen.devicePixelRatio)), Math.max(1, Math.ceil(height * Screen.devicePixelRatio)))
+                                            source: !fileItem.fileIsDir && root.isImageName(
+                                                        fileItem.fileName) ? root.encodeFileUrl(
+                                                                                 fileItem.filePath) : ""
+                                            sourceSize: Qt.size(Math.max(1, Math.ceil(width * Screen.devicePixelRatio)),
+                                                                Math.max(1, Math.ceil(height * Screen.devicePixelRatio)))
                                             fillMode: Image.PreserveAspectCrop
                                             asynchronous: true
                                             cache: true
@@ -901,7 +929,8 @@ FloatingWindow {
                                             source: previewImage
                                             maskEnabled: true
                                             maskSource: previewMask
-                                            visible: !fileItem.fileIsDir && previewImage.status === Image.Ready
+                                            visible: !fileItem.fileIsDir && previewImage.status
+                                                     === Image.Ready
                                             maskThresholdMin: 0.5
                                             maskSpreadAtMin: 1
                                         }
@@ -914,10 +943,13 @@ FloatingWindow {
 
                                             MaterialSymbol {
                                                 anchors.centerIn: parent
-                                                text: fileItem.fileIsDir ? "folder" : root.isImageName(fileItem.fileName) ? "image" : "draft"
+                                                text: fileItem.fileIsDir ? "folder" : root.isImageName(
+                                                                               fileItem.fileName) ? "image" :
+                                                                                                    "draft"
                                                 iconSize: 38
                                                 fill: fileItem.fileIsDir ? 1 : 0
-                                                color: fileItem.fileIsDir ? Appearance.colors.colPrimary : Appearance.colors.colOnSurfaceVariant
+                                                color: fileItem.fileIsDir ? Appearance.colors.colPrimary :
+                                                                            Appearance.colors.colOnSurfaceVariant
                                             }
                                         }
 
@@ -940,7 +972,7 @@ FloatingWindow {
                                         }
                                     }
 
-                                    StyledText {
+                                    Text {
                                         anchors.left: parent.left
                                         anchors.right: parent.right
                                         anchors.bottom: parent.bottom
@@ -948,7 +980,8 @@ FloatingWindow {
                                         anchors.rightMargin: 8
                                         anchors.bottomMargin: 9
                                         text: fileItem.fileName
-                                        color: fileItem.selected ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnSurface
+                                        color: fileItem.selected ? Appearance.colors.colOnSecondaryContainer :
+                                                                   Appearance.colors.colOnSurface
                                         font.family: Fonts.ui
                                         font.pixelSize: NexusStyle.font.bodySmall
                                         font.weight: fileItem.selected ? Font.DemiBold : Font.Normal
@@ -986,14 +1019,23 @@ FloatingWindow {
                                     MaterialSymbol {
                                         Layout.preferredWidth: 22
                                         Layout.preferredHeight: 22
-                                        text: root.selectedIsDir ? "folder" : root.selectionValid ? "image" : "info"
+                                        text: root.selectedIsDir ? "folder" : root.selectionValid ? "image" :
+                                                                                                    "info"
                                         iconSize: 20
-                                        color: root.selectionValid ? Appearance.colors.colPrimary : Appearance.colors.colOnSurfaceVariant
+                                        color: root.selectionValid ? Appearance.colors.colPrimary :
+                                                                     Appearance.colors.colOnSurfaceVariant
                                     }
 
-                                    StyledText {
+                                    Text {
                                         Layout.fillWidth: true
-                                        text: root.selectedPath === "" ? root.currentFolderIsSelection ? I18n.tr("Current folder: %1").arg(root.currentPath) : root.selectionPrompt : root.selectedIsDir ? I18n.tr("Double-click to open ") + root.selectedName : root.selectedName
+                                        text: root.selectedPath === "" ? root.currentFolderIsSelection
+                                                                         ? I18n.tr("Current folder: %1").arg(
+                                                                               root.currentPath) :
+                                                                           root.selectionPrompt :
+                                                                           root.selectedIsDir ? I18n.tr(
+                                                                                                    "Double-click to open ")
+                                                                                                + root.selectedName :
+                                                                                                root.selectedName
                                         color: Appearance.colors.colOnSurfaceVariant
                                         font.family: Fonts.ui
                                         font.pixelSize: NexusStyle.font.bodySmall
@@ -1063,7 +1105,7 @@ FloatingWindow {
                     color: Appearance.colors.colOnSurfaceVariant
                 }
 
-                StyledText {
+                Text {
                     Layout.alignment: Qt.AlignVCenter
                     text: breadcrumbButton.label
                     color: Appearance.colors.colOnSurface
@@ -1088,17 +1130,20 @@ FloatingWindow {
         toggled: active
         buttonRadius: Appearance.rounding.full
         containerColor: toolButton.active ? Appearance.colors.colSecondaryContainer : "transparent"
-        stateLayerColor: toolButton.active ? Appearance.colors.colSecondaryContainerHover : Appearance.colors.colLayer3Hover
-        rippleColor: toolButton.active ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnSurface
+        stateLayerColor: toolButton.active ? Appearance.colors.colSecondaryContainerHover :
+                                             Appearance.colors.colLayer3Hover
+        rippleColor: toolButton.active ? Appearance.colors.colOnSecondaryContainer :
+                                         Appearance.colors.colOnSurface
 
         contentItem: MaterialSymbol {
             text: toolButton.iconName
             iconSize: 20
             fill: toolButton.active ? 1 : 0
-            color: toolButton.active ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnSurface
+            color: toolButton.active ? Appearance.colors.colOnSecondaryContainer :
+                                       Appearance.colors.colOnSurface
         }
 
-        PopupToolTip {
+        StyledToolTip {
             extraVisibleCondition: toolButton.pointerHovered && toolButton.tooltipText !== ""
             text: toolButton.tooltipText
         }
@@ -1119,8 +1164,10 @@ FloatingWindow {
         toggled: active
         buttonRadius: Appearance.rounding.full
         containerColor: locationButton.active ? Appearance.colors.colSecondaryContainer : "transparent"
-        stateLayerColor: locationButton.active ? Appearance.colors.colSecondaryContainerHover : Appearance.colors.colLayer2Hover
-        rippleColor: locationButton.active ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnSurface
+        stateLayerColor: locationButton.active ? Appearance.colors.colSecondaryContainerHover :
+                                                 Appearance.colors.colLayer2Hover
+        rippleColor: locationButton.active ? Appearance.colors.colOnSecondaryContainer :
+                                             Appearance.colors.colOnSurface
         releaseAction: () => root.navigateTo(locationButton.normalizedPath)
 
         contentItem: RowLayout {
@@ -1136,13 +1183,15 @@ FloatingWindow {
                 text: locationButton.iconName
                 iconSize: 20
                 fill: locationButton.active ? 1 : 0
-                color: locationButton.active ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnSurfaceVariant
+                color: locationButton.active ? Appearance.colors.colOnSecondaryContainer :
+                                               Appearance.colors.colOnSurfaceVariant
             }
 
-            StyledText {
+            Text {
                 Layout.fillWidth: true
                 text: locationButton.label
-                color: locationButton.active ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnSurface
+                color: locationButton.active ? Appearance.colors.colOnSecondaryContainer :
+                                               Appearance.colors.colOnSurface
                 font.family: Fonts.ui
                 font.pixelSize: NexusStyle.font.bodySmall
                 font.weight: locationButton.active ? Font.DemiBold : Font.Normal
@@ -1167,7 +1216,8 @@ FloatingWindow {
         padding: 0
         buttonRadius: Appearance.rounding.full
         containerColor: primary ? Appearance.colors.colPrimary : Appearance.colors.colSurfaceContainerHighest
-        stateLayerColor: primary ? Appearance.colors.colPrimaryHover : Appearance.colors.colSurfaceContainerHighestHover
+        stateLayerColor: primary ? Appearance.colors.colPrimaryHover :
+                                   Appearance.colors.colSurfaceContainerHighestHover
         rippleColor: primary ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSurface
 
         contentItem: Item {
@@ -1183,13 +1233,15 @@ FloatingWindow {
                     visible: actionButton.iconName !== ""
                     text: actionButton.iconName
                     iconSize: 18
-                    color: actionButton.primary ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSurface
+                    color: actionButton.primary ? Appearance.colors.colOnPrimary :
+                                                  Appearance.colors.colOnSurface
                 }
 
-                StyledText {
+                Text {
                     Layout.alignment: Qt.AlignVCenter
                     text: actionButton.label
-                    color: actionButton.primary ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSurface
+                    color: actionButton.primary ? Appearance.colors.colOnPrimary :
+                                                  Appearance.colors.colOnSurface
                     font.family: Fonts.ui
                     font.pixelSize: NexusStyle.font.bodySmall
                     font.weight: Font.DemiBold

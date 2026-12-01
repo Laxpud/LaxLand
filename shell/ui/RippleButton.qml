@@ -179,7 +179,7 @@ Button {
         }
     }
 
-    contentItem: StyledText {
+    contentItem: Text {
         text: root.buttonText.length > 0 ? root.buttonText : root.text
         color: Appearance.colors.colOnSurface
         font.family: Fonts.ui

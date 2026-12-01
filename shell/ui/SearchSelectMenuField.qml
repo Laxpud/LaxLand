@@ -37,13 +37,12 @@ FocusScope {
     readonly property color menuHoverColor: Appearance.m3colors.m3surfaceContainerHighest
     readonly property real menuGap: 6
     readonly property real menuPadding: 6
-    readonly property real listTargetHeight: Math.min(Math.max(1, maxVisibleItems) * itemHeight, Math.max(itemHeight, options.length * itemHeight))
+    readonly property real listTargetHeight: Math.min(Math.max(1, maxVisibleItems) * itemHeight, Math.max(
+                                                          itemHeight, options.length * itemHeight))
     readonly property Item popupParentItem: root.Window.window ? root.Window.window.contentItem : null
 
     property bool hasPendingAccepted: false
     property string pendingAcceptedValue: ""
-    property bool _popupActive: false
-    readonly property var _popup: optionsPopupLoader.item
 
     signal accepted(string value)
 
@@ -124,14 +123,13 @@ FocusScope {
     }
 
     function ensureHighlightedVisible() {
-        if (!root._popup || highlightedIndex < 0 || highlightedIndex >= options.length)
+        if (highlightedIndex < 0 || highlightedIndex >= options.length)
             return;
-        root._popup.ensureHighlightedVisible(highlightedIndex);
+        menuList.positionViewAtIndex(highlightedIndex, ListView.Contain);
     }
 
     function updatePopupGeometry() {
-        const popup = root._popup;
-        if (!popupParentItem || !popup)
+        if (!popupParentItem)
             return false;
 
         const boundsItem = popupBoundsItem || popupParentItem;
@@ -147,21 +145,21 @@ FocusScope {
             return false;
 
         const naturalHeight = menuPadding * 2 + listTargetHeight;
-        popup.width = Math.min(width, availableWidth);
-        popup.height = Math.min(naturalHeight, availableHeight);
-        popup.effectiveListHeight = Math.max(0, popup.height - menuPadding * 2);
+        optionsPopup.width = Math.min(width, availableWidth);
+        optionsPopup.height = Math.min(naturalHeight, availableHeight);
+        optionsPopup.effectiveListHeight = Math.max(0, optionsPopup.height - menuPadding * 2);
 
         const belowOrigin = fieldFrame.mapToItem(popupParentItem, 0, height + menuGap);
-        const aboveOrigin = fieldFrame.mapToItem(popupParentItem, 0, -popup.height - menuGap);
-        const maxX = boundsRight - popup.width;
-        popup.x = Math.max(boundsLeft, Math.min(belowOrigin.x, maxX));
+        const aboveOrigin = fieldFrame.mapToItem(popupParentItem, 0, -optionsPopup.height - menuGap);
+        const maxX = boundsRight - optionsPopup.width;
+        optionsPopup.x = Math.max(boundsLeft, Math.min(belowOrigin.x, maxX));
 
-        if (belowOrigin.y + popup.height <= boundsBottom)
-            popup.y = belowOrigin.y;
+        if (belowOrigin.y + optionsPopup.height <= boundsBottom)
+            optionsPopup.y = belowOrigin.y;
         else if (aboveOrigin.y >= boundsTop)
-            popup.y = aboveOrigin.y;
+            optionsPopup.y = aboveOrigin.y;
         else
-            popup.y = Math.max(boundsTop, Math.min(belowOrigin.y, boundsBottom - popup.height));
+            optionsPopup.y = Math.max(boundsTop, Math.min(belowOrigin.y, boundsBottom - optionsPopup.height));
         return true;
     }
 
@@ -171,11 +169,8 @@ FocusScope {
 
         hasPendingAccepted = false;
         highlightedIndex = selectedIndexInOptions();
-        _popupActive = true;
         if (updatePopupGeometry())
             expanded = true;
-        else
-            _popupActive = false;
     }
 
     function closeMenu() {
@@ -195,7 +190,9 @@ FocusScope {
             return;
         }
 
-        let nextIndex = highlightedIndex < 0 ? (delta >= 0 ? 0 : options.length - 1) : (highlightedIndex + delta + options.length) % options.length;
+        let nextIndex = highlightedIndex < 0 ? (delta >= 0 ? 0 : options.length - 1) : (highlightedIndex
+                                                                                        + delta + options.length)
+                                               % options.length;
 
         for (let attempts = 0; attempts < options.length; attempts += 1) {
             if (optionEnabled(options[nextIndex])) {
@@ -271,10 +268,8 @@ FocusScope {
 
     onExpandedChanged: {
         if (expanded) {
-            _popupActive = true;
             updatePopupGeometry();
-            if (root._popup)
-                root._popup.open();
+            optionsPopup.open();
             Qt.callLater(() => {
                 updatePopupGeometry();
                 root.forceActiveFocus();
@@ -283,10 +278,8 @@ FocusScope {
         } else {
             closeDelay.stop();
             hasPendingAccepted = false;
-            if (root._popup && root._popup.visible)
-                root._popup.close();
-            else
-                _popupActive = false;
+            if (optionsPopup.visible)
+                optionsPopup.close();
             root.forceActiveFocus();
         }
     }
@@ -302,7 +295,8 @@ FocusScope {
     Keys.onPressed: event => {
         if (root.expanded) {
             root.handleMenuKey(event);
-        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space || event.key === Qt.Key_Down) {
+        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space
+                   || event.key === Qt.Key_Down) {
             root.openMenu();
             event.accepted = true;
         }
@@ -313,16 +307,20 @@ FocusScope {
 
         anchors.fill: parent
         radius: 0
-        color: root.expanded ? Appearance.colors.colLayer2Active : fieldMouse.pressed ? Appearance.colors.colLayer2Active : fieldMouse.containsMouse ? Appearance.colors.colLayer2Hover : Appearance.colors.colLayer2
+        color: root.expanded ? Appearance.colors.colLayer2Active : fieldMouse.pressed
+                               ? Appearance.colors.colLayer2Active : fieldMouse.containsMouse
+                                 ? Appearance.colors.colLayer2Hover : Appearance.colors.colLayer2
         clip: true
 
         Behavior on color {
-            M3ColorAnim {
-                speed: M3Motion.fast
+            ColorAnimation {
+                duration: Appearance.animation.expressiveFastEffects.duration
+                easing.type: Appearance.animation.expressiveFastEffects.type
+                easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
             }
         }
 
-        StyledText {
+        Text {
             id: displayLabel
 
             anchors.left: currentLeadingLoader.active ? currentLeadingLoader.right : parent.left
@@ -377,8 +375,10 @@ FocusScope {
             rotation: root.expanded ? 180 : 0
 
             Behavior on rotation {
-                M3SpatialAnim {
-                    speed: M3Motion.fast
+                NumberAnimation {
+                    duration: Appearance.animation.expressiveFastSpatial.duration
+                    easing.type: Appearance.animation.expressiveFastSpatial.type
+                    easing.bezierCurve: Appearance.animation.expressiveFastSpatial.bezierCurve
                 }
             }
         }
@@ -392,14 +392,18 @@ FocusScope {
             visible: root.showActiveIndicator
 
             Behavior on height {
-                M3SpatialAnim {
-                    speed: M3Motion.fast
+                NumberAnimation {
+                    duration: Appearance.animation.expressiveFastEffects.duration
+                    easing.type: Appearance.animation.expressiveFastEffects.type
+                    easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
                 }
             }
 
             Behavior on color {
-                M3ColorAnim {
-                    speed: M3Motion.fast
+                ColorAnimation {
+                    duration: Appearance.animation.expressiveFastEffects.duration
+                    easing.type: Appearance.animation.expressiveFastEffects.type
+                    easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
                 }
             }
         }
@@ -424,294 +428,318 @@ FocusScope {
         onTriggered: root.closeMenu()
     }
 
-    Loader {
-        id: optionsPopupLoader
+    Popup {
+        id: optionsPopup
 
-        active: root._popupActive
-        sourceComponent: Component {
-            Popup {
-                id: optionsPopup
+        property real revealProgress: 0
+        property real effectiveListHeight: root.listTargetHeight
 
-                property real revealProgress: 0
-                property real effectiveListHeight: root.listTargetHeight
+        parent: root.popupParentItem
+        padding: 0
+        modal: true
+        dim: false
+        focus: true
+        clip: true
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        onAboutToShow: {
+            revealProgress = 0;
+            root.updatePopupGeometry();
+            Qt.callLater(() => revealProgress = 1);
+        }
+        onOpened: Qt.callLater(() => {
+            root.updatePopupGeometry();
+            popupContent.forceActiveFocus();
+        })
+        onAboutToHide: revealProgress = 0
+        onClosed: {
+            if (root.expanded)
+                root.expanded = false;
+            root.hasPendingAccepted = false;
+        }
 
-                function ensureHighlightedVisible(idx) {
-                    menuList.positionViewAtIndex(idx, ListView.Contain);
+        enter: Transition {
+            NumberAnimation {
+                property: "opacity"
+                from: 0
+                to: 1
+                duration: Appearance.animation.standardDecel.duration
+                easing.type: Appearance.animation.standardDecel.type
+                easing.bezierCurve: Appearance.animation.standardDecel.bezierCurve
+            }
+            NumberAnimation {
+                property: "y"
+                from: optionsPopup.y - 4
+                duration: Appearance.animation.standardDecel.duration
+                easing.type: Appearance.animation.standardDecel.type
+                easing.bezierCurve: Appearance.animation.standardDecel.bezierCurve
+            }
+        }
+
+        exit: Transition {
+            NumberAnimation {
+                property: "opacity"
+                to: 0
+                duration: Appearance.animation.expressiveFastEffects.duration
+                easing.type: Appearance.animation.expressiveFastEffects.type
+                easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
+            }
+            NumberAnimation {
+                property: "y"
+                to: optionsPopup.y - 4
+                duration: Appearance.animation.expressiveFastEffects.duration
+                easing.type: Appearance.animation.expressiveFastEffects.type
+                easing.bezierCurve: Appearance.animation.expressiveFastEffects.bezierCurve
+            }
+        }
+
+        Behavior on revealProgress {
+            NumberAnimation {
+                duration: Appearance.animation.standardDecel.duration
+                easing.type: Appearance.animation.standardDecel.type
+                easing.bezierCurve: Appearance.animation.standardDecel.bezierCurve
+            }
+        }
+
+        background: Item {}
+
+        contentItem: FocusScope {
+            id: popupContent
+
+            focus: optionsPopup.visible
+            implicitWidth: optionsPopup.width
+            implicitHeight: optionsPopup.height
+
+            Keys.onPressed: event => {
+                root.handleMenuKey(event);
+            }
+
+            Item {
+                id: maskedSurface
+
+                width: parent.width
+                height: root.menuPadding * 2 + optionsPopup.effectiveListHeight * optionsPopup.revealProgress
+                visible: height > 0
+                layer.enabled: true
+                layer.effect: OpacityMask {
+                    maskSource: Rectangle {
+                        width: maskedSurface.width
+                        height: maskedSurface.height
+                        radius: Appearance.rounding.normal
+                    }
                 }
 
-                parent: root.popupParentItem
-                padding: 0
-                modal: true
-                dim: false
-                focus: true
-                clip: true
-                closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-                onAboutToShow: {
-                    revealProgress = 0;
-                    root.updatePopupGeometry();
-                    Qt.callLater(() => revealProgress = 1);
-                }
-                onOpened: Qt.callLater(() => {
-                    root.updatePopupGeometry();
-                    popupContent.forceActiveFocus();
-                })
-                onAboutToHide: revealProgress = 0
-                onClosed: {
-                    if (root.expanded)
-                        root.expanded = false;
-                    root.hasPendingAccepted = false;
-                    Qt.callLater(() => {
-                        if (!root.expanded)
-                            root._popupActive = false;
-                    });
+                Rectangle {
+                    anchors.fill: parent
+                    radius: Appearance.rounding.normal
+                    color: root.menuSurfaceColor
                 }
 
-                enter: Transition {
-                    M3EffectsAnim {
-                        speed: M3Motion.fast
-                        property: "opacity"
-                        from: 0
-                        to: 1
-                    }
-                    M3SpatialAnim {
-                        speed: M3Motion.fast
-                        property: "y"
-                        from: optionsPopup.y - 4
-                    }
-                }
+                Item {
+                    id: revealClip
 
-                exit: Transition {
-                    M3EffectsAnim {
-                        speed: M3Motion.fast
-                        property: "opacity"
-                        to: 0
-                    }
-                    M3SpatialAnim {
-                        speed: M3Motion.fast
-                        property: "y"
-                        to: optionsPopup.y - 4
-                    }
-                }
+                    x: root.menuPadding
+                    y: root.menuPadding
+                    width: parent.width - root.menuPadding * 2
+                    height: optionsPopup.effectiveListHeight * optionsPopup.revealProgress
+                    clip: true
 
-                Behavior on revealProgress {
-                    M3SpatialAnim {
-                        speed: M3Motion.fast
-                    }
-                }
-
-                background: Item {}
-
-                contentItem: FocusScope {
-                    id: popupContent
-
-                    focus: optionsPopup.visible
-                    implicitWidth: optionsPopup.width
-                    implicitHeight: optionsPopup.height
-
-                    Keys.onPressed: event => {
-                        root.handleMenuKey(event);
-                    }
-
-                    Item {
-                        id: maskedSurface
+                    StyledListView {
+                        id: menuList
 
                         width: parent.width
-                        height: root.menuPadding * 2 + optionsPopup.effectiveListHeight * optionsPopup.revealProgress
-                        visible: height > 0
-                        layer.enabled: optionsPopup.visible && optionsPopup.revealProgress < 1
-                        layer.effect: OpacityMask {
-                            maskSource: Rectangle {
-                                width: maskedSurface.width
-                                height: maskedSurface.height
-                                radius: Appearance.rounding.normal
-                            }
-                        }
+                        height: optionsPopup.effectiveListHeight
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
+                        model: root.options
+                        interactive: contentHeight > height
+                        currentIndex: root.highlightedIndex
+                        animateAppearance: false
+                        animateMovement: false
 
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: Appearance.rounding.normal
-                            color: root.menuSurfaceColor
-                        }
+                        delegate: Item {
+                            id: optionItem
 
-                        Item {
-                            id: revealClip
+                            required property var modelData
+                            required property int index
 
-                            x: root.menuPadding
-                            y: root.menuPadding
-                            width: parent.width - root.menuPadding * 2
-                            height: optionsPopup.effectiveListHeight * optionsPopup.revealProgress
-                            clip: true
+                            readonly property string itemText: root.optionText(modelData)
+                            readonly property string itemValue: root.optionValue(modelData)
+                            readonly property bool itemEnabled: root.optionEnabled(modelData)
+                            readonly property bool selected: itemValue === root.visualSelectedValue
+                            readonly property bool highlighted: index === root.highlightedIndex
+                            readonly property string tooltipText: root.optionTooltip(modelData)
 
-                            StyledListView {
-                                id: menuList
+                            width: ListView.view.width
+                            height: root.itemHeight
 
-                                width: parent.width
-                                height: optionsPopup.effectiveListHeight
-                                clip: true
-                                boundsBehavior: Flickable.StopAtBounds
-                                model: root.options
-                                interactive: contentHeight > height
-                                currentIndex: root.highlightedIndex
-                                animateAppearance: false
-                                animateMovement: false
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: Appearance.rounding.small
+                                color: optionItem.selected && optionItem.itemEnabled
+                                       ? Appearance.colors.colPrimaryContainer : optionItem.highlighted
+                                         ? root.menuHoverColor : root.menuSurfaceColor
+                                opacity: optionItem.itemEnabled ? 1 : 0.5
 
-                                delegate: Item {
-                                    id: optionItem
-
-                                    required property var modelData
-                                    required property int index
-
-                                    readonly property string itemText: root.optionText(modelData)
-                                    readonly property string itemValue: root.optionValue(modelData)
-                                    readonly property bool itemEnabled: root.optionEnabled(modelData)
-                                    readonly property bool selected: itemValue === root.visualSelectedValue
-                                    readonly property bool highlighted: index === root.highlightedIndex
-                                    readonly property string tooltipText: root.optionTooltip(modelData)
-
-                                    width: ListView.view.width
-                                    height: root.itemHeight
-
-                                    Rectangle {
-                                        anchors.fill: parent
-                                        radius: Appearance.rounding.small
-                                        color: optionItem.selected && optionItem.itemEnabled ? Appearance.colors.colPrimaryContainer : optionItem.highlighted ? root.menuHoverColor : root.menuSurfaceColor
-                                        opacity: optionItem.itemEnabled ? 1 : 0.5
-
-                                        Behavior on color {
-                                            M3ColorAnim {
-                                                speed: M3Motion.fast
-                                            }
-                                        }
-                                    }
-
-                                    Item {
-                                        anchors.fill: parent
-                                        anchors.leftMargin: 12
-                                        anchors.rightMargin: 12 + Appearance.scrollBar.width + Appearance.scrollBar.margin
-
-                                        Item {
-                                            id: checkSlot
-
-                                            width: 22
-                                            height: parent.height
-                                            scale: optionItem.selected && optionItem.itemEnabled && root.showCheckmark ? 1 : 0
-                                            transformOrigin: Item.Left
-
-                                            Behavior on scale {
-                                                M3SpatialAnim {
-                                                    speed: M3Motion.normal
-                                                }
-                                            }
-
-                                            MaterialSymbol {
-                                                anchors.centerIn: parent
-                                                text: "check"
-                                                iconSize: 19
-                                                fill: 1
-                                                color: Appearance.colors.colOnPrimaryContainer
-                                                visible: root.showCheckmark
-                                                opacity: optionItem.selected && optionItem.itemEnabled ? 1 : 0
-                                                scale: optionItem.selected && optionItem.itemEnabled ? 1 : 0.6
-
-                                                Behavior on opacity {
-                                                    M3EffectsAnim {
-                                                        speed: M3Motion.fast
-                                                    }
-                                                }
-
-                                                Behavior on scale {
-                                                    M3SpatialAnim {
-                                                        speed: M3Motion.normal
-                                                    }
-                                                }
-                                            }
-                                        }
-
-                                        Loader {
-                                            id: optionLeadingLoader
-
-                                            x: optionItem.selected && root.showCheckmark ? 30 : 0
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            width: active ? root.leadingWidth : 0
-                                            height: active ? root.leadingWidth : 0
-                                            active: root.leadingDelegate !== null
-                                            sourceComponent: root.leadingDelegate
-                                            Behavior on x {
-                                                M3SpatialAnim {
-                                                    speed: M3Motion.fast
-                                                }
-                                            }
-                                            onLoaded: {
-                                                if (item && "optionData" in item)
-                                                    item.optionData = optionItem.modelData;
-                                            }
-                                        }
-
-                                        StyledText {
-                                            x: (optionItem.selected && root.showCheckmark ? 32 : 0) + (optionLeadingLoader.active ? root.leadingWidth + 10 : 0)
-                                            width: parent.width - x
-                                            height: parent.height
-                                            text: optionItem.itemText
-                                            color: optionItem.selected && optionItem.itemEnabled ? Appearance.colors.colOnPrimaryContainer : Appearance.colors.colOnLayer3
-                                            font.family: Fonts.ui
-                                            font.pixelSize: NexusStyle.font.bodyMedium
-                                            font.weight: optionItem.selected ? Font.Medium : Font.Normal
-                                            elide: Text.ElideRight
-                                            verticalAlignment: Text.AlignVCenter
-
-                                            Behavior on x {
-                                                M3SpatialAnim {
-                                                    speed: M3Motion.fast
-                                                }
-                                            }
-
-                                            Behavior on color {
-                                                M3ColorAnim {
-                                                    speed: M3Motion.fast
-                                                }
-                                            }
-                                        }
-                                    }
-
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        enabled: optionItem.itemEnabled
-                                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                                        onEntered: root.highlightedIndex = optionItem.index
-                                        onClicked: root.acceptOption(optionItem.modelData)
-                                    }
-
-                                    HoverHandler {
-                                        id: optionHover
-                                        cursorShape: root.forbiddenDisabledCursor && !optionItem.itemEnabled ? Qt.ForbiddenCursor : (optionItem.itemEnabled ? Qt.PointingHandCursor : Qt.ArrowCursor)
-                                        enabled: optionItem.tooltipText !== ""
-                                    }
-
-                                    PopupToolTip {
-                                        extraVisibleCondition: optionHover.hovered && optionItem.tooltipText !== ""
-                                        text: optionItem.tooltipText
+                                Behavior on color {
+                                    ColorAnimation {
+                                        duration: Appearance.animation.expressiveFastEffects.duration
+                                        easing.type: Appearance.animation.expressiveFastEffects.type
+                                        easing.bezierCurve:
+                                            Appearance.animation.expressiveFastEffects.bezierCurve
                                     }
                                 }
                             }
 
-                            StyledText {
-                                width: parent.width
-                                height: root.itemHeight
-                                anchors.left: parent.left
-                                anchors.right: parent.right
+                            Item {
+                                anchors.fill: parent
                                 anchors.leftMargin: 12
-                                anchors.rightMargin: 12
-                                visible: root.options.length === 0
-                                text: I18n.tr("No options available")
-                                color: Appearance.colors.colSubtext
-                                font.family: Fonts.ui
-                                font.pixelSize: NexusStyle.font.bodyMedium
-                                verticalAlignment: Text.AlignVCenter
-                                horizontalAlignment: Text.AlignLeft
-                                elide: Text.ElideRight
+                                anchors.rightMargin: 12 + Appearance.scrollBar.width
+                                                     + Appearance.scrollBar.margin
+
+                                Item {
+                                    id: checkSlot
+
+                                    width: 22
+                                    height: parent.height
+                                    scale: optionItem.selected && optionItem.itemEnabled
+                                           && root.showCheckmark ? 1 : 0
+                                    transformOrigin: Item.Left
+
+                                    Behavior on scale {
+                                        NumberAnimation {
+                                            duration: Appearance.animation.clickBounce.duration
+                                            easing.type: Appearance.animation.clickBounce.type
+                                            easing.bezierCurve: Appearance.animation.clickBounce.bezierCurve
+                                        }
+                                    }
+
+                                    MaterialSymbol {
+                                        anchors.centerIn: parent
+                                        text: "check"
+                                        iconSize: 19
+                                        fill: 1
+                                        color: Appearance.colors.colOnPrimaryContainer
+                                        visible: root.showCheckmark
+                                        opacity: optionItem.selected && optionItem.itemEnabled ? 1 : 0
+                                        scale: optionItem.selected && optionItem.itemEnabled ? 1 : 0.6
+
+                                        Behavior on opacity {
+                                            NumberAnimation {
+                                                duration: Appearance.animation.expressiveFastEffects.duration
+                                                easing.type: Appearance.animation.expressiveFastEffects.type
+                                                easing.bezierCurve:
+                                                    Appearance.animation.expressiveFastEffects.bezierCurve
+                                            }
+                                        }
+
+                                        Behavior on scale {
+                                            NumberAnimation {
+                                                duration: Appearance.animation.clickBounce.duration
+                                                easing.type: Appearance.animation.clickBounce.type
+                                                easing.bezierCurve:
+                                                    Appearance.animation.clickBounce.bezierCurve
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Loader {
+                                    id: optionLeadingLoader
+
+                                    x: optionItem.selected && root.showCheckmark ? 30 : 0
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: active ? root.leadingWidth : 0
+                                    height: active ? root.leadingWidth : 0
+                                    active: root.leadingDelegate !== null
+                                    sourceComponent: root.leadingDelegate
+                                    Behavior on x {
+                                        NumberAnimation {
+                                            duration: Appearance.animation.expressiveFastSpatial.duration
+                                            easing.type: Appearance.animation.expressiveFastSpatial.type
+                                            easing.bezierCurve:
+                                                Appearance.animation.expressiveFastSpatial.bezierCurve
+                                        }
+                                    }
+                                    onLoaded: {
+                                        if (item && "optionData" in item)
+                                            item.optionData = optionItem.modelData;
+                                    }
+                                }
+
+                                Text {
+                                    x: (optionItem.selected && root.showCheckmark ? 32 : 0) + (
+                                           optionLeadingLoader.active ? root.leadingWidth + 10 : 0)
+                                    width: parent.width - x
+                                    height: parent.height
+                                    text: optionItem.itemText
+                                    color: optionItem.selected && optionItem.itemEnabled
+                                           ? Appearance.colors.colOnPrimaryContainer :
+                                             Appearance.colors.colOnLayer3
+                                    font.family: Fonts.ui
+                                    font.pixelSize: NexusStyle.font.bodyMedium
+                                    font.weight: optionItem.selected ? Font.Medium : Font.Normal
+                                    elide: Text.ElideRight
+                                    verticalAlignment: Text.AlignVCenter
+
+                                    Behavior on x {
+                                        NumberAnimation {
+                                            duration: Appearance.animation.expressiveFastSpatial.duration
+                                            easing.type: Appearance.animation.expressiveFastSpatial.type
+                                            easing.bezierCurve:
+                                                Appearance.animation.expressiveFastSpatial.bezierCurve
+                                        }
+                                    }
+
+                                    Behavior on color {
+                                        ColorAnimation {
+                                            duration: Appearance.animation.expressiveFastEffects.duration
+                                            easing.type: Appearance.animation.expressiveFastEffects.type
+                                            easing.bezierCurve:
+                                                Appearance.animation.expressiveFastEffects.bezierCurve
+                                        }
+                                    }
+                                }
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                enabled: optionItem.itemEnabled
+                                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                onEntered: root.highlightedIndex = optionItem.index
+                                onClicked: root.acceptOption(optionItem.modelData)
+                            }
+
+                            HoverHandler {
+                                id: optionHover
+                                cursorShape: root.forbiddenDisabledCursor && !optionItem.itemEnabled
+                                             ? Qt.ForbiddenCursor : (optionItem.itemEnabled
+                                                                     ? Qt.PointingHandCursor : Qt.ArrowCursor)
+                                enabled: optionItem.tooltipText !== ""
+                            }
+
+                            StyledToolTip {
+                                extraVisibleCondition: optionHover.hovered && optionItem.tooltipText !== ""
+                                text: optionItem.tooltipText
                             }
                         }
+                    }
+
+                    Text {
+                        width: parent.width
+                        height: root.itemHeight
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 12
+                        visible: root.options.length === 0
+                        text: I18n.tr("No options available")
+                        color: Appearance.colors.colSubtext
+                        font.family: Fonts.ui
+                        font.pixelSize: NexusStyle.font.bodyMedium
+                        verticalAlignment: Text.AlignVCenter
+                        horizontalAlignment: Text.AlignLeft
+                        elide: Text.ElideRight
                     }
                 }
             }

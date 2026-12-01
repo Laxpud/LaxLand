@@ -57,7 +57,7 @@ Item {
                     anchors.right: parent.right
                     spacing: 4
 
-                    StyledText {
+                    Text {
                         Layout.fillWidth: true
                         Layout.leftMargin: 10
                         Layout.rightMargin: 10
@@ -82,7 +82,8 @@ Item {
 
                         ActionButton {
                             iconName: taskItem.modelData.done ? "remove_done" : "check"
-                            accessibleName: taskItem.modelData.done ? I18n.tr("Mark unfinished") : I18n.tr("Mark complete")
+                            accessibleName: taskItem.modelData.done ? I18n.tr("Mark unfinished") : I18n.tr(
+                                                                          "Mark complete")
                             onClicked: {
                                 if (taskItem.modelData.done)
                                     TodoService.markUnfinished(taskItem.modelData.originalIndex);
@@ -108,8 +109,10 @@ Item {
         opacity: root.taskList.length === 0 ? 1 : 0
 
         Behavior on opacity {
-            M3EffectsAnim {
-                speed: M3Motion.normal
+            NumberAnimation {
+                duration: Appearance.animation.expressiveDefaultSpatial.duration
+                easing.type: Appearance.animation.expressiveDefaultSpatial.type
+                easing.bezierCurve: Appearance.animation.expressiveDefaultSpatial.bezierCurve
             }
         }
 
@@ -124,7 +127,7 @@ Item {
                 color: Appearance.colors.colOutline
             }
 
-            StyledText {
+            Text {
                 Layout.alignment: Qt.AlignHCenter
                 text: root.emptyPlaceholderText
                 color: Appearance.colors.colOutline

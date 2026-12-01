@@ -114,8 +114,6 @@ WeatherInsightCard {
 
         Text {
             id: headerLabel
-            renderType: Fonts.renderType
-            font.hintingPreference: Fonts.hintingPreference
             width: Math.max(0, cardHeader.width - 32)
             height: cardHeader.height
             verticalAlignment: Text.AlignVCenter
@@ -147,8 +145,6 @@ WeatherInsightCard {
 
             Text {
                 id: valueNumber
-                renderType: Fonts.renderType
-                font.hintingPreference: Fonts.hintingPreference
                 anchors.left: parent.left
                 anchors.bottom: parent.bottom
                 text: root.animatedValueText()
@@ -161,8 +157,6 @@ WeatherInsightCard {
 
             Text {
                 id: valueUnit
-                renderType: Fonts.renderType
-                font.hintingPreference: Fonts.hintingPreference
                 anchors.left: valueNumber.right
                 anchors.leftMargin: 6
                 anchors.bottom: valueNumber.bottom
@@ -181,8 +175,6 @@ WeatherInsightCard {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: valueBlock.bottom
-        renderType: Fonts.renderType
-        font.hintingPreference: Fonts.hintingPreference
         anchors.leftMargin: 16
         anchors.rightMargin: 16
         anchors.topMargin: 8

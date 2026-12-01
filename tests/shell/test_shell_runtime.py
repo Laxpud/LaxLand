@@ -98,7 +98,7 @@ class ShellLauncherTests(unittest.TestCase):
             ("launcher", "spotlight", "toggle", []),
             ("session", "power-menu", "toggle", []),
             ("settings", "control-center", "toggle", [""]),
-            ("clipboard", "clipboard", "toggle", []),
+            ("clipboard", "spotlight", "openMode", ["clipboard"]),
             ("lock", "lock", "open", []),
             ("wallpaper-random", "wallpaper", "random", []),
             ("wallpaper-picker", "control-center", "toggle", ["wallpaper"]),
@@ -337,13 +337,13 @@ import qs.plugins.wallpaper
 
 ShellRoot {
     Component.onCompleted: {
-        ColorExtractionService.reloadColors();
+        ThemeService.reloadColors();
         FontService.refresh();
     }
     IpcHandler {
         target: "presentation-test"
         function palette(): string { return Appearance.m3colors.m3primary.toString(); }
-        function error(): string { return ColorExtractionService.paletteError; }
+        function error(): string { return ThemeService.paletteError; }
         function opacity(): string { return String(Appearance.backgroundOpacity); }
         function anchors(): string {
             const anchor = anchorFactory.createObject(scroll.contentItem);
@@ -383,17 +383,10 @@ ShellRoot {
             TemplateService.renderAll();
             return "OK";
         }
-        function enableTemplates(): string {
-            TemplateService.setTemplateEnabled(["kitty", "btop", "starship"], true);
-            return "OK";
-        }
-        function enabledTemplates(): string {
-            return JSON.stringify(TemplateService.enabledTemplateIds());
-        }
         function check(): string {
             const original = Appearance.m3colors.m3primary.toString();
             try {
-                ColorExtractionService.applyGeneratedColors('{"primary":"#abcdef","secondary":"bad color"}');
+                ThemeService.applyGeneratedColors('{"primary":"#abcdef","secondary":"bad color"}');
                 return "invalid palette accepted";
             } catch (error) {}
             if (Appearance.m3colors.m3primary.toString() !== original)
@@ -418,7 +411,7 @@ ShellRoot {
         FileThemeIcon { resolvedSources: [] }
         AccountProfileHeader {
             width: 600
-            wallpaperComponent: Component { Item {} }
+            wallpaperComponent: ProfileWallpaper {}
         }
         DockWindowCard { windowData: ({id: 1, title: "Test"}) }
 
@@ -622,23 +615,6 @@ ShellRoot {
         """P4 behavior: palette-modes hot reload renders app templates and runs
         their hooks — the wallpaper-switch path this phase replaced matugen
         with, verified against the real QML owners."""
-        # All templates (including builtin ones) stay disabled by default;
-        # wait for registry discovery, assert nothing auto-enabled or wrote,
-        # then opt in kitty/btop/starship to exercise the render queue.
-        deadline = time.monotonic() + presentation_budget(15)
-        while time.monotonic() < deadline and self.process.poll() is None:
-            state = json.loads(self.call("templateState").stdout)
-            if state["ready"]:
-                break
-            time.sleep(0.05)
-        else:
-            self.fail("TemplateService never became ready")
-        self.assertEqual(json.loads(self.call("enabledTemplates").stdout), [])
-        self.wait_for_queue_idle()
-        self.assertFalse((self.ctx.home / ".config/kitty/themes/nyxuri.conf").exists())
-        self.assertFalse((self.ctx.home / ".config/btop/themes/nyxuri.theme").exists())
-        self.assertEqual(self.call("enableTemplates").stdout.strip(), "OK")
-
         expected = self._template_outputs("first")
 
         def outputs_ready():

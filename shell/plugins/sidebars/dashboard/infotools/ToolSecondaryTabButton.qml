@@ -9,7 +9,11 @@ TabButton {
     required property string buttonText
     required property string buttonIcon
 
-    readonly property int tabMargin: NexusStyle.padding.extraSmall
+    readonly property int tabMargin: 3
+    readonly property color transparentSurface: Appearance.transparentize(
+                                                    Appearance.colors.colSurfaceContainer, 1)
+    readonly property color hoverSurface: Appearance.applyAlpha(Appearance.colors.colOnSurface, checked ? 0 :
+                                                                                                          0.05)
 
     implicitHeight: 48
     padding: 0
@@ -21,22 +25,22 @@ TabButton {
 
         anchors.fill: parent
         anchors.margins: root.tabMargin
-        radius: NexusStyle.rounding.large
-        color: "transparent"
+        radius: Appearance.rounding.normal
+        color: pointerArea.containsMouse ? root.hoverSurface : root.transparentSurface
 
-        StateLayer {
-            anchors.fill: parent
-            layerRadius: buttonBackground.radius
-            hovered: pointerArea.containsMouse && !root.checked
-            pressed: pointerArea.pressed
-            color: Appearance.m3colors.m3onSurface
+        Behavior on color {
+            ColorAnimation {
+                duration: Appearance.animation.expressiveDefaultEffects.duration
+                easing.type: Appearance.animation.expressiveDefaultEffects.type
+                easing.bezierCurve: Appearance.animation.expressiveDefaultEffects.bezierCurve
+            }
         }
 
         RippleEffect {
             id: rippleEffect
 
             anchors.fill: parent
-            color: Appearance.m3colors.m3onSurface
+            color: Appearance.colors.colOnSurface
             shapeRadius: buttonBackground.radius
         }
     }
@@ -53,13 +57,15 @@ TabButton {
             color: root.checked ? Appearance.colors.colPrimary : Appearance.colors.colOnLayer1
 
             Behavior on color {
-                M3ColorAnim {
-                    speed: M3Motion.normal
+                ColorAnimation {
+                    duration: Appearance.animation.expressiveDefaultEffects.duration
+                    easing.type: Appearance.animation.expressiveDefaultEffects.type
+                    easing.bezierCurve: Appearance.animation.expressiveDefaultEffects.bezierCurve
                 }
             }
         }
 
-        StyledText {
+        Text {
             anchors.verticalCenter: parent.verticalCenter
             text: root.buttonText
             color: root.checked ? Appearance.colors.colPrimary : Appearance.colors.colOnLayer1
@@ -67,8 +73,10 @@ TabButton {
             font.pixelSize: NexusStyle.font.bodySmall
 
             Behavior on color {
-                M3ColorAnim {
-                    speed: M3Motion.normal
+                ColorAnimation {
+                    duration: Appearance.animation.expressiveDefaultEffects.duration
+                    easing.type: Appearance.animation.expressiveDefaultEffects.type
+                    easing.bezierCurve: Appearance.animation.expressiveDefaultEffects.bezierCurve
                 }
             }
         }

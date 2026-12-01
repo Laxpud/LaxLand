@@ -15,12 +15,9 @@ Item {
     function rebuild() {
         if (!active || ActionGateway.externalDragActive)
             return;
-        root.results = LocalSearch.appResults(ApplicationService.launcherApplications, query, {
-            order: root.order,
-            history: SpotlightAppUsage.records,
-            now: Date.now(),
-            limit: root.limit
-        });
+        root.results = LocalSearch.appResults(ApplicationService.launcherApplications, query,
+                                              {order: root.order, history: SpotlightAppUsage.records,
+                                               now: Date.now(), limit: root.limit});
     }
 
     function execute(index) {

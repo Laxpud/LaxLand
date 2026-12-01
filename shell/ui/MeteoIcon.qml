@@ -68,8 +68,6 @@ Item {
     Text {
         anchors.centerIn: parent
         text: root.iconSymbol
-        renderType: Fonts.renderType === Text.CurveRendering ? Text.CurveRendering : Text.NativeRendering
-        font.hintingPreference: Font.PreferNoHinting
         font.family: Fonts.materialSymbolsOutlined
         font.pixelSize: Math.max(1, Math.round(Math.min(root.width, root.height) * 0.85))
         color: root.color

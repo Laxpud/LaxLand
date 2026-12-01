@@ -35,9 +35,7 @@ Rectangle {
                 color: root.fgColor
             }
 
-            Item {
-                Layout.fillWidth: true
-            }
+            Item { Layout.fillWidth: true }
 
             MaterialSymbol {
                 id: symbol

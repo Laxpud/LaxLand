@@ -61,7 +61,8 @@ Singleton {
 
     function extract(artUrl, fallback) {
         const nextUrl = String(artUrl || "").trim();
-        const nextFallback = (fallback !== undefined && fallback !== null && Qt.color(fallback).valid) ? fallback : Appearance.colors.colPrimary;
+        const nextFallback = (fallback !== undefined && fallback !== null && Qt.color(fallback).valid)
+              ? fallback : Appearance.colors.colPrimary;
 
         // Empty artUrl means "no cover" — restore the theme default right away
         // rather than leaving the previous track's accent on screen.
@@ -136,7 +137,8 @@ Singleton {
         onTriggered: {
             if (resolveProcess.running)
                 resolveProcess.running = false;
-            resolveProcess.command = ["python3", Paths.mediaScriptsDir + "/fetch_cover.py", root._pendingArtUrl];
+            resolveProcess.command = ["python3", Paths.mediaScriptsDir + "/fetch_cover.py",
+                                      root._pendingArtUrl];
             resolveProcess.running = true;
         }
     }

@@ -11,13 +11,11 @@
 // explicit value overrides exactly one thing. Key renames ride the
 // configVersion chain (ConfigMigrations).
 
-var WIDGET_STYLES = ["capsule", "fused", "flat"];
+var WIDGET_STYLES = ["fused", "separate", "flat"];
 var CAPSULE_RADII = ["pill", "rounded", "px"];
 var GROUP_COLORS = ["primaryContainer", "secondaryContainer", "tertiaryContainer", "surfaceContainerLowest", "surfaceContainerLow", "surfaceContainer", "surfaceContainerHigh", "surfaceContainerHighest", "layer1", "layer0", "transparent"];
 var LENGTH_MODES = ["full", "fit"];
-var SHELL_MODES = ["standard", "floating", "framed"];
-var SCROLL_ACTIONS = ["brightness", "volume", "workspace", "content", "none"];
-var CLICK_ACTIONS = ["none", "controlCenter", "dashboard", "launcher", "settings", "overview", "command"];
+var SCROLL_ACTIONS = ["brightness", "volume", "workspace", "none"];
 
 // Defaults table. Types are the storage truth: -1/"default" sentinels mean
 // "follow the derived baseline", 1.0 scales are multipliers, colors are role
@@ -35,13 +33,6 @@ var DEFAULTS = {
     capsuleRadius: "pill",
     widgetRadius: -1,
     groupColor: "layer1",
-    // Bar morphology & frame/corner/shadow axes
-    shellMode: "floating",
-    frameThickness: 8,
-    frameRadius: 12,
-    outerCorners: true,
-    shadowEnabled: false,
-    shadowOpacity: 0.45,
     // Geometry & margins (edgeMargin 0 = edge-flush, > 0 = floating;
     // sideMargin -1 = Auto -> gapsOut on floating backplate, 0 otherwise).
     barThickness: 36,
@@ -60,12 +51,9 @@ var DEFAULTS = {
     // Shape axes.
     squareCorners: false,
     radius: -1,
-    // Content scaling & typography (multiplier over NexusStyle type scale / icon baseline;
-    // empty fontFamily and -1 fontWeight inherit global Fonts.ui / Fonts.uiWeight).
+    // Content scaling (multiplier over the NexusStyle type scale / icon baseline).
     fontScale: 1.0,
     iconScale: 1.0,
-    fontFamily: "",
-    fontWeight: -1,
     // Bar overall opacity, blur, and surface (the bar's own background shell).
     barOpacity: 0.97,
     blurEnabled: false,
@@ -84,26 +72,14 @@ var DEFAULTS = {
     widgetOutlineColor: "outline",
     widgetOutlineOpacity: 1.0,
     widgetOutlineThickness: 1,
-    hoverHighlight: true,
     // Edge scroll actions & hints.
     leftScrollAction: "brightness",
     rightScrollAction: "volume",
     showScrollHints: true,
-    reverseScroll: false,
-    scrollWrap: true,
-    // Empty-bar mouse button actions (D4i).
-    middleClickAction: "none",
-    middleClickCommand: [],
-    rightClickAction: "none",
-    rightClickCommand: [],
     // D4d behavior axes (bar-config.md D4d).
-    nonExclusive: false,
     autoHideDelay: 0,
-    autoShowDelay: 0,
     autoHideStrict: false,
     hideOnFullscreen: false,
-    hideOnOverview: false,
-    bleedInset: false,
     clickThrough: false,
     hoverPopouts: true,
     hoverPopoutDelay: 150,
@@ -118,32 +94,25 @@ var DEFAULTS = {
     leftOverflowMode: "auto",
     middleOverflowMode: "auto",
     rightOverflowMode: "auto"
+    // NOTE (registered boundary): the dux shadow axes (intensity/opacity/
+    // color/direction) are D5 window-growth material — they ride a window
+    // larger than the bar and clip against the screen edge today.
 };
 
 // Axis keys that are NOT style/geometry (behavior or screen routing).
 var BEHAVIOR_KEYS = [
     "position",
     "autoHide",
-    "nonExclusive",
     "autoHideDelay",
-    "autoShowDelay",
     "autoHideStrict",
     "autoHideSmart",
     "pushWindows",
     "superReveal",
     "peekOnWorkspaceSwitch",
     "hideOnFullscreen",
-    "hideOnOverview",
-    "bleedInset",
     "clickThrough",
     "hoverPopouts",
     "hoverPopoutDelay",
-    "reverseScroll",
-    "scrollWrap",
-    "middleClickAction",
-    "middleClickCommand",
-    "rightClickAction",
-    "rightClickCommand",
     "leftOverflowMode",
     "middleOverflowMode",
     "rightOverflowMode",
@@ -170,60 +139,34 @@ function isAuto(value) {
 function deriveStyle(axes, gapsOut) {
     const a = axes || DEFAULTS;
     const gap = gapsOut !== undefined ? gapsOut : 5;
-    const rawMargin = typeof a.edgeMargin === "number" ? a.edgeMargin : DEFAULTS.edgeMargin;
+    const edgeMargin = typeof a.edgeMargin === "number" ? a.edgeMargin : DEFAULTS.edgeMargin;
     const backplate = typeof a.backplate === "boolean" ? a.backplate : DEFAULTS.backplate;
     const lanePill = typeof a.lanePill === "boolean" ? a.lanePill : DEFAULTS.lanePill;
     const tint = typeof a.tint === "boolean" ? a.tint : DEFAULTS.tint;
-    const rawWidgetStyle = a.widgetStyle === "separate" ? "capsule" : a.widgetStyle;
-    const widgetStyle = WIDGET_STYLES.indexOf(rawWidgetStyle) !== -1 ? rawWidgetStyle : DEFAULTS.widgetStyle;
+    const widgetStyle = WIDGET_STYLES.indexOf(a.widgetStyle) !== -1 ? a.widgetStyle : DEFAULTS.widgetStyle;
     const capsuleRadius = CAPSULE_RADII.indexOf(a.capsuleRadius) !== -1 ? a.capsuleRadius : DEFAULTS.capsuleRadius;
     const groupColor = typeof a.groupColor === "string" && a.groupColor !== "" ? a.groupColor : DEFAULTS.groupColor;
     const squareCorners = a.squareCorners === true;
-    let shellMode;
-    if (a.shellMode === "framed")
-        shellMode = "framed";
-    else if (a.shellMode === "standard")
-        shellMode = "standard";
-    else if (a.shellMode === "floating")
-        shellMode = "floating";
-    else
-        shellMode = rawMargin > 0 ? "floating" : "standard";
-    const isFramed = shellMode === "framed";
-    const isStandard = shellMode === "standard";
-    const outerCorners = a.outerCorners !== false;
-    const shadowEnabled = a.shadowEnabled === true;
-    const isFloating = shellMode === "floating" && (a.shellMode === "floating" || rawMargin > 0);
-    const edgeMargin = (isFramed || isStandard) ? 0 : (rawMargin > 0 ? rawMargin : 8);
+    const isFloating = edgeMargin > 0;
     const isEdgeFlush = !isFloating;
-    const isLaneHug = !isFramed && lanePill && !backplate && isEdgeFlush;
-    const isCapsule = widgetStyle === "capsule";
-    const isFused = widgetStyle === "fused";
-    const isSeparated = isCapsule;
+    const isLaneHug = lanePill && !backplate && isEdgeFlush;
+    const isSeparated = widgetStyle === "separate";
     const isFlat = widgetStyle === "flat";
     const isTransparent = groupColor === "transparent";
-    const isSegmented = isFused && a.widgetOutlineEnabled === true && !isTransparent && !tint;
-    const hoverHighlight = a.hoverHighlight !== false;
+    const isSegmented = widgetStyle === "fused" && a.widgetOutlineEnabled === true && !isTransparent && !tint;
     return {
-        shellMode: shellMode,
-        isFramed: isFramed,
-        isStandard: isStandard,
-        outerCorners: outerCorners,
-        shadowEnabled: shadowEnabled,
-        backplate: isFramed ? true : backplate,
-        lanePill: isFramed ? false : lanePill,
+        backplate: backplate,
+        lanePill: lanePill,
         tint: tint,
         widgetStyle: widgetStyle,
         capsuleRadius: capsuleRadius,
         groupColor: groupColor,
         squareCorners: squareCorners,
-        hoverHighlight: hoverHighlight,
         edgeMargin: edgeMargin,
         gapsOut: gap,
         isFloating: isFloating,
         isEdgeFlush: isEdgeFlush,
         isLaneHug: isLaneHug,
-        isCapsule: isCapsule,
-        isFused: isFused,
         isSeparated: isSeparated,
         isFlat: isFlat,
         isTransparent: isTransparent,
@@ -248,14 +191,12 @@ function resolvedSideMargin(axes, style, gapsOut) {
 
 // Widget-to-widget spacing inside a lane.
 function spacingBaseline(style) {
-    if (style.isFlat && style.isTransparent)
+    if (style.isTransparent)
         return style.vertical ? -4 : -7;
-    if (style.isCapsule)
-        return 6;
     if (style.isSegmented)
         return style.squareCorners ? 3 : (style.vertical ? -2 : -1);
     if (style.lanePill)
-        return 4;
+        return 3;
     if (style.squareCorners)
         return 4;
     return 2;
@@ -272,13 +213,11 @@ function innerPaddingBaseline(style) {
     return 8;
 }
 
-// Capsule internal horizontal padding.
+// Group capsule padding.
 function widgetPaddingBaseline(style, paintMaterialPill) {
-    if (style && style.lanePill && paintMaterialPill === false)
+    if (style.tint && !paintMaterialPill)
         return 0;
-    if (style && style.isFlat)
-        return 4;
-    return 6;
+    return 5;
 }
 
 function resolvedSpacing(axes, style) {

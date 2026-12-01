@@ -1,66 +1,67 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.commons
-import qs.commons.i18n
 import qs.ui
+import qs.commons.i18n
 
-// Detail page scaffold (Caelestia Nexus PageBase on M3Tokens): single canonical
-// header aligned 100% with the centered content column (capped at 800dp),
-// tonal circular back button on subpages, and a scrollable content column.
+// Detail page scaffold (Caelestia Nexus PageBase): big title, optional
+// subpage back arrow, one scrolling column of content capped at
+// `maxContentWidth`. Pages declare a single content child (the default
+// property) — typically a ColumnLayout anchored to cappedWidth. The back
+// arrow emits backRequested; navigation state stays with the host (T3 M2).
 ColumnLayout {
     id: root
 
     required property string title
     property bool isSubPage: false
-    property bool showCompactBack: false
-    property real maxContentWidth: M3Tokens.dp(800)
+    property real maxContentWidth: NexusStyle.maxContentWidth
     readonly property int cappedWidth: Math.min(maxContentWidth, width)
     readonly property alias flickable: flick
+
+    // Pages built on this scaffold render their own big title — the hosting
+    // window suppresses its interim route-title shim (old pre-M3 pages have
+    // no title of their own and keep the shim).
     readonly property bool rendersPageTitle: root.title.length > 0
 
     default property Item contentChild
 
     signal backRequested
-    signal compactBackRequested
 
-    spacing: M3Tokens.spacing.large
+    spacing: NexusStyle.spacing.extraLargeIncreased
 
+    // Block clicks from reaching the flickable's top margin so the title
+    // area settles focus out of text fields instead of scrolling.
     MouseArea {
         z: 1
         visible: root.isSubPage || root.title.length > 0
-        Layout.fillWidth: true
-        implicitHeight: visible ? header.implicitHeight : 0
+        implicitWidth: header.implicitWidth
+        implicitHeight: header.implicitHeight - Layout.bottomMargin
+        Layout.bottomMargin: -flick.topMargin
 
         onClicked: root.forceActiveFocus()
 
         RowLayout {
             id: header
 
-            width: Math.min(root.width, root.maxContentWidth)
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: M3Tokens.padding.medium
+            spacing: NexusStyle.padding.medium
 
-            M3IconButton {
-                visible: root.isSubPage || root.showCompactBack
-                Layout.preferredWidth: visible ? implicitWidth : 0
-                size: "s"
+            IconButton {
+                visible: root.isSubPage
+                Layout.preferredWidth: root.isSubPage ? implicitWidth : 0
                 variant: "tonal"
-                icon: "arrow_back"
+                iconName: "arrow_back"
+                iconSize: NexusStyle.icon.medium
                 accessibleName: I18n.tr("Go back")
-                onClicked: {
-                    if (root.isSubPage)
-                        root.backRequested();
-                    else
-                        root.compactBackRequested();
-                }
+                showTooltip: false
+                onClicked: root.backRequested()
             }
 
             StyledText {
                 Layout.fillWidth: true
                 text: root.title
-                color: M3Tokens.color.m3onSurface
-                font.pixelSize: M3Tokens.scaledSize(M3Tokens.type.baseline.titleLarge.size)
-                font.weight: M3Tokens.type.emphasized.titleLarge.weight
+                color: Appearance.m3colors.m3onSurface
+                font.pixelSize: NexusStyle.font.titleLarge
+                font.weight: NexusStyle.font.titleWeight
                 elide: Text.ElideRight
             }
         }
@@ -71,8 +72,9 @@ ColumnLayout {
 
         Layout.fillWidth: true
         Layout.fillHeight: true
-        topMargin: M3Tokens.padding.extraSmall
-        bottomMargin: M3Tokens.padding.large
+        Layout.topMargin: -topMargin
+        topMargin: NexusStyle.padding.medium
+        bottomMargin: NexusStyle.padding.large
 
         contentHeight: root.contentChild ? root.contentChild.implicitHeight : 0
         contentItem.children: root.contentChild ? [root.contentChild] : []

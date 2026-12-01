@@ -28,7 +28,11 @@ Slider {
     property color dotColorHighlighted: Appearance.colors.colOnPrimary
     property real unsharpenRadius: 2
     property real trackWidth: configuration
-    property real trackRadius: trackWidth >= MaterialSplitSlider.Configuration.XL ? 21 : trackWidth >= MaterialSplitSlider.Configuration.L ? 12 : trackWidth >= MaterialSplitSlider.Configuration.M ? 9 : trackWidth >= MaterialSplitSlider.Configuration.S ? 6 : height / 2
+    property real trackRadius: trackWidth >= MaterialSplitSlider.Configuration.XL ? 21
+        : trackWidth >= MaterialSplitSlider.Configuration.L ? 12
+        : trackWidth >= MaterialSplitSlider.Configuration.M ? 9
+        : trackWidth >= MaterialSplitSlider.Configuration.S ? 6
+        : height / 2
     property real handleHeight: configuration === MaterialSplitSlider.Configuration.Wavy ? 24 : Math.max(33, trackWidth + 9)
     property real handleWidth: pressed ? handlePressedWidth : handleDefaultWidth
     property real handleMargins: 4
@@ -60,9 +64,11 @@ Slider {
     }
 
     Behavior on handleMargins {
-        M3SpatialAnim {
-            speed: M3Motion.fast
+        NumberAnimation {
             alwaysRunToEnd: true
+            duration: root.fastAnimation.duration
+            easing.type: root.fastAnimation.type
+            easing.bezierCurve: root.fastAnimation.bezierCurve
         }
     }
 
@@ -78,8 +84,10 @@ Slider {
         color: normalizedValue > root.visualPosition ? root.dotColor : root.dotColorHighlighted
 
         Behavior on color {
-            M3ColorAnim {
-                speed: M3Motion.fast
+            ColorAnimation {
+                duration: root.fastAnimation.duration
+                easing.type: root.fastAnimation.type
+                easing.bezierCurve: root.fastAnimation.bezierCurve
             }
         }
     }
@@ -215,13 +223,15 @@ Slider {
         color: root.handleColor
 
         Behavior on implicitWidth {
-            M3SpatialAnim {
-                speed: M3Motion.fast
+            NumberAnimation {
                 alwaysRunToEnd: true
+                duration: root.fastAnimation.duration
+                easing.type: root.fastAnimation.type
+                easing.bezierCurve: root.fastAnimation.bezierCurve
             }
         }
 
-        PopupToolTip {
+        StyledToolTip {
             extraVisibleCondition: root.showTooltipOnHover ? root.hovered : root.pressed
             text: root.tooltipContent
             font.family: Fonts.numeric

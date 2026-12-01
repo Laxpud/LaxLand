@@ -73,7 +73,7 @@ Item {
                 spacing: 12
                 RowLayout {
                     Layout.fillWidth: true
-                    StyledText {
+                    Text {
                         Layout.fillWidth: true
                         text: I18n.tr("Wallpaper palette")
                         font.family: Fonts.ui
@@ -97,7 +97,8 @@ Item {
                     Item {
                         id: editorFrame
                         Layout.fillWidth: !paletteBody.expanded
-                        Layout.preferredWidth: paletteBody.expanded ? Math.min(560, paletteBody.width * 0.4) : 434
+                        Layout.preferredWidth: paletteBody.expanded ? Math.min(560, paletteBody.width * 0.4) :
+                                                                      434
                         Layout.fillHeight: true
 
                         // Keep the compact editor's proportions, including its
@@ -147,7 +148,7 @@ Item {
                         }
                     }
                 }
-                StyledText {
+                Text {
                     Layout.fillWidth: true
                     visible: WallpaperPaletteSession.error !== ""
                     text: WallpaperPaletteSession.error

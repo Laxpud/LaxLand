@@ -6,21 +6,23 @@ import qs.services
 import qs.ui
 import qs.commons.i18n
 import "../../services/BarDefaults.js" as BarDefaults
+import "../../services/BarStylePresets.js" as BarStylePresets
 import "../../services/DensityPresets.js" as DensityPresets
-import "BarColorHelper.js" as BarColorHelper
 
-// Appearance tab for Bar settings: orthogonally organized into four clean
-// sections without preset walls, behavior toggles, or hot-corner leakage.
+// Appearance tab of the Bar page (D4f):
+//   Appearance starter presets -> Layout (with Advanced fine-tuning) ->
+//   Structure (atomic style axes) -> Surface & Widget material -> Behavior.
 ColumnLayout {
     id: root
 
+    readonly property bool horizontalBar: PersonalizationConfig.barPosition === "top" || PersonalizationConfig.barPosition === "bottom"
+    readonly property var detectedScreens: Quickshell.screens
     readonly property var axes: PersonalizationConfig.barAxes
-    readonly property bool isHorizontal: root.axes.position === "top" || root.axes.position === "bottom"
-    readonly property bool isFloating: root.axes.shellMode === "floating"
-    readonly property bool isStandard: root.axes.shellMode === "standard"
-    readonly property bool isFramed: root.axes.shellMode === "framed"
-    readonly property bool hasBarCanvas: root.axes.backplate || root.axes.lanePill
+    readonly property bool axesModified: PersonalizationConfig.barAxesModified(root.axes)
+    readonly property string activePreset: BarStylePresets.currentPreset(root.axes)
+    readonly property bool layoutAdvancedModified: root.axes.sideMargin !== BarDefaults.DEFAULTS.sideMargin || root.axes.sideMarginPercent !== BarDefaults.DEFAULTS.sideMarginPercent || root.axes.spacing !== BarDefaults.DEFAULTS.spacing || root.axes.innerPadding !== BarDefaults.DEFAULTS.innerPadding || root.axes.widgetPadding !== BarDefaults.DEFAULTS.widgetPadding || Math.abs(root.axes.fontScale - BarDefaults.DEFAULTS.fontScale) > 0.001 || Math.abs(root.axes.iconScale - BarDefaults.DEFAULTS.iconScale) > 0.001
 
+    readonly property string densityLevel: DensityPresets.currentLevel("bar", root.axes)
     readonly property var densityOptions: [
         {
             "value": "spacious",
@@ -37,25 +39,39 @@ ColumnLayout {
         {
             "value": "dense",
             "label": I18n.tr("Dense")
-        },
-        {
-            "value": "mini",
-            "label": I18n.tr("Mini")
         }
     ]
 
-    readonly property var shellModeOptions: [
+    readonly property var stylePresetChoices: [
         {
-            "value": "standard",
-            "label": I18n.tr("Standard (edge-flush)")
+            key: "hug",
+            label: I18n.tr("Hug"),
+            preview: "hug"
         },
         {
-            "value": "floating",
-            "label": I18n.tr("Floating (inset from edge)")
+            key: "floating",
+            label: I18n.tr("Floating"),
+            preview: "floating"
         },
         {
-            "value": "framed",
-            "label": I18n.tr("Framed (screen border)")
+            key: "islands",
+            label: I18n.tr("Islands"),
+            preview: "islands"
+        },
+        {
+            key: "material",
+            label: I18n.tr("Material"),
+            preview: "material"
+        },
+        {
+            key: "materialHug",
+            label: I18n.tr("Material hug"),
+            preview: "materialHug"
+        },
+        {
+            key: "panel",
+            label: I18n.tr("Panel"),
+            preview: "panel"
         }
     ]
 
@@ -112,77 +128,23 @@ ColumnLayout {
             "label": I18n.tr("Secondary container")
         },
         {
-            "value": "tertiaryContainer",
-            "label": I18n.tr("Tertiary container")
-        },
-        {
-            "value": "transparent",
-            "label": I18n.tr("Transparent")
-        },
-        {
             "value": "custom",
-            "label": I18n.tr("Custom hex")
+            "label": I18n.tr("Custom")
         }
     ]
-
-    readonly property var groupColorPickerOptions: PersonalizationConfig.barGroupColorOptions.concat([
-        {
-            "value": "custom",
-            "label": I18n.tr("Custom hex")
-        }
-    ])
 
     readonly property var widgetTextColorOptions: [
         {
             "value": "default",
-            "label": I18n.tr("Auto contrast")
+            "label": I18n.tr("Default")
         },
         {
             "value": "onSurface",
-            "label": I18n.tr("Foreground")
+            "label": I18n.tr("On surface")
         },
         {
-            "value": "onSurfaceVariant",
-            "label": I18n.tr("Muted foreground")
-        },
-        {
-            "value": "primary",
-            "label": I18n.tr("Primary accent")
-        },
-        {
-            "value": "secondary",
-            "label": I18n.tr("Secondary")
-        },
-        {
-            "value": "tertiary",
-            "label": I18n.tr("Tertiary")
-        },
-        {
-            "value": "onPrimaryContainer",
-            "label": I18n.tr("Primary ink")
-        },
-        {
-            "value": "onSecondaryContainer",
-            "label": I18n.tr("Secondary ink")
-        },
-        {
-            "value": "onTertiaryContainer",
-            "label": I18n.tr("Tertiary ink")
-        },
-        {
-            "value": "custom",
-            "label": I18n.tr("Custom hex")
-        }
-    ]
-
-    readonly property var outlineColorOptions: [
-        {
-            "value": "outlineVariant",
-            "label": I18n.tr("Outline variant")
-        },
-        {
-            "value": "outline",
-            "label": I18n.tr("Outline")
+            "value": "onLayer0",
+            "label": I18n.tr("On background")
         },
         {
             "value": "primary",
@@ -193,676 +155,847 @@ ColumnLayout {
             "label": I18n.tr("Secondary")
         },
         {
-            "value": "tertiary",
-            "label": I18n.tr("Tertiary")
+            "value": "onImage",
+            "label": I18n.tr("Light")
         },
         {
             "value": "custom",
-            "label": I18n.tr("Custom hex")
+            "label": I18n.tr("Custom")
         }
     ]
 
-    readonly property var barFontOptions: [
+    readonly property var scrollActionOptions: [
         {
-            "value": "",
-            "label": I18n.tr("Shell UI font")
-        }
-    ].concat(FontService.fontOptions || [])
-
-    readonly property var barFontWeightOptions: [
-        {
-            "value": -1,
-            "label": I18n.tr("Shell default")
+            "value": "brightness",
+            "label": I18n.tr("Brightness")
         },
         {
-            "value": 300,
-            "label": I18n.tr("Light (300)")
+            "value": "volume",
+            "label": I18n.tr("Volume")
         },
         {
-            "value": 400,
-            "label": I18n.tr("Regular (400)")
+            "value": "workspace",
+            "label": I18n.tr("Switch workspace")
         },
         {
-            "value": 500,
-            "label": I18n.tr("Medium (500)")
-        },
-        {
-            "value": 600,
-            "label": I18n.tr("Semibold (600)")
-        },
-        {
-            "value": 700,
-            "label": I18n.tr("Bold (700)")
+            "value": "none",
+            "label": I18n.tr("None")
         }
     ]
 
     readonly property var lengthModeOptions: [
         {
             "value": "full",
-            "label": I18n.tr("Full span")
+            "label": I18n.tr("Full")
         },
         {
             "value": "fit",
-            "label": I18n.tr("Fit content")
+            "label": I18n.tr("Fit contents")
         }
     ]
 
+    readonly property var groupColorPickerOptions: PersonalizationConfig.barGroupColorOptions.concat([
+        {
+            "value": "custom",
+            "label": I18n.tr("Custom")
+        }
+    ])
+
+    readonly property bool hasBarSurface: PersonalizationConfig.barBackplate || PersonalizationConfig.barLanePill
+    readonly property bool followThemeSurfaceOpacity: (root.axes.surfaceTransparency ?? -1) < 0
+
     function selectColorValue(raw): string {
-        return BarColorHelper.selectValue(raw, "default");
+        return BarDefaults.isCustomColor(String(raw || "")) ? "custom" : String(raw || "default");
     }
 
     function sentinelLabel(value): string {
-        return BarDefaults.isAuto(value) ? I18n.tr("Auto") : Math.round(Number(value)) + " px";
+        return value < 0 ? I18n.tr("Auto") : Math.round(value) + " px";
     }
 
-    spacing: M3Tokens.dp(2)
+    // D4h three-state autohide: "off" | "on" | "smart" over the two storage
+    // keys (autoHide + autoHideSmart). The segmented picker writes both.
+    readonly property string autoHideMode: root.axes.autoHideSmart ? "smart" : (root.axes.autoHide ? "on" : "off")
 
-    // ---- 1. Form & Position ----
+    function toggleBarScreen(screenName, on) {
+        const allNames = root.detectedScreens.map(screen => screen?.name ?? "").filter(name => name.length > 0);
+        let list = PersonalizationConfig.barScreenList.length === 0 ? allNames.slice() : PersonalizationConfig.barScreenList.slice();
+        if (on) {
+            if (!list.includes(screenName))
+                list.push(screenName);
+        } else {
+            list = list.filter(name => name !== screenName);
+        }
+        PersonalizationConfig.setBarScreenList(list.length === allNames.length ? [] : list);
+    }
+
+    spacing: NexusStyle.padding.extraSmall / 2
+
+    // 1. Starter presets (write-only axis recipes, highlight on exact match)
     PreferenceHeader {
         first: true
-        text: I18n.tr("Form & position")
+        text: I18n.tr("Appearance")
+        showReset: root.axesModified
+        resetText: I18n.tr("Reset bar appearance")
+        onResetRequested: PersonalizationConfig.resetBarAxes()
+    }
+
+    PreferenceGroup {
+        PreferenceVisualPicker {
+            previewMode: "barStyle"
+            choices: root.stylePresetChoices
+            selectedKey: root.activePreset
+            onSelected: key => PersonalizationConfig.applyBarStylePreset(key)
+        }
+    }
+
+    // 2. Layout
+    PreferenceHeader {
+        text: I18n.tr("Layout")
     }
 
     PreferenceGroup {
         PreferenceVisualPicker {
             id: edgePicker
+
             previewMode: "edge"
             choices: root.edgeChoices
-            selectedKey: root.axes.position
+            selectedKey: PersonalizationConfig.barPosition
             onSelected: key => PersonalizationConfig.setBarPosition(key)
 
             SettingsSearchAnchor {
+                id: searchAnchorPosition
+
                 target: edgePicker
                 anchorId: "bar.appearance.position"
             }
         }
 
-        PreferenceSelect {
-            label: I18n.tr("Shell mode")
-            subtext: I18n.tr("Standard sits on the screen edge, Floating detaches with margins, Framed wraps all 4 screen edges")
-            model: root.shellModeOptions
-            currentValue: root.axes.shellMode
-            inputRegionService: PopupInputRegionService
-            modified: root.axes.shellMode !== BarDefaults.DEFAULTS.shellMode
-            onSelected: value => PersonalizationConfig.setBarShellMode(String(value))
-            onResetRequested: PersonalizationConfig.setBarShellMode(BarDefaults.DEFAULTS.shellMode)
-        }
-
         PreferenceSlider {
-            visible: root.isFloating
-            label: I18n.tr("Screen edge gap")
-            from: 1
+            label: I18n.tr("Screen edge margin")
+            value: PersonalizationConfig.barEdgeMargin
+            valueLabel: Math.round(PersonalizationConfig.barEdgeMargin) + " px"
+            from: 0
             to: 48
             stepSize: 1
-            value: Math.max(1, root.axes.edgeMargin)
-            valueLabel: root.axes.edgeMargin + " px"
-            modified: root.axes.edgeMargin !== BarDefaults.DEFAULTS.edgeMargin
+            modified: PersonalizationConfig.barEdgeMargin !== BarDefaults.DEFAULTS.edgeMargin
             onMoved: value => PersonalizationConfig.setBarEdgeMargin(Math.round(value))
             onResetRequested: PersonalizationConfig.setBarEdgeMargin(BarDefaults.DEFAULTS.edgeMargin)
         }
 
         PreferenceSlider {
-            visible: root.isFloating
-            label: I18n.tr("End margin")
+            label: I18n.tr("Window edge margin")
+            value: PersonalizationConfig.barInnerMargin
+            valueLabel: Math.round(PersonalizationConfig.barInnerMargin) + " px"
+            from: 0
+            to: 48
+            stepSize: 1
+            modified: PersonalizationConfig.barInnerMargin !== BarDefaults.DEFAULTS.innerMargin
+            onMoved: value => PersonalizationConfig.setBarInnerMargin(Math.round(value))
+            onResetRequested: PersonalizationConfig.setBarInnerMargin(BarDefaults.DEFAULTS.innerMargin)
+        }
+
+        PreferenceSlider {
+            visible: root.horizontalBar
+            label: I18n.tr("Bar thickness")
+            value: PersonalizationConfig.barThickness
+            valueLabel: Math.round(PersonalizationConfig.barThickness) + " px"
+            from: 28
+            to: 56
+            stepSize: 2
+            modified: PersonalizationConfig.barThickness !== BarDefaults.DEFAULTS.barThickness
+            onMoved: value => PersonalizationConfig.setBarThickness(Math.round(value))
+            onResetRequested: PersonalizationConfig.setBarThickness(BarDefaults.DEFAULTS.barThickness)
+        }
+
+        PreferenceSlider {
+            visible: !root.horizontalBar
+            label: I18n.tr("Vertical bar thickness")
+            value: PersonalizationConfig.barVerticalThickness
+            valueLabel: Math.round(PersonalizationConfig.barVerticalThickness) + " px"
+            from: 28
+            to: 64
+            stepSize: 2
+            modified: PersonalizationConfig.barVerticalThickness !== BarDefaults.DEFAULTS.verticalThickness
+            onMoved: value => PersonalizationConfig.setBarVerticalThickness(Math.round(value))
+            onResetRequested: PersonalizationConfig.setBarVerticalThickness(BarDefaults.DEFAULTS.verticalThickness)
+        }
+
+        PreferenceSelect {
+            label: I18n.tr("Density")
+            model: root.densityOptions
+            currentValue: root.densityLevel
+            fallbackText: I18n.tr("Custom")
+            inputRegionService: PopupInputRegionService
+            modified: root.densityLevel !== "comfortable"
+            onSelected: value => PersonalizationConfig.applyBarDensityPreset(String(value))
+            onResetRequested: PersonalizationConfig.applyBarDensityPreset("comfortable")
+        }
+
+        PreferenceControlledBy {
+            visible: root.densityLevel === "compact" || root.densityLevel === "spacious" || root.densityLevel === "dense"
+            icon: "density_medium"
+            title: root.densityLevel === "compact" ? I18n.tr("Compact density active") : root.densityLevel === "dense" ? I18n.tr("Dense density active") : I18n.tr("Spacious density active")
+            reason: I18n.tr("Drives bar thickness, spacing, padding, and icon scale")
+            actionLabel: I18n.tr("Reset")
+            onActionClicked: PersonalizationConfig.applyBarDensityPreset("comfortable")
+        }
+
+        PreferenceSelect {
+            label: I18n.tr("Bar length")
+            model: root.lengthModeOptions
+            currentValue: root.axes.lengthMode ?? "full"
+            inputRegionService: PopupInputRegionService
+            modified: (root.axes.lengthMode ?? "full") !== BarDefaults.DEFAULTS.lengthMode
+            onSelected: value => PersonalizationConfig.setBarLengthMode(String(value))
+            onResetRequested: PersonalizationConfig.setBarLengthMode(BarDefaults.DEFAULTS.lengthMode)
+        }
+    }
+
+    PreferenceCollapsibleGroup {
+        id: advancedLayoutGroup
+
+        title: I18n.tr("Advanced")
+        subtitle: I18n.tr("Margins, spacing, and content scaling")
+        icon: "tune"
+        expanded: root.layoutAdvancedModified
+
+        PreferenceSlider {
+            visible: (root.axes.lengthMode ?? "full") !== "fit"
+            label: I18n.tr("Bar end margin")
+            value: root.axes.sideMargin
+            valueLabel: root.sentinelLabel(root.axes.sideMargin)
             from: -1
             to: 96
             stepSize: 1
-            value: root.axes.sideMargin
-            valueLabel: root.sentinelLabel(root.axes.sideMargin)
             modified: root.axes.sideMargin !== BarDefaults.DEFAULTS.sideMargin
             onMoved: value => PersonalizationConfig.setBarSideMargin(Math.round(value))
             onResetRequested: PersonalizationConfig.setBarSideMargin(BarDefaults.DEFAULTS.sideMargin)
         }
 
         PreferenceSlider {
-            visible: root.isFloating
-            label: I18n.tr("Bar corner radius")
-            from: -1
-            to: 32
-            stepSize: 1
-            value: root.axes.radius
-            valueLabel: root.sentinelLabel(root.axes.radius)
-            modified: root.axes.radius !== BarDefaults.DEFAULTS.radius
-            onMoved: value => PersonalizationConfig.setBarRadius(Math.round(value))
-            onResetRequested: PersonalizationConfig.setBarRadius(BarDefaults.DEFAULTS.radius)
-        }
-
-        PreferenceToggle {
-            visible: root.isStandard
-            text: I18n.tr("Outer concave corners")
-            subtext: I18n.tr("Curve outer screen edge corners smoothly into the desktop")
-            checked: root.axes.outerCorners
-            modified: root.axes.outerCorners !== BarDefaults.DEFAULTS.outerCorners
-            onToggled: checked => PersonalizationConfig.setBarOuterCorners(checked)
-            onResetRequested: PersonalizationConfig.setBarOuterCorners(BarDefaults.DEFAULTS.outerCorners)
-        }
-
-        PreferenceSlider {
-            visible: root.isFramed
-            label: I18n.tr("Frame border thickness")
-            from: 4
-            to: 32
-            stepSize: 1
-            value: root.axes.frameThickness
-            valueLabel: root.axes.frameThickness + " px"
-            modified: root.axes.frameThickness !== BarDefaults.DEFAULTS.frameThickness
-            onMoved: value => PersonalizationConfig.setBarFrameThickness(Math.round(value))
-            onResetRequested: PersonalizationConfig.setBarFrameThickness(BarDefaults.DEFAULTS.frameThickness)
-        }
-
-        PreferenceSlider {
-            visible: root.isFramed
-            label: I18n.tr("Frame inner radius")
-            from: 0
-            to: 32
-            stepSize: 1
-            value: root.axes.frameRadius
-            valueLabel: root.axes.frameRadius + " px"
-            modified: root.axes.frameRadius !== BarDefaults.DEFAULTS.frameRadius
-            onMoved: value => PersonalizationConfig.setBarFrameRadius(Math.round(value))
-            onResetRequested: PersonalizationConfig.setBarFrameRadius(BarDefaults.DEFAULTS.frameRadius)
-        }
-
-        PreferenceSelect {
-            label: I18n.tr("Span mode")
-            model: root.lengthModeOptions
-            currentValue: root.axes.lengthMode
-            inputRegionService: PopupInputRegionService
-            modified: root.axes.lengthMode !== BarDefaults.DEFAULTS.lengthMode
-            onSelected: value => PersonalizationConfig.setBarLengthMode(String(value))
-            onResetRequested: PersonalizationConfig.setBarLengthMode(BarDefaults.DEFAULTS.lengthMode)
-        }
-
-        PreferenceSlider {
-            visible: root.axes.lengthMode === "full"
-            label: I18n.tr("Shorten bar ends (%)")
-            from: 0
-            to: 45
-            stepSize: 1
+            visible: (root.axes.lengthMode ?? "full") !== "fit"
+            label: I18n.tr("Bar end margin (%)")
             value: root.axes.sideMarginPercent
-            valueLabel: root.axes.sideMarginPercent === 0 ? I18n.tr("Full") : root.axes.sideMarginPercent + "%"
+            valueLabel: root.axes.sideMarginPercent <= 0 ? I18n.tr("Off") : root.axes.sideMarginPercent + " %"
+            from: 0
+            to: 49
+            stepSize: 1
             modified: root.axes.sideMarginPercent !== BarDefaults.DEFAULTS.sideMarginPercent
             onMoved: value => PersonalizationConfig.setBarSideMarginPercent(Math.round(value))
             onResetRequested: PersonalizationConfig.setBarSideMarginPercent(BarDefaults.DEFAULTS.sideMarginPercent)
         }
 
         PreferenceSlider {
-            label: I18n.tr("Inner gap")
-            from: 0
-            to: 48
-            stepSize: 1
-            value: root.axes.innerMargin
-            valueLabel: root.axes.innerMargin + " px"
-            modified: root.axes.innerMargin !== BarDefaults.DEFAULTS.innerMargin
-            onMoved: value => PersonalizationConfig.setBarInnerMargin(Math.round(value))
-            onResetRequested: PersonalizationConfig.setBarInnerMargin(BarDefaults.DEFAULTS.innerMargin)
-        }
-    }
-
-    // ---- 2. Sizing & Rhythm ----
-    PreferenceHeader {
-        text: I18n.tr("Sizing & rhythm")
-    }
-
-    PreferenceGroup {
-        PreferenceSlider {
-            label: root.isHorizontal ? I18n.tr("Bar height") : I18n.tr("Bar width")
-            from: 20
-            to: 64
-            stepSize: 1
-            value: root.isHorizontal ? root.axes.barThickness : root.axes.verticalThickness
-            valueLabel: (root.isHorizontal ? root.axes.barThickness : root.axes.verticalThickness) + " px"
-            modified: root.isHorizontal ? (root.axes.barThickness !== BarDefaults.DEFAULTS.barThickness) : (root.axes.verticalThickness !== BarDefaults.DEFAULTS.verticalThickness)
-            onMoved: value => {
-                if (root.isHorizontal)
-                    PersonalizationConfig.setBarThickness(Math.round(value));
-                else
-                    PersonalizationConfig.setBarVerticalThickness(Math.round(value));
-            }
-            onResetRequested: {
-                if (root.isHorizontal)
-                    PersonalizationConfig.setBarThickness(BarDefaults.DEFAULTS.barThickness);
-                else
-                    PersonalizationConfig.setBarVerticalThickness(BarDefaults.DEFAULTS.verticalThickness);
-            }
-        }
-
-        PreferenceSelect {
-            label: I18n.tr("Quick density")
-            subtext: I18n.tr("Batch-adjusts bar thickness, spacing, and font/icon scale")
-            model: root.densityOptions
-            currentValue: DensityPresets.currentLevel("bar", root.axes)
-            fallbackText: I18n.tr("Custom")
-            inputRegionService: PopupInputRegionService
-            onSelected: value => PersonalizationConfig.applyBarDensityPreset(String(value))
-        }
-
-        PreferenceSlider {
             label: I18n.tr("Widget spacing")
-            from: -1
-            to: 32
-            stepSize: 1
             value: root.axes.spacing
             valueLabel: root.sentinelLabel(root.axes.spacing)
+            from: -1
+            to: 64
+            stepSize: 1
             modified: root.axes.spacing !== BarDefaults.DEFAULTS.spacing
             onMoved: value => PersonalizationConfig.setBarSpacing(Math.round(value))
-            onResetRequested: PersonalizationConfig.setBarSpacing(BarDefaults.DEFAULTS.spacing)
+            onResetRequested: PersonalizationConfig.setBarSpacing(-1)
         }
 
         PreferenceSlider {
-            label: I18n.tr("Lane end padding")
+            label: I18n.tr("Lane inset")
+            value: root.axes.innerPadding
+            valueLabel: root.sentinelLabel(root.axes.innerPadding)
+            from: -1
+            to: 64
+            stepSize: 1
+            modified: root.axes.innerPadding !== BarDefaults.DEFAULTS.innerPadding
+            onMoved: value => PersonalizationConfig.setBarInnerPadding(Math.round(value))
+            onResetRequested: PersonalizationConfig.setBarInnerPadding(-1)
+        }
+
+        PreferenceSlider {
+            label: I18n.tr("Widget padding")
+            value: root.axes.widgetPadding
+            valueLabel: root.sentinelLabel(root.axes.widgetPadding)
             from: -1
             to: 32
             stepSize: 1
-            value: root.axes.innerPadding
-            valueLabel: root.sentinelLabel(root.axes.innerPadding)
-            modified: root.axes.innerPadding !== BarDefaults.DEFAULTS.innerPadding
-            onMoved: value => PersonalizationConfig.setBarInnerPadding(Math.round(value))
-            onResetRequested: PersonalizationConfig.setBarInnerPadding(BarDefaults.DEFAULTS.innerPadding)
-        }
-
-        PreferenceSlider {
-            label: I18n.tr("Capsule vertical inset")
-            from: 0
-            to: 10
-            stepSize: 1
-            value: root.axes.capsuleVerticalInset
-            valueLabel: root.axes.capsuleVerticalInset + " px"
-            modified: root.axes.capsuleVerticalInset !== BarDefaults.DEFAULTS.capsuleVerticalInset
-            onMoved: value => PersonalizationConfig.setBarCapsuleVerticalInset(Math.round(value))
-            onResetRequested: PersonalizationConfig.setBarCapsuleVerticalInset(BarDefaults.DEFAULTS.capsuleVerticalInset)
-        }
-
-        PreferenceSlider {
-            label: I18n.tr("Capsule inner padding")
-            from: -1
-            to: 24
-            stepSize: 1
-            value: root.axes.widgetPadding
-            valueLabel: root.sentinelLabel(root.axes.widgetPadding)
             modified: root.axes.widgetPadding !== BarDefaults.DEFAULTS.widgetPadding
             onMoved: value => PersonalizationConfig.setBarWidgetPadding(Math.round(value))
-            onResetRequested: PersonalizationConfig.setBarWidgetPadding(BarDefaults.DEFAULTS.widgetPadding)
+            onResetRequested: PersonalizationConfig.setBarWidgetPadding(-1)
         }
-    }
 
-    // ---- 3. Typography & Scale ----
-    PreferenceHeader {
-        text: I18n.tr("Typography & scale")
-    }
-
-    PreferenceGroup {
         PreferenceSlider {
-            label: I18n.tr("Font scale")
-            from: 0.7
+            label: I18n.tr("Content scale")
+            value: root.axes.fontScale
+            valueLabel: Math.round(root.axes.fontScale * 100) + " %"
+            from: 0.8
             to: 1.5
             stepSize: 0.05
-            value: root.axes.fontScale
-            valueLabel: Math.round(root.axes.fontScale * 100) + "%"
-            modified: Math.abs(root.axes.fontScale - BarDefaults.DEFAULTS.fontScale) > 0.01
+            modified: Math.abs(root.axes.fontScale - BarDefaults.DEFAULTS.fontScale) > 0.001
             onMoved: value => PersonalizationConfig.setBarFontScale(value)
             onResetRequested: PersonalizationConfig.setBarFontScale(BarDefaults.DEFAULTS.fontScale)
         }
 
         PreferenceSlider {
             label: I18n.tr("Icon scale")
-            from: 0.7
+            value: root.axes.iconScale
+            valueLabel: Math.round(root.axes.iconScale * 100) + " %"
+            from: 0.8
             to: 1.5
             stepSize: 0.05
-            value: root.axes.iconScale
-            valueLabel: Math.round(root.axes.iconScale * 100) + "%"
-            modified: Math.abs(root.axes.iconScale - BarDefaults.DEFAULTS.iconScale) > 0.01
+            modified: Math.abs(root.axes.iconScale - BarDefaults.DEFAULTS.iconScale) > 0.001
             onMoved: value => PersonalizationConfig.setBarIconScale(value)
             onResetRequested: PersonalizationConfig.setBarIconScale(BarDefaults.DEFAULTS.iconScale)
         }
+    }
 
-        PreferenceSelect {
-            label: I18n.tr("Bar font family")
-            model: root.barFontOptions
-            currentValue: String(root.axes.fontFamily || "")
-            searchable: true
-            inputRegionService: PopupInputRegionService
-            modified: String(root.axes.fontFamily || "") !== BarDefaults.DEFAULTS.fontFamily
-            onSelected: value => PersonalizationConfig.setBarFontFamily(String(value || ""))
-            onResetRequested: PersonalizationConfig.setBarFontFamily(BarDefaults.DEFAULTS.fontFamily)
+    // Screens (multi-monitor filter)
+    PreferenceHeader {
+        visible: root.detectedScreens.length > 1
+        text: I18n.tr("Screens")
+    }
+
+    PreferenceGroup {
+        visible: root.detectedScreens.length > 1
+
+        PreferenceToggle {
+            text: I18n.tr("All screens")
+            checked: PersonalizationConfig.barScreenList.length === 0
+            onToggled: PersonalizationConfig.setBarScreenList([])
         }
 
-        PreferenceSelect {
-            label: I18n.tr("Bar font weight")
-            model: root.barFontWeightOptions
-            currentValue: Number(root.axes.fontWeight ?? -1)
-            inputRegionService: PopupInputRegionService
-            modified: Number(root.axes.fontWeight ?? -1) !== BarDefaults.DEFAULTS.fontWeight
-            onSelected: value => PersonalizationConfig.setBarFontWeight(Number(value))
-            onResetRequested: PersonalizationConfig.setBarFontWeight(BarDefaults.DEFAULTS.fontWeight)
+        Repeater {
+            model: root.detectedScreens
+
+            PreferenceToggle {
+                required property var modelData
+
+                readonly property string screenName: modelData?.name ?? ""
+
+                visible: screenName.length > 0
+                text: screenName
+                checked: PersonalizationConfig.barScreenList.length === 0 || PersonalizationConfig.barScreenList.includes(screenName)
+                onToggled: root.toggleBarScreen(screenName, !(PersonalizationConfig.barScreenList.length === 0 || PersonalizationConfig.barScreenList.includes(screenName)))
+            }
         }
     }
 
-    // ---- 4. Bar Canvas ----
+    // 3. Structure (atomic composition axes)
     PreferenceHeader {
-        text: I18n.tr("Bar canvas")
+        text: I18n.tr("Structure")
     }
 
     PreferenceGroup {
         PreferenceToggle {
-            text: I18n.tr("Show bar background")
-            subtext: I18n.tr("Paint continuous surface plate behind all lanes; turn off for transparent floating pills")
-            checked: root.axes.backplate
-            modified: root.axes.backplate !== BarDefaults.DEFAULTS.backplate
-            onToggled: checked => PersonalizationConfig.setBarBackplate(checked)
+            text: I18n.tr("Bar backplate")
+            checked: PersonalizationConfig.barBackplate
+            modified: PersonalizationConfig.barBackplate !== BarDefaults.DEFAULTS.backplate
+            onToggled: PersonalizationConfig.setBarBackplate(checked)
             onResetRequested: PersonalizationConfig.setBarBackplate(BarDefaults.DEFAULTS.backplate)
         }
 
         PreferenceToggle {
-            visible: !root.isFramed
-            text: I18n.tr("Section wrappers (end4)")
-            subtext: I18n.tr("Wrap Left, Center, and Right lanes in shared outer background containers")
-            checked: root.axes.lanePill
-            modified: root.axes.lanePill !== BarDefaults.DEFAULTS.lanePill
-            onToggled: checked => PersonalizationConfig.setBarLanePill(checked)
+            text: I18n.tr("Lane pill")
+            checked: PersonalizationConfig.barLanePill
+            modified: PersonalizationConfig.barLanePill !== BarDefaults.DEFAULTS.lanePill
+            onToggled: PersonalizationConfig.setBarLanePill(checked)
             onResetRequested: PersonalizationConfig.setBarLanePill(BarDefaults.DEFAULTS.lanePill)
+        }
+
+        PreferenceToggle {
+            text: I18n.tr("Material tint")
+            checked: PersonalizationConfig.barTint
+            modified: PersonalizationConfig.barTint !== BarDefaults.DEFAULTS.tint
+            onToggled: PersonalizationConfig.setBarTint(checked)
+            onResetRequested: PersonalizationConfig.setBarTint(BarDefaults.DEFAULTS.tint)
+        }
+
+        PreferenceSelect {
+            label: I18n.tr("Widget style")
+            model: PersonalizationConfig.barWidgetStyleOptions
+            currentValue: PersonalizationConfig.barWidgetStyle
+            inputRegionService: PopupInputRegionService
+            modified: PersonalizationConfig.barWidgetStyle !== BarDefaults.DEFAULTS.widgetStyle
+            onSelected: value => PersonalizationConfig.setBarWidgetStyle(String(value))
+            onResetRequested: PersonalizationConfig.setBarWidgetStyle(BarDefaults.DEFAULTS.widgetStyle)
+        }
+
+        PreferenceSelect {
+            label: I18n.tr("Capsule radius")
+            model: PersonalizationConfig.barCapsuleRadiusOptions
+            currentValue: PersonalizationConfig.barCapsuleRadius
+            inputRegionService: PopupInputRegionService
+            modified: PersonalizationConfig.barCapsuleRadius !== BarDefaults.DEFAULTS.capsuleRadius
+            onSelected: value => PersonalizationConfig.setBarCapsuleRadius(String(value))
+            onResetRequested: PersonalizationConfig.setBarCapsuleRadius(BarDefaults.DEFAULTS.capsuleRadius)
+        }
+
+        PreferenceSlider {
+            visible: PersonalizationConfig.barCapsuleRadius === "px" || (PersonalizationConfig.barCapsuleRadius === "pill" && PersonalizationConfig.barWidgetStyle === "fused" && !root.axes.widgetOutlineEnabled)
+            label: PersonalizationConfig.barCapsuleRadius === "px" ? I18n.tr("Custom capsule radius") : I18n.tr("Joined inner radius")
+            value: PersonalizationConfig.barWidgetRadius
+            valueLabel: root.sentinelLabel(PersonalizationConfig.barWidgetRadius)
+            from: -1
+            to: 32
+            stepSize: 1
+            modified: PersonalizationConfig.barWidgetRadius !== BarDefaults.DEFAULTS.widgetRadius
+            onMoved: value => PersonalizationConfig.setBarWidgetRadius(Math.round(value))
+            onResetRequested: PersonalizationConfig.setBarWidgetRadius(BarDefaults.DEFAULTS.widgetRadius)
+        }
+
+        PreferenceSelect {
+            visible: !PersonalizationConfig.barTint
+            label: I18n.tr("Group color")
+            model: root.groupColorPickerOptions
+            currentValue: root.selectColorValue(PersonalizationConfig.barGroupColor)
+            inputRegionService: PopupInputRegionService
+            modified: PersonalizationConfig.barGroupColor !== BarDefaults.DEFAULTS.groupColor
+            onSelected: value => PersonalizationConfig.setBarGroupColor(String(value) === "custom" ? (BarDefaults.isCustomColor(PersonalizationConfig.barGroupColor) ? PersonalizationConfig.barGroupColor : "#252b2d") : String(value))
+            onResetRequested: PersonalizationConfig.setBarGroupColor(BarDefaults.DEFAULTS.groupColor)
+        }
+
+        PreferenceInput {
+            visible: !PersonalizationConfig.barTint && BarDefaults.isCustomColor(PersonalizationConfig.barGroupColor)
+            label: I18n.tr("Custom group color")
+            placeholderText: "#252b2d"
+            value: BarDefaults.isCustomColor(PersonalizationConfig.barGroupColor) ? PersonalizationConfig.barGroupColor : ""
+            validate: /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/
+            errorText: I18n.tr("Hex color, e.g. #252b2d")
+            onEditingFinished: value => PersonalizationConfig.setBarGroupColor(String(value || "").trim())
+        }
+
+        PreferenceControlledBy {
+            visible: PersonalizationConfig.barTint
+            icon: "palette"
+            title: I18n.tr("Group color managed by Material tint")
+            reason: I18n.tr("Turn off Material tint to pick a uniform capsule color")
+            actionLabel: I18n.tr("Disable tint")
+            onActionClicked: PersonalizationConfig.setBarTint(false)
         }
 
         PreferenceToggle {
             text: I18n.tr("Square corners")
             checked: root.axes.squareCorners
             modified: root.axes.squareCorners !== BarDefaults.DEFAULTS.squareCorners
-            onToggled: checked => PersonalizationConfig.setBarSquareCorners(checked)
+            onToggled: PersonalizationConfig.setBarSquareCorners(checked)
             onResetRequested: PersonalizationConfig.setBarSquareCorners(BarDefaults.DEFAULTS.squareCorners)
         }
 
+        PreferenceSlider {
+            label: PersonalizationConfig.barEdgeMargin > 0 ? I18n.tr("Bar corner radius") : I18n.tr("Screen corner radius")
+            value: root.axes.radius
+            valueLabel: root.axes.radius < 0 ? I18n.tr("Auto") : Math.round(root.axes.radius) + " px"
+            from: -1
+            to: 32
+            stepSize: 1
+            modified: root.axes.radius !== BarDefaults.DEFAULTS.radius
+            onMoved: value => PersonalizationConfig.setBarRadius(Math.round(value))
+            onResetRequested: PersonalizationConfig.setBarRadius(-1)
+        }
+    }
+
+    // 4. Material (bar overall opacity, blur, surface & widget layer)
+    PreferenceHeader {
+        text: I18n.tr("Surface")
+    }
+
+    PreferenceGroup {
+        PreferenceSlider {
+            label: I18n.tr("Bar overall opacity")
+            value: Math.round((root.axes.barOpacity ?? 1) * 100)
+            valueLabel: Math.round((root.axes.barOpacity ?? 1) * 100) + " %"
+            from: 0
+            to: 100
+            stepSize: 5
+            modified: Math.abs((root.axes.barOpacity ?? 1) - BarDefaults.DEFAULTS.barOpacity) > 0.001
+            onMoved: value => PersonalizationConfig.setBarOpacity(Math.round(value) / 100)
+            onResetRequested: PersonalizationConfig.setBarOpacity(BarDefaults.DEFAULTS.barOpacity)
+        }
+
+        PreferenceToggle {
+            text: I18n.tr("Background blur")
+            enabled: BlurService.enabled
+            checked: root.axes.blurEnabled !== false
+            modified: (root.axes.blurEnabled !== false) !== BarDefaults.DEFAULTS.blurEnabled
+            onToggled: PersonalizationConfig.setBarBlurEnabled(checked)
+            onResetRequested: PersonalizationConfig.setBarBlurEnabled(BarDefaults.DEFAULTS.blurEnabled)
+        }
+
+        PreferenceControlledBy {
+            visible: BlurService.available && !BlurService.enabled
+            icon: "blur_on"
+            title: I18n.tr("Global background blur is off")
+            reason: I18n.tr("Enable Background blur in Theme settings to blur translucent bars")
+            actionLabel: I18n.tr("Enable")
+            onActionClicked: PersonalizationConfig.setShellBlurEnabled(true)
+        }
+
+        PreferenceControlledBy {
+            visible: !root.hasBarSurface
+            icon: "layers_clear"
+            title: I18n.tr("No bar surface active")
+            reason: I18n.tr("Backplate and lane pills are off; customize capsules in Widget layer below")
+            actionLabel: I18n.tr("Enable backplate")
+            onActionClicked: PersonalizationConfig.setBarBackplate(true)
+        }
+
         PreferenceSelect {
-            visible: root.hasBarCanvas
+            visible: root.hasBarSurface
             label: I18n.tr("Surface color")
             model: root.surfaceColorOptions
             currentValue: root.selectColorValue(root.axes.surfaceColor)
             inputRegionService: PopupInputRegionService
             modified: root.axes.surfaceColor !== BarDefaults.DEFAULTS.surfaceColor
-            onSelected: value => PersonalizationConfig.setBarSurfaceColor(BarColorHelper.resolvePick(value, root.axes.surfaceColor, "#1b1f22"))
+            onSelected: value => PersonalizationConfig.setBarSurfaceColor(String(value) === "custom" ? (BarDefaults.isCustomColor(root.axes.surfaceColor) ? root.axes.surfaceColor : "#1b2023") : String(value))
             onResetRequested: PersonalizationConfig.setBarSurfaceColor(BarDefaults.DEFAULTS.surfaceColor)
         }
 
         PreferenceInput {
-            visible: root.hasBarCanvas && BarColorHelper.isCustomColor(root.axes.surfaceColor)
-            label: I18n.tr("Custom surface hex")
-            placeholderText: "#1b1f22"
-            value: root.axes.surfaceColor
-            validate: BarColorHelper.HEX_REGEX
-            errorText: I18n.tr("Hex color, e.g. #1b1f22")
-            modified: BarColorHelper.isCustomColor(root.axes.surfaceColor)
+            visible: root.hasBarSurface && BarDefaults.isCustomColor(root.axes.surfaceColor)
+            label: I18n.tr("Custom surface color")
+            placeholderText: "#1b2023"
+            value: BarDefaults.isCustomColor(root.axes.surfaceColor) ? root.axes.surfaceColor : ""
+            validate: /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/
+            errorText: I18n.tr("Hex color, e.g. #1b2023")
             onEditingFinished: value => PersonalizationConfig.setBarSurfaceColor(String(value || "").trim())
-            onResetRequested: PersonalizationConfig.setBarSurfaceColor(BarDefaults.DEFAULTS.surfaceColor)
+        }
+
+        PreferenceToggle {
+            visible: root.hasBarSurface
+            text: I18n.tr("Follow theme opacity")
+            subtext: I18n.tr("Turn off to set an independent background opacity for this bar")
+            checked: root.followThemeSurfaceOpacity
+            modified: !root.followThemeSurfaceOpacity
+            onToggled: checked => PersonalizationConfig.setBarSurfaceTransparency(checked ? -1 : PersonalizationConfig.shellBackgroundOpacity)
+            onResetRequested: PersonalizationConfig.setBarSurfaceTransparency(-1)
         }
 
         PreferenceSlider {
-            visible: root.hasBarCanvas
+            visible: root.hasBarSurface && !root.followThemeSurfaceOpacity
             label: I18n.tr("Surface opacity")
-            from: -0.05
-            to: 1.0
-            stepSize: 0.05
-            value: root.axes.surfaceTransparency
-            valueLabel: root.axes.surfaceTransparency < 0 ? I18n.tr("Auto") : Math.round(root.axes.surfaceTransparency * 100) + "%"
-            modified: root.axes.surfaceTransparency !== BarDefaults.DEFAULTS.surfaceTransparency
-            onMoved: value => PersonalizationConfig.setBarSurfaceTransparency(value < 0 ? -1 : Math.round(value * 100) / 100)
-            onResetRequested: PersonalizationConfig.setBarSurfaceTransparency(BarDefaults.DEFAULTS.surfaceTransparency)
-        }
-
-        PreferenceSlider {
-            label: I18n.tr("Overall bar opacity")
-            from: 0.1
-            to: 1.0
-            stepSize: 0.05
-            value: root.axes.barOpacity
-            valueLabel: Math.round(root.axes.barOpacity * 100) + "%"
-            modified: Math.abs(root.axes.barOpacity - BarDefaults.DEFAULTS.barOpacity) > 0.01
-            onMoved: value => PersonalizationConfig.setBarOpacity(Math.round(value * 100) / 100)
-            onResetRequested: PersonalizationConfig.setBarOpacity(BarDefaults.DEFAULTS.barOpacity)
+            value: Math.round(Math.max(0, root.axes.surfaceTransparency) * 100)
+            valueLabel: Math.round(Math.max(0, root.axes.surfaceTransparency) * 100) + " %"
+            from: 0
+            to: 100
+            stepSize: 1
+            modified: !root.followThemeSurfaceOpacity
+            onMoved: value => PersonalizationConfig.setBarSurfaceTransparency(Math.round(value) / 100)
+            onResetRequested: PersonalizationConfig.setBarSurfaceTransparency(-1)
         }
 
         PreferenceToggle {
-            visible: root.hasBarCanvas || root.axes.widgetStyle !== "flat"
-            text: I18n.tr("Backdrop blur")
-            checked: root.axes.blurEnabled
-            modified: root.axes.blurEnabled !== BarDefaults.DEFAULTS.blurEnabled
-            onToggled: checked => PersonalizationConfig.setBarBlurEnabled(checked)
-            onResetRequested: PersonalizationConfig.setBarBlurEnabled(BarDefaults.DEFAULTS.blurEnabled)
-        }
-
-        PreferenceToggle {
-            visible: root.hasBarCanvas
-            text: I18n.tr("Drop shadow")
-            checked: root.axes.shadowEnabled
-            modified: root.axes.shadowEnabled !== BarDefaults.DEFAULTS.shadowEnabled
-            onToggled: checked => PersonalizationConfig.setBarShadowEnabled(checked)
-            onResetRequested: PersonalizationConfig.setBarShadowEnabled(BarDefaults.DEFAULTS.shadowEnabled)
-        }
-
-        PreferenceSlider {
-            visible: root.hasBarCanvas && root.axes.shadowEnabled
-            label: I18n.tr("Shadow strength")
-            from: 0.05
-            to: 1.0
-            stepSize: 0.05
-            value: root.axes.shadowOpacity
-            valueLabel: Math.round(root.axes.shadowOpacity * 100) + "%"
-            modified: Math.abs(root.axes.shadowOpacity - BarDefaults.DEFAULTS.shadowOpacity) > 0.01
-            onMoved: value => PersonalizationConfig.setBarShadowOpacity(Math.round(value * 100) / 100)
-            onResetRequested: PersonalizationConfig.setBarShadowOpacity(BarDefaults.DEFAULTS.shadowOpacity)
-        }
-
-        PreferenceToggle {
-            visible: root.hasBarCanvas
-            text: I18n.tr("Canvas border")
+            visible: root.hasBarSurface
+            text: I18n.tr("Surface border")
             checked: root.axes.borderEnabled
             modified: root.axes.borderEnabled !== BarDefaults.DEFAULTS.borderEnabled
-            onToggled: checked => PersonalizationConfig.setBarBorderEnabled(checked)
+            onToggled: PersonalizationConfig.setBarBorderEnabled(checked)
             onResetRequested: PersonalizationConfig.setBarBorderEnabled(BarDefaults.DEFAULTS.borderEnabled)
         }
 
+        PreferenceSelect {
+            visible: root.hasBarSurface && root.axes.borderEnabled
+            label: I18n.tr("Border color")
+            model: root.surfaceColorOptions
+            currentValue: root.selectColorValue(root.axes.borderColor)
+            inputRegionService: PopupInputRegionService
+            modified: root.axes.borderColor !== BarDefaults.DEFAULTS.borderColor
+            onSelected: value => PersonalizationConfig.setBarBorderColor(String(value) === "custom" ? (BarDefaults.isCustomColor(root.axes.borderColor) ? root.axes.borderColor : "#40484c") : String(value))
+            onResetRequested: PersonalizationConfig.setBarBorderColor(BarDefaults.DEFAULTS.borderColor)
+        }
+
+        PreferenceInput {
+            visible: root.hasBarSurface && root.axes.borderEnabled && BarDefaults.isCustomColor(root.axes.borderColor)
+            label: I18n.tr("Custom border color")
+            placeholderText: "#40484c"
+            value: BarDefaults.isCustomColor(root.axes.borderColor) ? root.axes.borderColor : ""
+            validate: /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/
+            errorText: I18n.tr("Hex color, e.g. #40484c")
+            onEditingFinished: value => PersonalizationConfig.setBarBorderColor(String(value || "").trim())
+        }
+
         PreferenceSlider {
-            visible: root.hasBarCanvas && root.axes.borderEnabled
-            label: I18n.tr("Border thickness")
-            from: 1
+            visible: root.hasBarSurface && root.axes.borderEnabled
+            label: I18n.tr("Border opacity")
+            value: root.axes.borderOpacity
+            valueLabel: Math.round(root.axes.borderOpacity * 100) + " %"
+            from: 0.1
+            to: 1
+            stepSize: 0.05
+            modified: Math.abs(root.axes.borderOpacity - BarDefaults.DEFAULTS.borderOpacity) > 0.001
+            onMoved: value => PersonalizationConfig.setBarBorderOpacity(value)
+            onResetRequested: PersonalizationConfig.setBarBorderOpacity(BarDefaults.DEFAULTS.borderOpacity)
+        }
+
+        PreferenceSlider {
+            visible: root.hasBarSurface && root.axes.borderEnabled
+            label: I18n.tr("Border width")
+            value: root.axes.borderThickness
+            valueLabel: Math.round(root.axes.borderThickness) + " px"
+            from: 0
             to: 4
             stepSize: 1
-            value: root.axes.borderThickness
-            valueLabel: root.axes.borderThickness + " px"
             modified: root.axes.borderThickness !== BarDefaults.DEFAULTS.borderThickness
             onMoved: value => PersonalizationConfig.setBarBorderThickness(Math.round(value))
             onResetRequested: PersonalizationConfig.setBarBorderThickness(BarDefaults.DEFAULTS.borderThickness)
         }
     }
 
-    // ---- 5. Widget Capsules (First-class always-visible group) ----
-    PreferenceHeader {
-        text: I18n.tr("Widget capsules")
-    }
-
-    PreferenceGroup {
-        id: capsulesGroup
-
-        SettingsSearchAnchor {
-            target: capsulesGroup
-            anchorId: "bar.appearance.capsules"
-        }
-
-        PreferenceSelect {
-            label: I18n.tr("Capsule style")
-            subtext: I18n.tr("Capsule gives each widget & group its own pill; Fused merges neighbors; Flat omits boxes")
-            model: PersonalizationConfig.barWidgetStyleOptions
-            currentValue: root.axes.widgetStyle
-            inputRegionService: PopupInputRegionService
-            modified: root.axes.widgetStyle !== BarDefaults.DEFAULTS.widgetStyle
-            onSelected: value => PersonalizationConfig.setBarWidgetStyle(String(value))
-            onResetRequested: PersonalizationConfig.setBarWidgetStyle(BarDefaults.DEFAULTS.widgetStyle)
-        }
-
-        PreferenceSelect {
-            label: I18n.tr("Color scheme")
-            model: [
-                {
-                    "value": "uniform",
-                    "label": I18n.tr("Uniform theme / custom")
-                },
-                {
-                    "value": "tint",
-                    "label": I18n.tr("M3 multi-palette tint")
-                }
-            ]
-            currentValue: root.axes.tint ? "tint" : "uniform"
-            inputRegionService: PopupInputRegionService
-            modified: root.axes.tint !== BarDefaults.DEFAULTS.tint
-            onSelected: value => PersonalizationConfig.setBarTint(String(value) === "tint")
-            onResetRequested: PersonalizationConfig.setBarTint(BarDefaults.DEFAULTS.tint)
-        }
-
-        PreferenceSelect {
-            visible: !root.axes.tint && root.axes.widgetStyle !== "flat"
-            label: I18n.tr("Capsule color")
-            model: root.groupColorPickerOptions
-            currentValue: root.selectColorValue(root.axes.groupColor)
-            inputRegionService: PopupInputRegionService
-            modified: root.axes.groupColor !== BarDefaults.DEFAULTS.groupColor
-            onSelected: value => PersonalizationConfig.setBarGroupColor(BarColorHelper.resolvePick(value, root.axes.groupColor, "#252b2d"))
-            onResetRequested: PersonalizationConfig.setBarGroupColor(BarDefaults.DEFAULTS.groupColor)
-        }
-
-        PreferenceInput {
-            visible: !root.axes.tint && root.axes.widgetStyle !== "flat" && BarColorHelper.isCustomColor(root.axes.groupColor)
-            label: I18n.tr("Custom capsule hex")
-            placeholderText: "#252b2d"
-            value: root.axes.groupColor
-            validate: BarColorHelper.HEX_REGEX
-            errorText: I18n.tr("Hex color, e.g. #252b2d")
-            modified: BarColorHelper.isCustomColor(root.axes.groupColor)
-            onEditingFinished: value => PersonalizationConfig.setBarGroupColor(String(value || "").trim())
-            onResetRequested: PersonalizationConfig.setBarGroupColor(BarDefaults.DEFAULTS.groupColor)
-        }
+    PreferenceCollapsibleGroup {
+        title: I18n.tr("Widget layer")
+        subtitle: I18n.tr("Capsule opacity, inset, text color, and outline")
+        icon: "layers"
+        expanded: root.axes.widgetOutlineEnabled || Math.abs(root.axes.widgetTransparency - BarDefaults.DEFAULTS.widgetTransparency) > 0.001 || (root.axes.capsuleVerticalInset ?? 4) !== BarDefaults.DEFAULTS.capsuleVerticalInset || (root.axes.widgetTextColor ?? "default") !== BarDefaults.DEFAULTS.widgetTextColor
 
         PreferenceSlider {
-            visible: root.axes.widgetStyle !== "flat"
-            label: I18n.tr("Capsule opacity")
-            from: 0.0
-            to: 1.0
-            stepSize: 0.01
-            value: root.axes.widgetTransparency
-            valueLabel: Math.round(root.axes.widgetTransparency * 100) + "%"
-            modified: Math.abs(root.axes.widgetTransparency - BarDefaults.DEFAULTS.widgetTransparency) > 0.01
-            onMoved: value => PersonalizationConfig.setBarWidgetTransparency(Math.round(value * 100) / 100)
+            label: I18n.tr("Widget opacity")
+            value: Math.round(root.axes.widgetTransparency * 100)
+            valueLabel: Math.round(root.axes.widgetTransparency * 100) + " %"
+            from: 0
+            to: 100
+            stepSize: 5
+            modified: Math.abs(root.axes.widgetTransparency - BarDefaults.DEFAULTS.widgetTransparency) > 0.001
+            onMoved: value => PersonalizationConfig.setBarWidgetTransparency(Math.round(value) / 100)
             onResetRequested: PersonalizationConfig.setBarWidgetTransparency(BarDefaults.DEFAULTS.widgetTransparency)
         }
 
-        PreferenceSelect {
-            visible: root.axes.widgetStyle !== "flat"
-            label: I18n.tr("Corner shape")
-            model: PersonalizationConfig.barCapsuleRadiusOptions
-            currentValue: root.axes.capsuleRadius
-            inputRegionService: PopupInputRegionService
-            modified: root.axes.capsuleRadius !== BarDefaults.DEFAULTS.capsuleRadius
-            onSelected: value => PersonalizationConfig.setBarCapsuleRadius(String(value))
-            onResetRequested: PersonalizationConfig.setBarCapsuleRadius(BarDefaults.DEFAULTS.capsuleRadius)
-        }
-
         PreferenceSlider {
-            visible: root.axes.widgetStyle !== "flat" && root.axes.capsuleRadius === "px"
-            label: I18n.tr("Custom capsule radius")
+            label: I18n.tr("Capsule vertical inset")
+            value: root.axes.capsuleVerticalInset ?? 4
+            valueLabel: Math.round(root.axes.capsuleVerticalInset ?? 4) + " px"
             from: 0
-            to: 24
+            to: 12
             stepSize: 1
-            value: root.axes.widgetRadius < 0 ? 10 : root.axes.widgetRadius
-            valueLabel: (root.axes.widgetRadius < 0 ? 10 : root.axes.widgetRadius) + " px"
-            modified: root.axes.widgetRadius !== BarDefaults.DEFAULTS.widgetRadius
-            onMoved: value => PersonalizationConfig.setBarWidgetRadius(Math.round(value))
-            onResetRequested: PersonalizationConfig.setBarWidgetRadius(BarDefaults.DEFAULTS.widgetRadius)
+            modified: (root.axes.capsuleVerticalInset ?? 4) !== BarDefaults.DEFAULTS.capsuleVerticalInset
+            onMoved: value => PersonalizationConfig.setBarCapsuleVerticalInset(Math.round(value))
+            onResetRequested: PersonalizationConfig.setBarCapsuleVerticalInset(BarDefaults.DEFAULTS.capsuleVerticalInset)
         }
 
         PreferenceSelect {
-            label: I18n.tr("Text & icon color")
+            visible: !PersonalizationConfig.barTint
+            label: I18n.tr("Widget text color")
             model: root.widgetTextColorOptions
-            currentValue: root.selectColorValue(root.axes.widgetTextColor)
+            currentValue: root.selectColorValue(root.axes.widgetTextColor ?? "default")
             inputRegionService: PopupInputRegionService
-            modified: root.axes.widgetTextColor !== BarDefaults.DEFAULTS.widgetTextColor
-            onSelected: value => PersonalizationConfig.setBarWidgetTextColor(BarColorHelper.resolvePick(value, root.axes.widgetTextColor, "#ffffff"))
+            modified: (root.axes.widgetTextColor ?? "default") !== BarDefaults.DEFAULTS.widgetTextColor
+            onSelected: value => PersonalizationConfig.setBarWidgetTextColor(String(value) === "custom" ? (BarDefaults.isCustomColor(root.axes.widgetTextColor) ? root.axes.widgetTextColor : "#ffffff") : String(value))
             onResetRequested: PersonalizationConfig.setBarWidgetTextColor(BarDefaults.DEFAULTS.widgetTextColor)
         }
 
         PreferenceInput {
-            visible: BarColorHelper.isCustomColor(root.axes.widgetTextColor)
-            label: I18n.tr("Custom text hex")
+            visible: !PersonalizationConfig.barTint && BarDefaults.isCustomColor(root.axes.widgetTextColor)
+            label: I18n.tr("Custom text color")
             placeholderText: "#ffffff"
-            value: root.axes.widgetTextColor
-            validate: BarColorHelper.HEX_REGEX
+            value: BarDefaults.isCustomColor(root.axes.widgetTextColor) ? root.axes.widgetTextColor : ""
+            validate: /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/
             errorText: I18n.tr("Hex color, e.g. #ffffff")
-            modified: BarColorHelper.isCustomColor(root.axes.widgetTextColor)
             onEditingFinished: value => PersonalizationConfig.setBarWidgetTextColor(String(value || "").trim())
-            onResetRequested: PersonalizationConfig.setBarWidgetTextColor(BarDefaults.DEFAULTS.widgetTextColor)
         }
 
         PreferenceToggle {
-            visible: root.axes.widgetStyle !== "flat"
-            text: I18n.tr("Capsule outline")
+            text: I18n.tr("Widget outline")
             checked: root.axes.widgetOutlineEnabled
             modified: root.axes.widgetOutlineEnabled !== BarDefaults.DEFAULTS.widgetOutlineEnabled
-            onToggled: checked => PersonalizationConfig.setBarWidgetOutlineEnabled(checked)
+            onToggled: PersonalizationConfig.setBarWidgetOutlineEnabled(checked)
             onResetRequested: PersonalizationConfig.setBarWidgetOutlineEnabled(BarDefaults.DEFAULTS.widgetOutlineEnabled)
         }
 
+        PreferenceSelect {
+            visible: root.axes.widgetOutlineEnabled
+            label: I18n.tr("Outline color")
+            model: root.surfaceColorOptions
+            currentValue: root.selectColorValue(root.axes.widgetOutlineColor)
+            inputRegionService: PopupInputRegionService
+            modified: root.axes.widgetOutlineColor !== BarDefaults.DEFAULTS.widgetOutlineColor
+            onSelected: value => PersonalizationConfig.setBarWidgetOutlineColor(String(value) === "custom" ? (BarDefaults.isCustomColor(root.axes.widgetOutlineColor) ? root.axes.widgetOutlineColor : "#8a9296") : String(value))
+            onResetRequested: PersonalizationConfig.setBarWidgetOutlineColor(BarDefaults.DEFAULTS.widgetOutlineColor)
+        }
+
+        PreferenceInput {
+            visible: root.axes.widgetOutlineEnabled && BarDefaults.isCustomColor(root.axes.widgetOutlineColor)
+            label: I18n.tr("Custom outline color")
+            placeholderText: "#8a9296"
+            value: BarDefaults.isCustomColor(root.axes.widgetOutlineColor) ? root.axes.widgetOutlineColor : ""
+            validate: /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/
+            errorText: I18n.tr("Hex color, e.g. #8a9296")
+            onEditingFinished: value => PersonalizationConfig.setBarWidgetOutlineColor(String(value || "").trim())
+        }
+
         PreferenceSlider {
-            visible: root.axes.widgetStyle !== "flat" && root.axes.widgetOutlineEnabled
-            label: I18n.tr("Outline thickness")
-            from: 1
+            visible: root.axes.widgetOutlineEnabled
+            label: I18n.tr("Outline opacity")
+            value: root.axes.widgetOutlineOpacity
+            valueLabel: Math.round(root.axes.widgetOutlineOpacity * 100) + " %"
+            from: 0.1
+            to: 1
+            stepSize: 0.05
+            modified: Math.abs(root.axes.widgetOutlineOpacity - BarDefaults.DEFAULTS.widgetOutlineOpacity) > 0.001
+            onMoved: value => PersonalizationConfig.setBarWidgetOutlineOpacity(value)
+            onResetRequested: PersonalizationConfig.setBarWidgetOutlineOpacity(BarDefaults.DEFAULTS.widgetOutlineOpacity)
+        }
+
+        PreferenceSlider {
+            visible: root.axes.widgetOutlineEnabled
+            label: I18n.tr("Outline width")
+            value: root.axes.widgetOutlineThickness
+            valueLabel: Math.round(root.axes.widgetOutlineThickness) + " px"
+            from: 0
             to: 4
             stepSize: 1
-            value: root.axes.widgetOutlineThickness
-            valueLabel: root.axes.widgetOutlineThickness + " px"
             modified: root.axes.widgetOutlineThickness !== BarDefaults.DEFAULTS.widgetOutlineThickness
             onMoved: value => PersonalizationConfig.setBarWidgetOutlineThickness(Math.round(value))
             onResetRequested: PersonalizationConfig.setBarWidgetOutlineThickness(BarDefaults.DEFAULTS.widgetOutlineThickness)
         }
+    }
 
-        PreferenceSelect {
-            visible: root.axes.widgetStyle !== "flat" && root.axes.widgetOutlineEnabled
-            label: I18n.tr("Outline color")
-            model: root.outlineColorOptions
-            currentValue: root.selectColorValue(root.axes.widgetOutlineColor)
-            inputRegionService: PopupInputRegionService
-            modified: root.axes.widgetOutlineColor !== BarDefaults.DEFAULTS.widgetOutlineColor
-            onSelected: value => PersonalizationConfig.setBarWidgetOutlineColor(BarColorHelper.resolvePick(value, root.axes.widgetOutlineColor, "#40484c"))
-            onResetRequested: PersonalizationConfig.setBarWidgetOutlineColor(BarDefaults.DEFAULTS.widgetOutlineColor)
-        }
+    // 5. Behavior (D4d + D4h)
+    PreferenceHeader {
+        text: I18n.tr("Behavior")
+    }
 
-        PreferenceInput {
-            visible: root.axes.widgetStyle !== "flat" && root.axes.widgetOutlineEnabled && BarColorHelper.isCustomColor(root.axes.widgetOutlineColor)
-            label: I18n.tr("Custom outline hex")
-            placeholderText: "#40484c"
-            value: root.axes.widgetOutlineColor
-            validate: BarColorHelper.HEX_REGEX
-            errorText: I18n.tr("Hex color, e.g. #40484c")
-            modified: BarColorHelper.isCustomColor(root.axes.widgetOutlineColor)
-            onEditingFinished: value => PersonalizationConfig.setBarWidgetOutlineColor(String(value || "").trim())
-            onResetRequested: PersonalizationConfig.setBarWidgetOutlineColor(BarDefaults.DEFAULTS.widgetOutlineColor)
+    PreferenceGroup {
+        // D4h: the toggle became a three-state segmented control
+        // (关 / 开 / 智能) writing both storage keys; every follow-up row
+        // only shows while the mode is active — the default view gains no
+        // rows.
+        PreferenceVisualPicker {
+            id: autoHideModePicker
+
+            previewMode: "icon"
+            choices: [
+                {
+                    key: "off",
+                    label: I18n.tr("Off"),
+                    icon: "visibility_off"
+                },
+                {
+                    key: "on",
+                    label: I18n.tr("On"),
+                    icon: "auto_hide"
+                },
+                {
+                    key: "smart",
+                    label: I18n.tr("Smart"),
+                    icon: "brightness_auto"
+                }
+            ]
+            selectedKey: root.autoHideMode
+            onSelected: key => PersonalizationConfig.setBarAutoHideMode(String(key))
+
+            SettingsSearchAnchor {
+                target: autoHideModePicker
+                anchorId: "bar.behavior.autohide"
+            }
         }
 
         PreferenceSlider {
-            visible: root.axes.widgetStyle !== "flat" && root.axes.widgetOutlineEnabled
-            label: I18n.tr("Outline opacity")
-            from: 0.1
-            to: 1.0
-            stepSize: 0.05
-            value: root.axes.widgetOutlineOpacity
-            valueLabel: Math.round(root.axes.widgetOutlineOpacity * 100) + "%"
-            modified: Math.abs(root.axes.widgetOutlineOpacity - BarDefaults.DEFAULTS.widgetOutlineOpacity) > 0.01
-            onMoved: value => PersonalizationConfig.setBarWidgetOutlineOpacity(Math.round(value * 100) / 100)
-            onResetRequested: PersonalizationConfig.setBarWidgetOutlineOpacity(BarDefaults.DEFAULTS.widgetOutlineOpacity)
+            visible: root.autoHideMode !== "off"
+            label: I18n.tr("Autohide delay")
+            value: root.axes.autoHideDelay
+            valueLabel: root.axes.autoHideDelay <= 0 ? I18n.tr("Off") : Math.round(root.axes.autoHideDelay) + " ms"
+            from: 0
+            to: 1000
+            stepSize: 50
+            modified: root.axes.autoHideDelay !== BarDefaults.DEFAULTS.autoHideDelay
+            onMoved: value => PersonalizationConfig.setBarAutoHideDelay(Math.round(value))
+            onResetRequested: PersonalizationConfig.setBarAutoHideDelay(BarDefaults.DEFAULTS.autoHideDelay)
         }
 
         PreferenceToggle {
-            text: I18n.tr("Hover highlight")
-            subtext: I18n.tr("Show Material ripple tint over capsules on pointer hover")
-            checked: root.axes.hoverHighlight
-            modified: root.axes.hoverHighlight !== BarDefaults.DEFAULTS.hoverHighlight
-            onToggled: checked => PersonalizationConfig.setBarHoverHighlight(checked)
-            onResetRequested: PersonalizationConfig.setBarHoverHighlight(BarDefaults.DEFAULTS.hoverHighlight)
+            visible: root.autoHideMode !== "off"
+            text: I18n.tr("Strict autohide")
+            checked: root.axes.autoHideStrict
+            modified: root.axes.autoHideStrict !== BarDefaults.DEFAULTS.autoHideStrict
+            onToggled: PersonalizationConfig.setBarAutoHideStrict(checked)
+            onResetRequested: PersonalizationConfig.setBarAutoHideStrict(BarDefaults.DEFAULTS.autoHideStrict)
+        }
+
+        PreferenceToggle {
+            visible: root.autoHideMode !== "off"
+            text: I18n.tr("Reserve space when hidden")
+            checked: root.axes.pushWindows
+            modified: root.axes.pushWindows !== BarDefaults.DEFAULTS.pushWindows
+            onToggled: PersonalizationConfig.setBarPushWindows(checked)
+            onResetRequested: PersonalizationConfig.setBarPushWindows(BarDefaults.DEFAULTS.pushWindows)
+        }
+
+        PreferenceToggle {
+            visible: root.autoHideMode !== "off"
+            text: I18n.tr("Reveal while holding Super")
+            checked: root.axes.superReveal
+            modified: root.axes.superReveal !== BarDefaults.DEFAULTS.superReveal
+            onToggled: PersonalizationConfig.setBarSuperReveal(checked)
+            onResetRequested: PersonalizationConfig.setBarSuperReveal(BarDefaults.DEFAULTS.superReveal)
+        }
+
+        PreferenceToggle {
+            visible: root.autoHideMode !== "off"
+            text: I18n.tr("Peek on workspace switch")
+            checked: root.axes.peekOnWorkspaceSwitch
+            modified: root.axes.peekOnWorkspaceSwitch !== BarDefaults.DEFAULTS.peekOnWorkspaceSwitch
+            onToggled: PersonalizationConfig.setBarPeekOnWorkspaceSwitch(checked)
+            onResetRequested: PersonalizationConfig.setBarPeekOnWorkspaceSwitch(BarDefaults.DEFAULTS.peekOnWorkspaceSwitch)
+        }
+
+        PreferenceToggle {
+            text: I18n.tr("Hide over fullscreen")
+            checked: root.axes.hideOnFullscreen
+            modified: root.axes.hideOnFullscreen !== BarDefaults.DEFAULTS.hideOnFullscreen
+            onToggled: PersonalizationConfig.setBarHideOnFullscreen(checked)
+            onResetRequested: PersonalizationConfig.setBarHideOnFullscreen(BarDefaults.DEFAULTS.hideOnFullscreen)
+        }
+
+        PreferenceToggle {
+            text: I18n.tr("Click-through")
+            checked: root.axes.clickThrough
+            modified: root.axes.clickThrough !== BarDefaults.DEFAULTS.clickThrough
+            onToggled: PersonalizationConfig.setBarClickThrough(checked)
+            onResetRequested: PersonalizationConfig.setBarClickThrough(BarDefaults.DEFAULTS.clickThrough)
+        }
+
+        PreferenceToggle {
+            text: I18n.tr("Hover popouts")
+            checked: root.axes.hoverPopouts
+            modified: root.axes.hoverPopouts !== BarDefaults.DEFAULTS.hoverPopouts
+            onToggled: PersonalizationConfig.setBarHoverPopouts(checked)
+            onResetRequested: PersonalizationConfig.setBarHoverPopouts(BarDefaults.DEFAULTS.hoverPopouts)
+        }
+
+        PreferenceSlider {
+            visible: root.axes.hoverPopouts
+            label: I18n.tr("Hover popout delay")
+            value: root.axes.hoverPopoutDelay
+            valueLabel: Math.round(root.axes.hoverPopoutDelay) + " ms"
+            from: 0
+            to: 800
+            stepSize: 50
+            modified: root.axes.hoverPopoutDelay !== BarDefaults.DEFAULTS.hoverPopoutDelay
+            onMoved: value => PersonalizationConfig.setBarHoverPopoutDelay(Math.round(value))
+            onResetRequested: PersonalizationConfig.setBarHoverPopoutDelay(BarDefaults.DEFAULTS.hoverPopoutDelay)
+        }
+
+        PreferenceSelect {
+            label: root.horizontalBar ? I18n.tr("Left scroll action") : I18n.tr("Top scroll action")
+            model: root.scrollActionOptions
+            currentValue: root.axes.leftScrollAction ?? "brightness"
+            inputRegionService: PopupInputRegionService
+            modified: (root.axes.leftScrollAction ?? "brightness") !== BarDefaults.DEFAULTS.leftScrollAction
+            onSelected: value => PersonalizationConfig.setBarLeftScrollAction(String(value))
+            onResetRequested: PersonalizationConfig.setBarLeftScrollAction(BarDefaults.DEFAULTS.leftScrollAction)
+        }
+
+        PreferenceSelect {
+            label: root.horizontalBar ? I18n.tr("Right scroll action") : I18n.tr("Bottom scroll action")
+            model: root.scrollActionOptions
+            currentValue: root.axes.rightScrollAction ?? "volume"
+            inputRegionService: PopupInputRegionService
+            modified: (root.axes.rightScrollAction ?? "volume") !== BarDefaults.DEFAULTS.rightScrollAction
+            onSelected: value => PersonalizationConfig.setBarRightScrollAction(String(value))
+            onResetRequested: PersonalizationConfig.setBarRightScrollAction(BarDefaults.DEFAULTS.rightScrollAction)
+        }
+
+        PreferenceToggle {
+            text: I18n.tr("Show scroll hints")
+            checked: root.axes.showScrollHints !== false
+            modified: (root.axes.showScrollHints !== false) !== BarDefaults.DEFAULTS.showScrollHints
+            onToggled: PersonalizationConfig.setBarShowScrollHints(checked)
+            onResetRequested: PersonalizationConfig.setBarShowScrollHints(BarDefaults.DEFAULTS.showScrollHints)
         }
     }
 }

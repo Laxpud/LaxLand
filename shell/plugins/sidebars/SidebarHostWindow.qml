@@ -60,9 +60,8 @@ PanelWindow {
     }
 
     function openOnScreen(role, view, screenName) {
-        const normalizedView = role === "dashboard" && String(view || "") === "drawer" ? "info" : String(view || "");
         const views = role === "dashboard" ? ["info", "weather"] : role === "quicksettings" ? ["settings", "network", "bluetooth", "audio", "microphone", "idle", "night"] : [];
-        if (views.indexOf(normalizedView) < 0)
+        if (views.indexOf(view) < 0)
             return "INVALID_VIEW";
         const requestedScreen = BrightnessService.getScreenByName(screenName);
         if (!requestedScreen)
@@ -71,10 +70,10 @@ PanelWindow {
         openingScreenName = requestedScreen.name;
         retainedScreenName = requestedScreen.name;
         if (role === "dashboard") {
-            WidgetState.dashboardSidebarView = normalizedView;
+            WidgetState.dashboardSidebarView = view;
         } else {
             WidgetState.quickSettingsScreenName = requestedScreen.name;
-            WidgetState.quickSettingsView = normalizedView;
+            WidgetState.quickSettingsView = view;
         }
         const result = setSidebarOpen(role, true);
         openingScreenName = "";
@@ -103,7 +102,7 @@ PanelWindow {
     WlrLayershell.namespace: "nyxuri-shell-sidebars"
     // Reveal from physical screen edges, including the bar/dock reserved area.
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.keyboardFocus: (root.anySidebarOpen && !CompositorDriver.inOverview) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: root.anySidebarOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     Binding {
         target: WidgetState
@@ -128,29 +127,10 @@ PanelWindow {
     }
 
     mask: Region {
-        item: (root.anySidebarOpen && !CompositorDriver.inOverview) ? interactionRegion : null
-
-        Region {
-            item: CompositorDriver.inOverview ? dashboardSidebar.blurBackgroundItems[0] : null
-        }
-        Region {
-            item: CompositorDriver.inOverview ? dashboardSidebar.blurBackgroundItems[1] : null
-        }
-        Region {
-            item: CompositorDriver.inOverview ? dashboardSidebar.blurBackgroundItems[2] : null
-        }
-        Region {
-            item: CompositorDriver.inOverview ? quickSettingsSidebar.blurBackgroundItems[0] : null
-        }
-        Region {
-            item: CompositorDriver.inOverview ? quickSettingsSidebar.blurBackgroundItems[1] : null
-        }
-        Region {
-            item: CompositorDriver.inOverview ? quickSettingsSidebar.blurBackgroundItems[2] : null
-        }
+        item: root.anySidebarOpen ? interactionRegion : null
 
         HotCornerExclusionRegion {
-            active: CompositorDriver.hotCornersReady
+            active: NiriConfigService.ready("hot-corners")
             cornerActions: PersonalizationConfig.hotCornerActions
             surfaceWidth: root.width
             surfaceHeight: root.height
@@ -209,7 +189,7 @@ PanelWindow {
 
     MouseArea {
         anchors.fill: parent
-        enabled: root.anySidebarOpen && !CompositorDriver.inOverview
+        enabled: root.anySidebarOpen
         acceptedButtons: Qt.LeftButton
 
         onClicked: mouse => {
@@ -240,7 +220,7 @@ PanelWindow {
     CompositorBlurRegion {
         targetWindow: root
         backgroundItem: dashboardSidebar.blurBackgroundItem
-        additionalBackgroundItems: dashboardSidebar.blurBackgroundItems.concat(quickSettingsSidebar.blurBackgroundItems)
+        additionalBackgroundItems: [quickSettingsSidebar.blurBackgroundItem]
         blurEnabled: PersonalizationConfig.sidebarBlurEnabled
     }
 
