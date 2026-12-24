@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""Withdraw Nautilus-owned inode/directory MIME default from niri-mimeapps.list."""
+"""Withdraw Nautilus-owned inode/directory MIME default and New Document templates."""
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mime_state import deactivate
+import mime_state
+import templates_state
 
 
 def main() -> int:
     try:
-        deactivate()
+        mime_state.deactivate()
+        templates_state.deactivate()
     except OSError as exc:
-        print(f"[!] Nautilus MIME cleanup failed: {exc}", file=sys.stderr)
+        print(f"[!] Nautilus hook cleanup failed: {exc}", file=sys.stderr)
         return 1
     return 0
 

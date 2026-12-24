@@ -148,6 +148,7 @@ class TestNautilusMpvManifests(unittest.TestCase):
             PLUGINS / "nautilus" / "hooks" / "activate",
             PLUGINS / "nautilus" / "hooks" / "deactivate",
             PLUGINS / "nautilus" / "hooks" / "mime_state.py",
+            PLUGINS / "nautilus" / "hooks" / "templates_state.py",
             PLUGINS / "mpv" / "hooks" / "activate",
             PLUGINS / "mpv" / "hooks" / "deactivate",
             PLUGINS / "mpv" / "hooks" / "mime_state.py",
@@ -650,6 +651,117 @@ class TestNautilusMpvLifecycleAndMime(unittest.TestCase):
             self.assertEqual(entries["inode/directory"], "org.gnome.Nautilus.desktop;")
             for mime in VIDEO_MIMES:
                 self.assertEqual(entries[mime], "mpv.desktop;")
+
+    def test_nautilus_templates_lifecycle_preserves_third_party_and_user_edits(self):
+        import xml.etree.ElementTree as ET
+        import zipfile
+
+        with TempEnv() as ctx, redirect_stdout(StringIO()), patch(
+            "laxland.deploy.engine.missing_packages", return_value=[]
+        ):
+            templates_dir = ctx.home / "Templates"
+            templates_dir.mkdir(parents=True, exist_ok=True)
+            (ctx.env.config_dir / "user-dirs.dirs").write_text(
+                'XDG_TEMPLATES_DIR="$HOME/Templates"\n', encoding="utf-8"
+            )
+            foreign = templates_dir / "Custom.odt"
+            foreign.write_bytes(b"foreign-template")
+            # Pre-existing Markdown.md must not be overwritten or removed on off.
+            existing_md = templates_dir / "Markdown.md"
+            existing_md.write_text("# My Header\n", encoding="utf-8")
+
+            steps = plugin_on("nautilus")
+            self.assertTrue(all(s.ok for s in steps), steps)
+
+            for name in ("File", "Text.txt", "Table.csv"):
+                p = templates_dir / name
+                self.assertTrue(p.is_file() and p.read_bytes() == b"", name)
+
+            for name, required_part in (
+                ("Office Document.docx", "word/document.xml"),
+                ("Office Spreadsheet.xlsx", "xl/worksheets/sheet1.xml"),
+                ("Office Presentation.pptx", "ppt/slides/slide1.xml"),
+            ):
+                p = templates_dir / name
+                self.assertTrue(p.is_file() and p.stat().st_size > 0, name)
+                with zipfile.ZipFile(p) as zf:
+                    self.assertIsNone(zf.testzip(), name)
+                    self.assertIn("[Content_Types].xml", zf.namelist(), name)
+                    self.assertIn(required_part, zf.namelist(), name)
+                    for member in zf.namelist():
+                        ET.fromstring(zf.read(member))
+
+            self.assertEqual(existing_md.read_text(encoding="utf-8"), "# My Header\n")
+            self.assertEqual(foreign.read_bytes(), b"foreign-template")
+
+            # User edits one Laxland-created template; replay and off must preserve it.
+            txt = templates_dir / "Text.txt"
+            txt.write_text("custom boilerplate\n", encoding="utf-8")
+            replay = plugin_on("nautilus")
+            self.assertTrue(all(s.ok for s in replay), replay)
+            self.assertEqual(txt.read_text(encoding="utf-8"), "custom boilerplate\n")
+
+            off_steps = plugin_off("nautilus")
+            self.assertTrue(all(s.ok for s in off_steps), off_steps)
+            for name in (
+                "File",
+                "Table.csv",
+                "Office Document.docx",
+                "Office Spreadsheet.xlsx",
+                "Office Presentation.pptx",
+            ):
+                self.assertFalse((templates_dir / name).exists(), name)
+            self.assertEqual(txt.read_text(encoding="utf-8"), "custom boilerplate\n")
+            self.assertEqual(existing_md.read_text(encoding="utf-8"), "# My Header\n")
+            self.assertEqual(foreign.read_bytes(), b"foreign-template")
+            self.assertFalse((ctx.env.state_dir / "nautilus" / "templates.json").exists())
+
+    def test_nautilus_templates_custom_dir_migration_and_symlink_rejection(self):
+        with TempEnv() as ctx, redirect_stdout(StringIO()), patch(
+            "laxland.deploy.engine.missing_packages", return_value=[]
+        ):
+            custom_dir = ctx.home / "MyTemplates"
+            (ctx.env.config_dir / "user-dirs.dirs").write_text(
+                'XDG_TEMPLATES_DIR="$HOME/MyTemplates"\n', encoding="utf-8"
+            )
+            steps = plugin_on("nautilus")
+            self.assertTrue(all(s.ok for s in steps), steps)
+            expected = (
+                "File",
+                "Markdown.md",
+                "Office Document.docx",
+                "Office Presentation.pptx",
+                "Office Spreadsheet.xlsx",
+                "Table.csv",
+                "Text.txt",
+            )
+            for name in expected:
+                self.assertTrue((custom_dir / name).is_file(), name)
+
+            # Moving XDG_TEMPLATES_DIR cleans up unmodified templates from the old directory.
+            moved_dir = ctx.home / "TemplatesV2"
+            (ctx.env.config_dir / "user-dirs.dirs").write_text(
+                'XDG_TEMPLATES_DIR="$HOME/TemplatesV2"\n', encoding="utf-8"
+            )
+            steps2 = plugin_on("nautilus")
+            self.assertTrue(all(s.ok for s in steps2), steps2)
+            for name in expected:
+                self.assertFalse((custom_dir / name).exists(), name)
+                self.assertTrue((moved_dir / name).is_file(), name)
+
+            off_steps = plugin_off("nautilus")
+            self.assertTrue(all(s.ok for s in off_steps), off_steps)
+            for name in expected:
+                self.assertFalse((moved_dir / name).exists(), name)
+
+            # Symlinked Templates directory must be refused safely.
+            outside = ctx.home / "outside_dir"
+            outside.mkdir()
+            moved_dir.rmdir()
+            moved_dir.symlink_to(outside)
+            bad_steps = plugin_on("nautilus")
+            self.assertTrue(any(not s.ok and "hook-failed" in s.detail for s in bad_steps), bad_steps)
+            self.assertEqual(list(outside.iterdir()), [])
 
 
 if __name__ == "__main__":
