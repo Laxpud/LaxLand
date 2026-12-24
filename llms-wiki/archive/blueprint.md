@@ -3,8 +3,8 @@
 ## 文档状态
 
 当前 P3 的基础体验完成判定已撤回，正在按 [母体复用与恢复计划](recovery.md) 纠偏。
-本页维护设计边界；任务状态唯一维护在 [Shell ROADMAP](../ROADMAP.md)，
-约束见 [AGENTS](../AGENTS.md)，来源证据见 [审计](audit.md)。
+本页维护设计边界；任务状态唯一维护在 [Shell ROADMAP](../../ROADMAP.md)，
+约束见 [AGENTS](../../AGENTS.md)，来源证据见 [审计](audit.md)。
 目录迁移与接口存在不证明视觉、输入和完整功能已恢复。
 
 “精神 → 详细计划 → 开发”是开发推进顺序，不意味着必须新增一个轻量程序启动复杂程序。
@@ -93,7 +93,7 @@ app 协调，域 backend 执行；Action Gateway 不包揽业务。先用两个�
 设置和安全锁屏；核心最低面不等于永久删除这些功能。Cava、天气地图、歌词等重型
 附加功能不进入奠基闭包。静态色板可用于奠基，后续必须兑现原生壁纸/M3 同构 palette.toml。
 
-TemplateAdapter 根据 Wiki 的 [主题适配](../../configs/noctalia/README.md)、注册配置和
+TemplateAdapter 根据 Wiki 的 主题适配 (`../../configs/noctalia/README.md`)、注册配置和
 真实模板确定渲染器/变量契约；GTK CSS、Fcitx SVG、Kitty、Starship 与用户模板无需重写
 的承诺保留，不能未经调查自创有限 Jinja 子集并声称完全兼容。
 

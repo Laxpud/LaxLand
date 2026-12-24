@@ -2,7 +2,7 @@
 
 > 形态机制的核心：活动选择存状态记录（整型轴在插件记录的 `form` 字段，槽位轴在顶层
 > `forms` 字典），deploy 时读它决定 src 是哪个目录。写时序铁律 + 原子写堵死所有
-> 「半途崩溃留下错乱态」的故障路径。源码：`nyxuri/deploy/forms.py`。唯一动词：`nyxuri use`。
+> 「半途崩溃留下错乱态」的故障路径。源码：`laxland/deploy/forms.py`。唯一动词：`laxland use`。
 
 ## 两根形态轴（R0-2 杀词并轨）
 
@@ -19,7 +19,7 @@
   从未切换的插件读出 `"default"`。
 - **槽位轴** → 账本顶层 `forms` 键：`{<plugin>: {<slot>: <变体>}}`。
 
-**历史兼容（一版周期，R0-3 清扫）**：退役的 `~/.config/nyxuri/forms/<app>.active`
+**历史兼容（一版周期，R0-3 清扫）**：退役的 `~/.config/laxland/forms/<app>.active`
 marker 文件只读不写——读到合法值即采纳进账本并删除文件；非法内容告警后忽略
 （账本是唯一真相，垃圾 marker 不再冻结部署）。用户形态存储目录已从
 `nyx_dir/presets/` 一次性迁移至 `nyx_dir/forms/`（同一文件系统，目录原子改名）。
@@ -38,10 +38,10 @@ deploy 时根据活动形态选源目录，四条分支 + 一条冻结：
    （dest 已空，reset 后下次自愈）。
 2. **active == "default"** → `src=app_root`（仓库默认配置）。
 3. **官方形态**（`plugins/<app>/__forms__/<active>/` 存在）→ `src=` 该目录。
-4. **用户形态**（`~/.config/nyxuri/forms/<app>/<active>/` 存在）→ `src=` 该目录。
+4. **用户形态**（`~/.config/laxland/forms/<app>/<active>/` 存在）→ `src=` 该目录。
    官方优先：同名时先查仓库再查用户。
 5. **找不到** → `src=None`（冻结 dest + 警告），**绝不回 default**（会静默擦用户配置）。
-   `~/.config/<app>` 保持当前内容、未重新部署，提示用户 `nyxuri use <app> list` 选新的。
+   `~/.config/<app>` 保持当前内容、未重新部署，提示用户 `laxland use <app> list` 选新的。
 
 ## 写时序铁律
 
@@ -117,15 +117,15 @@ default = "default"
 ## CLI（`use` 动词，唯一形态入口）
 
 ```
-nyxuri use <插件> list                # 列所有形态，* 标当前活动（list 即 status）
-nyxuri use <插件> <形态>              # 切形态（default = 回默认 = reset）
-nyxuri use <插件> save <名>           # 当前配置存成用户形态（过滤 __custom__）
-nyxuri use <插件> edit <名>           # 在 $EDITOR 里直接改用户形态目录（改完重新 use 生效）
-nyxuri use <插件> delete <名>         # 删用户形态（官方不能删）
-nyxuri use <插件> slots               # 查询插件声明的所有槽位轴及可用变体
-nyxuri use <插件> slot <轴> <变体>    # 切换槽位轴（如 nyxuri use niri slot effects xray-blur）
+laxland use <插件> list                # 列所有形态，* 标当前活动（list 即 status）
+laxland use <插件> <形态>              # 切形态（default = 回默认 = reset）
+laxland use <插件> save <名>           # 当前配置存成用户形态（过滤 __custom__）
+laxland use <插件> edit <名>           # 在 $EDITOR 里直接改用户形态目录（改完重新 use 生效）
+laxland use <插件> delete <名>         # 删用户形态（官方不能删）
+laxland use <插件> slots               # 查询插件声明的所有槽位轴及可用变体
+laxland use <插件> slot <轴> <变体>    # 切换槽位轴（如 laxland use niri slot effects xray-blur）
 ```
 
 `save` 拒 `default`（保留字）、拒官方同名（官方优先）。`delete` 同样拒这两类。`edit` 也拒
 （官方形态只读）——想改官方形态的口味，先切它再 `save` 成用户形态。也可跳过命令，直接
-编辑 `~/.config/nyxuri/forms/<插件>/<名>/` 里的文件，切换即部署。
+编辑 `~/.config/laxland/forms/<插件>/<名>/` 里的文件，切换即部署。

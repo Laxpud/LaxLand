@@ -4,9 +4,9 @@
 > 原位置：`llms-wiki/ubuntu-compatibility.md`，另收录本次任务的范围决定。
 > 本文保存当时的开发与实机验收事实，不作为现行安装指南或持续更新的任务台账。
 
-现行说明见 [Ubuntu 兼容指南](../llms-wiki/ubuntu-compatibility.md)，任务状态见
-[ROADMAP](../ROADMAP.md#ubuntu-兼容)，记录分工见
-[fork 协作规则](../llms-wiki/fork-workflow.md#文档分工与开发记录)。
+现行说明见 [Ubuntu 兼容指南](../llms-wiki/distro-compatibility.md)，任务状态见
+[ROADMAP](../ROADMAP.md)，记录分工见
+[fork 协作规则](../llms-wiki/fork-rules.md)。
 各阶段的“本轮”“未执行”“待验收”均指该阶段当时的情况；后续验证不会改写前面的历史结论。
 以下临时路径仅供追溯，不保证文件长期存在；未将原始日志、截图或机器配置复制进仓库。
 
@@ -167,7 +167,7 @@ Mango 来源：[官方安装说明](https://mangowm.github.io/docs/installation/
   不再等待旧激活请求超时；用户确认 Ghostty 以及未经启动器预热、直接 Super+E
   打开的 Nautilus 均正常。Niri、Noctalia 与原有 Fcitx 配置产生的新进程正常运行，
   portal 返回暗色偏好，Fcitx IPC 返回激活状态。此结果验证本机的会话集成修复，
-  不表示该竞态只会发生在 Ubuntu，也不覆盖 [Fcitx 新安装目标目录缺陷](../llms-wiki/ubuntu-compatibility.md#fcitx-配置路径限制)。
+  不表示该竞态只会发生在 Ubuntu，也不覆盖 [Fcitx 新安装目标目录缺陷](../llms-wiki/distro-compatibility.md)。
 - 同次登录发现 `drkonqi-coredump-launcher` 持续报告自身崩溃，形成高频循环。
   已用 `systemctl --user mask --runtime --now drkonqi-coredump-launcher.socket
   drkonqi-coredump-launcher@.service` 临时阻断，未卸载或永久禁用 KDE 组件；运行时
@@ -216,5 +216,5 @@ apt-get --simulate install niri noctalia python3-gi python3-cairo python3-gi-cai
 
 Niri 中还需实际验证 Shell 动作、锁屏解锁、GTK/Qt/浏览器输入、通知、剪贴板、
 portal 文件选择与屏幕共享，以及多显示器布局和自定义配置保留。自研 Shell 的预览
-与切换方法见 [开发指南](../llms-wiki/shell/development.md)，可选功能缺口见
-[Shell 已知问题](../shell/KNOWN-ISSUES.md)；静态配置校验和 IPC 就绪不代表这些功能全部可用。
+与切换方法见 开发指南 (`../llms-wiki/shell/development.md`)，可选功能缺口见
+Shell 已知问题 (`../shell/KNOWN-ISSUES.md`)；静态配置校验和 IPC 就绪不代表这些功能全部可用。

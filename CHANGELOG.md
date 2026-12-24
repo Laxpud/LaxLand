@@ -1,11 +1,36 @@
 # Changelog
 
-此文件记录 Nyxuri 每个版本中用户可感知的重要变化。
+此文件记录 **LaxLand**（以及上游基线 `ech678/Nyxuri`）每个版本中用户可感知的重要变化。
+
+> **GPL-3.0 衍生与修改声明**：**LaxLand**（`Laxpud/LaxLand`）是基于 [ech678/Nyxuri](https://github.com/ech678/Nyxuri)（原作者 Echoes678，GPL-3.0）自 **2026-12** 起独立修改演进的多发行版硬分叉。下方保留上游历史变更记录原文，并在顶部追加 LaxLand 独立演进变更。
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，
 版本号遵循 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)。
 
-## [Unreleased]
+## [Unreleased] — LaxLand
+
+> 自 2026-12 起脱离上游 `ech678/Nyxuri` 独立演进为多发行版 Linux Wayland 桌面插件引擎。
+
+### Changed
+- **全栈改名与品牌独立**：项目与 CLI 统一更名为 **LaxLand** / `laxland`，配置路径迁至 `~/.config/laxland`，状态与 Vault 目录迁至 `~/.local/state/laxland`，Fish 速查助手更名为 `laxhelp`
+- **主题与图标插件中性化**：个人插件重命名为 `gtk-theme`、`qt-theme`、`icons`（含光标与托盘图标覆写），去个人身份绑定以便公开复用
+- **三 WM 键位矩阵与硬件中立输入模板统一**：统一 Niri / Umbriel / Mango 移动、工作区与常用窗口快捷键（`Mod` / `Mod+Shift` / `Mod+Ctrl` / `Mod+Shift+Ctrl`、`Mod+Q`/`C`/`F`/`Shift+F`/`A`/`~`），统一 `shell-action.sh` 截图网关，拆分硬件中立的 `input` 模板（`niri/input.kdl`、`mango/input.conf`），并将个人鼠标灵敏度留给 `__custom__`
+- **Fish 与 Kitty 升级**：Fish 收编跨 Shell `proxy {on|off|status}` 工具链、`fzf` (`bat`/`batcat`/`cat -n`) 与 `ll`/`la`/`l`/`y` 助手并移除上游个人函数 `ask_agy`；Kitty 新增 `Ctrl+滚轮` 缩放与 `Maple Mono NF CN` → `JetBrains Mono` 自动字体探测回退（同步接入 `laxland doctor`）
+- **Zed 默认配置精简**：移除 `LXGW WenKai Mono` 回退字体，默认设置 `terminal.font_size: 16.0` 与 `soft_wrap: "editor_width"`
+- **文档体系重写**：重写双语 `README.md` / `README.zh-CN.md`、`AGENTS.md`、`ROADMAP.md` 与 `llms-wiki/` 活区索引，清理失效的上游 Wiki 与已裁撤 Shell 文档
+
+### Added
+- **独立 `nautilus` 插件**：拆分 `nautilus` 依赖声明（Arch / Ubuntu / Fedora 三端适配，含 `ffmpegthumbnailer` 视频缩略图），内置顶层右键「在 `<终端>` 中打开」Python 扩展与安全目录 MIME 默认关联（关闭插件时 Vault 干净撤回）
+- **独立 `mpv` 插件**：整合 `uosc` / `memo` / `thumbfast` / `autoload` 模板、Noctalia 动态配色联动与视频 MIME 默认关联（保留 `__custom__.conf` 与运行时日志）
+- **Fedora RPM Fusion + Terra 交互式预检**：在 `laxland doctor` 与装包前按层探测缺失的 RPM Fusion Free / Nonfree 与 Terra 源，列出受影响插件与确切启用命令并交由用户确认，绝不静默修改系统源
+
+### Removed
+- 移除上游实验性自研 Quickshell 桌面（`shell/` 及其对应测试与 `llms-wiki/shell/` 文档），统一以 Noctalia V5 作为默认桌面壳
+- 移除专用于反向向上游提 PR 的 `tools/prepare-pr.py`、`.pr-exclude` 与过期上游 GitHub Wiki 镜像 `humans-wiki/`
+
+---
+
+## [Upstream Unreleased] — ech678/Nyxuri
 
 ### Changed
 - 裸 `nyxuri` 现在直接打开全新的交互面板；缺少 python-textual 时会询问是否直接安装（同意即装好进面板），拒绝或装败才留在命令行动词模式，旧的行式全屏菜单（主菜单、勾选清单、形态与插件工坊）整体退役

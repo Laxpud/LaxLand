@@ -1,6 +1,6 @@
 # Nyxuri Shell 全树结构清单与迁移映射
 
-> 契约依据：[ROADMAP.md](../ROADMAP.md) R4-C 结构收敛与全面去 C++。
+> 契约依据：[ROADMAP.md](../../ROADMAP.md) R4-C 结构收敛与全面去 C++。
 > 本清单覆盖 `app/`、`modules/`、`shared/`、`native/`、`bin/`、`packaging/` 六大代码分支。
 > 逐文件标定 `保留`、`移动`、`合并`、`删除`、`阻断` 处置动作，记录所有者、消费者、I/O 与副作用。
 

@@ -24,7 +24,7 @@
 不能按当前树路径不存在推断原功能不存在。历史源码引用用代码路径表示，
 从固定提交或完整参考树读取，不链接到已经移除的现树位置。恢复步骤见 [恢复计划](recovery.md)。
 用户报告 Bar 滚轮失效、通知透明与错位；尚未逐项实机复现。已提取并逐文件核验参考树：909 个文件、11,943,087 字节、18 个可执行文件，
-内容与权限全部匹配固定 Git 树；来源与核验见 [SOURCE](../references/clavis-15403b9/SOURCE.md)。
+内容与权限全部匹配固定 Git 树；来源与核验见 SOURCE (`../references/clavis-15403b9/SOURCE.md`)。
 参考树位于`shell/references/clavis-15403b9/`，保留完整原始路径；不参与运行、构建或部署。
 [恢复矩阵](recovery-matrix.md) 覆盖全功能入口及原路径/现路径，
 [输入附件](recovery-inputs.md) 逐一列出显式交互。未修改运行代码或实测产品恢复。
@@ -35,7 +35,7 @@
 
 ### 启动闭包
 
-[shell.qml](../shell.qml) 的 `ShellRoot` 直接创建 `shell/AppShell.qml`。AppShell 静态导入 `Clavis.Niri` 和多个功能目录，直接实例化 DisplayOverlays、WallpaperBackground、DesktopCardHost、Bar、DockHost、Keystone、RegionSelector、SidebarHostWindow、HotCorners、Lock、PowerMenu、LauncherWindow。这里是**对象装配事实**，并不意味着每个对象的所有内部窗口和后台都已活跃。
+`../shell.qml` 的 `ShellRoot` 直接创建 `shell/AppShell.qml`。AppShell 静态导入 `Clavis.Niri` 和多个功能目录，直接实例化 DisplayOverlays、WallpaperBackground、DesktopCardHost、Bar、DockHost、Keystone、RegionSelector、SidebarHostWindow、HotCorners、Lock、PowerMenu、LauncherWindow。这里是**对象装配事实**，并不意味着每个对象的所有内部窗口和后台都已活跃。
 
 AppShell 的完成钩子初始化 I18n、DisplayColor、LyricsTrackService、SystemIdentityService；歌词初始化明确接通 MPRIS 曲目和 native Lyrics，不能仅隐藏歌词画面来封存它。`DisplayColor.evaluate()` 又把 Gamma 能力拉入启动路径。`shell/Services/DisplayColor.qml` 还引用天气位置。
 
@@ -47,7 +47,7 @@ AppShell 的完成钩子初始化 I18n、DisplayColor、LyricsTrackService、Sys
 
 **原版 Niri 约束**：Nyxuri 使用官方原版 Niri。`Clavis.Niri` 是上游自定义桥，其标准 IPC 能力与依赖魔改合成器的高级扩展须分别审计；不将整个插件视为原版能力，也不认定所有桥内功能都必须删除。动画目标、最小化、浮动移动/视差需分别调查，不能按名称认定全部依赖魔改；只有已证实不兼容的扩展才隔离。基础工作区/窗口/输出接口以标准协议实测为准。导入时缺插件的启动失败仍是当前事实，不能据此推断必须安装魔改 Niri。
 
-依赖真值为 [packaging/dependencies.json](../packaging/dependencies.json) 和构建声明，而不是 issue 中的概括。当前上游完整安装面很大，不能直接搬入 Nyxuri CORE_DEPS。
+依赖真值为 `../packaging/dependencies.json` 和构建声明，而不是 issue 中的概括。当前上游完整安装面很大，不能直接搬入 Nyxuri CORE_DEPS。
 
 | 能力 | 当前证据 | 重构要求 |
 | --- | --- | --- |
@@ -326,8 +326,8 @@ MaterialSymbol 用系统 Material Symbols 字体，文件不是内嵌资产；�
 | `shell/core/tests/process_quit_test.cpp` | 进程对象：2, 11, 20, 25, 41 |
 | `shell/core/tests/weather_climate_normals_test.cpp` | 文件接口：5, 71 |
 | `shell/core/tests/weather_location_test.cpp` | 文件接口：5, 47 |
-| [scripts/capture/LockSnapshot.qml](../scripts/capture/LockSnapshot.qml) | 计时器：14 |
-| [tests/qml/tst_gamma_backend.qml](../tests/qml/tst_gamma_backend.qml) | 原生导入：3 |
+| `../scripts/capture/LockSnapshot.qml` | 计时器：14 |
+| `../tests/qml/tst_gamma_backend.qml` | 原生导入：3 |
 | `shell/tools/window-preview/Fixture.qml` | 计时器：14 |
 | `shell/tools/window-preview/Preview.qml` | 原生导入：4 |
 | `shell/tools/window-preview/main.cpp` | 计时器：12, 62, 106, 111, 116, 153, 168, 174；文件接口：4, 77 |
@@ -338,30 +338,30 @@ MaterialSymbol 用系统 Material Symbols 字体，文件不是内嵌资产；�
 
 | 脚本 | 候选行号 |
 | --- | --- |
-| [scripts/build/compile-launcher-shaders.sh](../scripts/build/compile-launcher-shaders.sh) | 43 |
-| [scripts/capture/screenshot_to_clipboard.sh](../scripts/capture/screenshot_to_clipboard.sh) | 5 |
-| [scripts/check-package.py](../scripts/check-package.py) | 6, 13, 43 |
+| `../scripts/build/compile-launcher-shaders.sh` | 43 |
+| `../scripts/capture/screenshot_to_clipboard.sh` | 5 |
+| `../scripts/check-package.py` | 6, 13, 43 |
 | `shell/scripts/ci/arch.sh` | 23, 36 |
 | `shell/scripts/ci/publish.sh` | 9 |
-| [scripts/dev/check.sh](../scripts/dev/check.sh) | 69, 97, 106, 107, 108, 113 |
-| [scripts/dev/format-qml.sh](../scripts/dev/format-qml.sh) | 62 |
-| [scripts/dev/generate-search-catalog.py](../scripts/dev/generate-search-catalog.py) | 15, 30, 32, 33, 101, 103, 131, 147, 148 |
-| [scripts/dev/lint-qml.sh](../scripts/dev/lint-qml.sh) | 33, 34, 78, 97, 107, 113, 127 |
-| [scripts/install/arch.py](../scripts/install/arch.py) | 15, 16, 38, 42, 46, 47, 48, 190, 263, 271, 436, 445, 478, 481, 483, 489, 513, 555, 562, 567, 572, 577, 580, 588, 616, 650, 686 |
-| [scripts/install/launcher.sh.in](../scripts/install/launcher.sh.in) | 38, 58 |
-| [scripts/lib/matugen-registry.sh](../scripts/lib/matugen-registry.sh) | 10, 11 |
-| [scripts/release.py](../scripts/release.py) | 16, 17, 74, 82, 90, 98, 105, 106, 128, 129, 181, 186, 201, 202, 204, 213, 214, 228, 231, 233, 242, 256, 279, 280, 283, 284, 285, 290, 337, 395, 422, 437 |
-| [scripts/system/display_preview.py](../scripts/system/display_preview.py) | 315, 332, 345, 363 |
-| [scripts/system/manage-niri-effects.sh](../scripts/system/manage-niri-effects.sh) | 4 |
-| [scripts/system/manage-niri-fragment.sh](../scripts/system/manage-niri-fragment.sh) | 4 |
-| [scripts/system/niri_config.py](../scripts/system/niri_config.py) | 2, 15, 39, 80, 96, 99, 118, 184, 187, 202, 203, 205, 236, 239, 254, 260, 307, 309, 311, 312, 320, 527, 539, 544, 547, 553, 587, 620, 621, 689, 707, 722, 730, 737, 738, 758, 763, 768 |
-| [scripts/system/niri_outputs.py](../scripts/system/niri_outputs.py) | 1, 3 |
-| [scripts/system/overview.sh](../scripts/system/overview.sh) | 12, 25 |
-| [scripts/theme/generate_matugen_colors.sh](../scripts/theme/generate_matugen_colors.sh) | 6, 72, 73, 83, 84, 99, 104, 106 |
-| [scripts/theme/list_cursor_icon_themes.sh](../scripts/theme/list_cursor_icon_themes.sh) | 13 |
-| [scripts/theme/manage_matugen_templates.sh](../scripts/theme/manage_matugen_templates.sh) | 6, 28, 29, 31, 109, 114, 126 |
-| [scripts/theme/set_system_color_scheme.sh](../scripts/theme/set_system_color_scheme.sh) | 17, 18, 22, 29, 37 |
-| [scripts/theme/write_niri_cursor_config.sh](../scripts/theme/write_niri_cursor_config.sh) | 4 |
+| `../scripts/dev/check.sh` | 69, 97, 106, 107, 108, 113 |
+| `../scripts/dev/format-qml.sh` | 62 |
+| `../scripts/dev/generate-search-catalog.py` | 15, 30, 32, 33, 101, 103, 131, 147, 148 |
+| `../scripts/dev/lint-qml.sh` | 33, 34, 78, 97, 107, 113, 127 |
+| `../scripts/install/arch.py` | 15, 16, 38, 42, 46, 47, 48, 190, 263, 271, 436, 445, 478, 481, 483, 489, 513, 555, 562, 567, 572, 577, 580, 588, 616, 650, 686 |
+| `../scripts/install/launcher.sh.in` | 38, 58 |
+| `../scripts/lib/matugen-registry.sh` | 10, 11 |
+| `../scripts/release.py` | 16, 17, 74, 82, 90, 98, 105, 106, 128, 129, 181, 186, 201, 202, 204, 213, 214, 228, 231, 233, 242, 256, 279, 280, 283, 284, 285, 290, 337, 395, 422, 437 |
+| `../scripts/system/display_preview.py` | 315, 332, 345, 363 |
+| `../scripts/system/manage-niri-effects.sh` | 4 |
+| `../scripts/system/manage-niri-fragment.sh` | 4 |
+| `../scripts/system/niri_config.py` | 2, 15, 39, 80, 96, 99, 118, 184, 187, 202, 203, 205, 236, 239, 254, 260, 307, 309, 311, 312, 320, 527, 539, 544, 547, 553, 587, 620, 621, 689, 707, 722, 730, 737, 738, 758, 763, 768 |
+| `../scripts/system/niri_outputs.py` | 1, 3 |
+| `../scripts/system/overview.sh` | 12, 25 |
+| `../scripts/theme/generate_matugen_colors.sh` | 6, 72, 73, 83, 84, 99, 104, 106 |
+| `../scripts/theme/list_cursor_icon_themes.sh` | 13 |
+| `../scripts/theme/manage_matugen_templates.sh` | 6, 28, 29, 31, 109, 114, 126 |
+| `../scripts/theme/set_system_color_scheme.sh` | 17, 18, 22, 29, 37 |
+| `../scripts/theme/write_niri_cursor_config.sh` | 4 |
 
 ## P0 调查结论与契约沉淀
 
@@ -466,7 +466,7 @@ MaterialSymbol 用系统 Material Symbols 字体，文件不是内嵌资产；�
 
 ### 1. 资源盘点概况
 
-基于 `shell/scripts/dev/audit-lifecycle.py --inventory` 提取的完整机器可读清单（[lifecycle-inventory.json](lifecycle-inventory.json)）：
+基于 `shell/scripts/dev/audit-lifecycle.py --inventory` 提取的完整机器可读清单（`lifecycle-inventory.json`）：
 - **总治理资源项**：266 项（覆盖 `Timer`、`Process`、`FileView`、`Network`、`IPC`、`NativeConsumer`、`ExternalCommand`）。
 - **外部命令全收敛**：除 `app/ActionGateway.qml` 外，全库所有直接外部命令调用全部消除；`AppShell.qml`（loginctl）、`IdleService.qml`（niri msg）、`SpotlightCatalog.qml`（notify-send）、`TimerService.qml`（notify-send）、`AvatarService.qml`（notify-send）、`AudioRecordingService.qml`（notify-send）、`BezierCurveEditor.qml`（wl-copy）、`BezierCurveLayerEditor.qml`（wl-copy）及 `ApplicationService.qml` 均全部收敛至 `ActionGateway.execute(args, owner)`。
 - **高风险 Teardown 覆盖率**：100%。所有后台进程流（`SystemMonitorService`、`KeyboardLockService`、`AudioRecordingService`、`RecordingService`、`AwwwWallpaperService`、`WallpaperService` 等）均实现 `Component.onDestruction` 终止与资源注销。

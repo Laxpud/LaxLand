@@ -1,4 +1,4 @@
-# Nyxuri 设计哲学与架构愿景
+# LaxLand 设计哲学与架构愿景
 
 > 极简不是风格，是秩序感：几何精度（对齐规整）+ 做减法（砍掉一切不必要的）。
 > 本页是全项目哲学的唯一权威：ROADMAP 以五条标准为阶段验收门禁，其余文档只引用不复述。
@@ -32,14 +32,14 @@
 
 ## 2. 目标：桌面插件引擎
 
-Nyxuri 是桌面插件引擎，不是安装器；安装器只是它的一次性引导。
+LaxLand 是桌面插件引擎，不是安装器；安装器只是它的一次性引导。
 
 **一份 manifest 声明一切，一份状态记录一切，一条执行流改变一切。**
 
 ```
-Nyxuri = 引擎（catalog · engine · store）
-       + 目录（万物皆插件，manifest 全量声明）
-       + 界面（CLI / TUI / 自研 Shell，等价动词）
+LaxLand = 引擎（catalog · engine · store）
+        + 目录（万物皆插件，manifest 全量声明）
+        + 界面（CLI / TUI，等价动词）
 
 插件 = kitty 配置 / fcitx 皮肤 / greeter / 壁纸包 / Shell 域 / ……
 状态 = off ↔ on 原子切换：切换前快照 + 准确披露，切换后交报告

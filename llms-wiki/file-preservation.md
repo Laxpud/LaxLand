@@ -3,7 +3,7 @@
 > 跨部署保留用户文件 = **一条判定规则**（#139，所有权 carry）+ **三层实现机制**
 > （Dunder / manifest preserve / preserve_values，刻意不合并）。规则的判定权在
 > 状态基线，机制的实现各守其位——后人勿把三者"统一"进任何一方。
-> 源码：`nyxuri/deploy/atomic.py`（`atomic_replace_item`）。
+> 源码：`laxland/deploy/atomic.py`（`atomic_replace_item`）。
 
 ## 判定规则（#139）：swap 永不销毁引擎解释不了的文件
 
@@ -35,7 +35,7 @@
 
 零交互是刻意的：宁可错保，不可错删；报告按判定分组全量交底（受保护文件 /
 你的改动 / 用户文件 / 来源不明各自成节），不做中途确认弹窗。Ghost 插件由
-update 报告逐插件提示 `nyxuri on <plugin>` 收编。
+update 报告逐插件提示 `laxland on <plugin>` 收编。
 
 ## 机制 1：Dunder `__custom__`（模板预留槽的命名约定）
 
@@ -102,13 +102,12 @@ carry 吞掉按名保留）。
 
 ## 存储路径与命名边界
 
-Nyxuri 元数据只许在 `~/.config/nyxuri/`（backups、用户形态、hooks）。
-`~/.config/<app>/` 里不塞 Nyxuri 自己的东西——`__custom__` 是约定保留名，属 app 配置一部分，
-不算"拉屎"。`manifest.toml` 是仓库元数据，deploy 时被 `_deploy_ignore_factory` 跳过，不进 dest。
+LaxLand 元数据只许在 `~/.config/laxland/`（backups、用户形态、hooks）。
+`~/.config/<app>/` 里不塞 LaxLand 自己的东西——`__custom__` 是约定保留名，属 app 配置一部分。`manifest.toml` 是仓库元数据，deploy 时被 `_deploy_ignore_factory` 跳过，不进 dest。
 
 ## XDG 根目录边界
 
-引擎目前仅支持默认 XDG 用户根目录布局（`nyxuri/system/env.py:validate_xdg_layout()`、`nyxuri/launcher.sh` 与 `install.sh` 均在锁与日志之前执行同一校验）：若环境变量中设置了 `XDG_CONFIG_HOME`、`XDG_CACHE_HOME`、`XDG_DATA_HOME` 或 `XDG_STATE_HOME`，其解析路径必须分别等于 `$HOME/.config`、`$HOME/.cache`、`$HOME/.local/share` 与 `$HOME/.local/state`。遇到指向其他路径的拆分布局时，入口会在产生任何读写副作用前以 `XDGLayoutError` 明确拒绝，不会静默覆写环境变量。
+引擎目前仅支持默认 XDG 用户根目录布局（`laxland/system/env.py:validate_xdg_layout()`、`laxland/launcher.sh` 与 `install.sh` 均在锁与日志之前执行同一校验）：若环境变量中设置了 `XDG_CONFIG_HOME`、`XDG_CACHE_HOME`、`XDG_DATA_HOME` 或 `XDG_STATE_HOME`，其解析路径必须分别等于 `$HOME/.config`、`$HOME/.cache`、`$HOME/.local/share` 与 `$HOME/.local/state`。遇到指向其他路径的拆分布局时，入口会在产生任何读写副作用前以 `XDGLayoutError` 明确拒绝，不会静默覆写环境变量。
 
 ## 动词语义表（谁传什么立场）
 
@@ -117,7 +116,7 @@ Nyxuri 元数据只许在 `~/.config/nyxuri/`（backups、用户形态、hooks�
 | `update`（普通） | ✓ | 状态 | True（宁可错保，Ghost 冻结 + 提示） | ✓ |
 | `update --force` | ✓ | 无 | False（模板认领 payload 名，自放文件仍搬入） | ✓ |
 | `install` / `on` | ✓ | 状态 | False（收编：payload 名归引擎，自放文件搬入） | ✓ |
-| `nyxuri test` | ✓ | 状态 | False（"对齐仓库"语义，含硬件中立清洗） | ✓ |
+| `laxland test` | ✓ | 状态 | False（"对齐仓库"语义，含硬件中立清洗） | ✓ |
 | `rollback`（默认精确恢复，#56） | ✗ | — | 纯快照还原 | ✗（历史快照覆盖实机，零穿透） |
 | `rollback --keep-custom`（显式保留，#56） | ✗ | — | 快照还原 + 显式保留 | ✓（当前 `__custom__` 搬入新树并报告） |
 | 形态切换（整型轴 / 槽位轴） | ✗ | — | 原样模板替换（显式选择形态） | ✓ |

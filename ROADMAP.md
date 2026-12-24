@@ -1,51 +1,40 @@
-# Nyxuri Roadmap
+# LaxLand Roadmap
 
 > 全库唯一推进面（硬上限 120 行，进行中 ≤3 项，测试门禁）。
-> 分区即状态；复杂持久契约进 [llms-wiki](llms-wiki/llms.txt)，完成即压缩 1 行进 `archive/`。
+> 分区即状态；持久架构契约见 [llms-wiki](llms-wiki/llms.txt)，独立改造详案见 [Phase 3 方案](fork-notes/2026-12-23-laxland-phase3-plan.md)。
 
 ## 进行中
 
-### D5 跨表面统一 / M3 Expressive（[design-system](llms-wiki/shell/design-system.md)）
-- 红线：新代码只消费 `M3Tokens`/`M3Motion`/`M3Surface`/`M3StateLayer`，旧债棘轮只减不增
-- [x] Phase 0：引入官方 M3E 技能与 21 篇规范（`.agents/skills/m3-expressive/`）+ 克隆 `QmlMaterial` + 棘轮门禁
-- [x] Phase 1：`M3Tokens`（可自定义 `densityScale`）/ `M3Motion` 双 Scheme / 基础原语 / 双模式离屏展板
-- [x] Phase 2：L3 M3E 正典控件套件（Button XS–XL / ButtonGroup / SplitButton / Switch / Slider / Loading）
-- [x] Phase 3：动效与出生律大改（收口 419 处裸 `NumberAnimation` 与统一弹层生长容器）
-- [x] Phase 4（Settings 首站）+ Phase 5 变体旋钮：Android 16 响应式主从壳、实时搜索、原子套件换血、`ThemePage` 密度/动效/减弱动效旋钮
-- [ ] Phase 4 续：逐表面换血清账（Sidebars → Launcher → Lock → Bar）
+### Step 5：文档收口与仓库切正
+- 红线：保留 GPL-3.0 根 `LICENSE` 与上游 `ech678/Nyxuri` 归属；未经确认不动 `main` 与远程分支
+- [x] Step 5a：重写 `README.md` / `README.zh-CN.md` / `AGENTS.md` / `ROADMAP.md` / `CHANGELOG.md` 并清理废弃文档与断链
+- [ ] Step 5b（需用户确认）：将验收通过的 `dev` 切正为新 `main`，清理历史分支（`laxpud`、`backup/*`、`codex/*`）与 `upstream` 远程
 
-### qs-rs 运行时切换（[delayed-decisions](llms-wiki/delayed-decisions.md)）
-- [x] 实机隔离跑通（bar/wallpaper/dock/IPC）
-- [ ] 补齐 5 项缺口（IdleInhibitor / parentWindow / TransformWatcher / ElapsedTimer / startSystemMove）
-- [ ] 全量 Shell 探针回归后切换默认运行时
-
-### A6/A8 性能收尾（[performance-plan](llms-wiki/shell/performance-plan.md)）
-- [ ] 完成剩余资源治理收尾并补齐容器基线
+### Fedora 44+ 实机全链路验收（[distro-compatibility](llms-wiki/distro-compatibility.md)）
+- 红线：拒绝 EOL / Rawhide / 不可变系统；第三方源仅走交互式预检，禁止静默改源
+- [ ] 在 Fedora 44+ 实机按新 README 完成 `laxland` 安装、RPM Fusion + Terra 交互预检与插件 `on/off` Vault 撤回演练
+- [ ] 验证 Fedora Niri + Noctalia V5 图形登录会话、深浅主题同步与 `laxland doctor` 体检
 
 ## 待验收（实机过目，勾完归档）
 
-- [ ] **T2 新 TUI**：裸 `nyxuri` 四工作区排版、外部工具挂起恢复、旧界面零残留（[tui-design-system](llms-wiki/tui-design-system.md)）
-- [ ] **Bar 重整 & D4 存量**：外形六配方、竖置翻边、多 bar、智能隐藏、溢出与右键菜单（[bar-config](llms-wiki/shell/bar-config.md)）
-- [ ] **侧栏 M3 Shade**：一体化浮层与内嵌详情弹窗、空通知折叠（[design-system](llms-wiki/shell/design-system.md)）
-- [ ] **多合成器 & 电源插件**：Niri/Umbriel 按会话自动激活；电源空闲、全屏渐隐与防休眠
-- [ ] **T4 可控与透明**：启动失败反馈、`doctor`/`shell status` 诊断、插件崩溃熔断
-- [ ] **历史基线（B9 / D1–D2 / T3 / P4）**：壁纸切主题、系统图标、媒体宽度钳制（[b9-baseline-matrix](llms-wiki/archive/b9-baseline-matrix.md)）
+- [ ] **三 WM 键位与截图网关**：Niri / Umbriel / Mango 统一移动/工作区键位、硬件中立 `input` 模板与 `shell-action.sh` 截图回退
+- [ ] **`nautilus` 与 `mpv` 插件闭环**：Nautilus 右键「在 `<终端>` 中打开」与视频缩略图、`mpv` uosc/memo 动态配色与安全 MIME 撤回
+- [ ] **`fish` 与 `kitty` 体验升级**：`proxy {on|off|status}`、`laxhelp`、`Ctrl+滚轮` 缩放与 `Maple Mono NF CN` → `JetBrains Mono` 字体回退及 `doctor` 检查
+- [ ] **TUI 交互面板**：裸 `laxland` 四工作区排版、外部工具挂起恢复与缺 `python-textual` 时优雅回退 CLI（[tui-design-system](llms-wiki/tui-design-system.md)）
+- [ ] **双机 Rime 云同步演练**：Ubuntu / Fedora 不同 `installation_id` 经坚果云双向合并新词无冲突
 
 ## 待办队列
 
 | 项 | 域 | 范围 |
 | --- | --- | --- |
-| Settings 优化 | Shell | Settings 界面继续优化 |
-| 桌面表面 | Shell | Launcher、桌面小部件（Dock 已落地） |
-| M3 审查 | Shell | Material Design（M3）标准符合性审查 |
-| 代码重整 | 全局 | 剩余死代码清理与解耦（首批已落地） |
-| 硬件测试 | 全局 | 涉及硬件功能的实机测试 |
-| README | 文档 | 丰富说明与视觉素材（保留原意） |
-| P6 整体验收 | Shell | D 卷收官后验收离线、缺设备、锁屏、崩溃恢复与多合成器 |
+| Fedora Greeter 适配 | 发行版 | 验证 Terra `noctalia-greeter`、`_greetd`/`greetd` 用户、SELinux `restorecon` 与 `0750` polkit 回滚钩子 |
+| Umbriel 跨发行版跟进 | 合成器 | 跟踪 Ubuntu / Fedora 官方或社区源可用性后再解除 `supported = false` |
+| 硬件与多屏实机测试 | 全局 | 核验双屏缩放、高刷 VRR 与多 GPU 环境下的默认中立表现 |
+| Arch 打包同步 | 打包 | 视对外发布需要决定是否同步更新独立 `laxland-git` AUR 配方（[packaging/README.md](packaging/README.md)） |
 
 ## 归档与挂起
 
-- **已交付**：KM0–KM5 / G0–S1 / P0–P5（[roadmap-history](llms-wiki/archive/roadmap-history.md)）· Shell R1–R12 / D0–D4h（[shell-roadmap-ledger](llms-wiki/archive/shell-roadmap-ledger.md)）· **U1** Ubuntu 26.04 兼容（[distro-compatibility](llms-wiki/distro-compatibility.md)）
-- **待验收（fork）**：**F1** Fedora 44/45 兼容（DNF/RPM 后端、EOL/Rawhide/不可变拒绝、图形登录会话实机验收待补，见 [distro-compatibility](llms-wiki/distro-compatibility.md)）
-- **暂缓**：D3 撑大岛试点（[delayed-decisions](llms-wiki/delayed-decisions.md)）· 设置内搜索直通 · `legacy/ubuntu-support` 分支（PR #148）
-- **储备（不承诺）**：第三方目录站与签名 · 安全 Downdate 体系
+- **已交付（LaxLand Phase 3）**：Step 1（裁撤 Nyxuri Shell 与上游 PR 工具、精简 `zed`）· Step 2（全栈改名 `laxland` 与中性插件 `gtk-theme` / `qt-theme` / `icons`）· Step 3（三 WM 键位与硬件中立 `input`、`nautilus`/`mpv` 插件、`fish`/`kitty` 升级、Fedora RPM Fusion + Terra 交互预检）· Step 4（本机 Ubuntu 切换与 `Laxpud/dotfiles` 防冲突收口），明细见 [Phase 3 方案](fork-notes/2026-12-23-laxland-phase3-plan.md)
+- **已交付（上游基线）**：KM0–KM5 / G0–S1 / P0–P5（[roadmap-history](llms-wiki/archive/roadmap-history.md)）· **U1** Ubuntu 26.04 适配（[distro-compatibility](llms-wiki/distro-compatibility.md)）
+- **暂缓**：硬件适配 Overlay · 插件服务声明字段（触发条件见 [delayed-decisions](llms-wiki/delayed-decisions.md)）
+- **储备（不承诺）**：第三方插件目录站与签名 · 安全 Downdate 体系

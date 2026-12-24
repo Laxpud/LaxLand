@@ -58,7 +58,7 @@ mkdir -p configs/nautilus && 放配置文件
 知道"有这么个可选单元、包名叫啥"——单一扫描路径，不加第二处。
 `.optional-apps.toml` 中心登记簿已随 KM1 ② 物理删除：登记分散进各单元自己的
 manifest，**加可选软件 = 加一个目录 + 几行例外**，不碰代码、不加中心文件。
-字段详见 [manifest-schema](manifest-schema.md)。
+字段详见 [manifest-schema](../manifest-schema.md)。
 
 ## 替代了什么
 

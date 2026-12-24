@@ -1,226 +1,130 @@
 <a id="readme-top"></a>
 
 <div align="right">
-<a href="README.md">English</a> | <strong>简体中文</strong>
+  <a href="README.md">English</a> | <strong>简体中文</strong>
 </div>
 
 <div align="center">
 
-<h1>Nyxuri</h1>
+<h1>LaxLand</h1>
 
-<p><strong>Arch 系发行版上的插件化桌面配置系统</strong><br />
-<sub>慢慢来，搭好属于你的干净日常。ゆっくりしていってね！</sub></p>
-
-<p>
-<a href="https://github.com/ech678/Nyxuri/stargazers"><img height="22" src="https://m3-markdown-badges.vercel.app/stars/3/3/ech678/Nyxuri" alt="Stars" /></a>
-&nbsp;
-<a href="https://archlinux.org"><img height="22" src="https://ziadoua.github.io/m3-Markdown-Badges/badges/Arch/arch2.svg" alt="Arch Linux" /></a>
-&nbsp;
-<a href="LICENSE"><img height="22" src="https://ziadoua.github.io/m3-Markdown-Badges/badges/LicenceGPLv3/licencegplv33.svg" alt="GPL-3.0" /></a>
-</p>
-
-<a href="https://github.com/user-attachments/assets/579f8de9-4319-42de-a8a0-f3bfa23f8797">
-<img src="https://github.com/user-attachments/assets/579f8de9-4319-42de-a8a0-f3bfa23f8797" alt="Nyxuri 预览" title="Nyxuri + Noctalia · TUI 为开发中预览" width="92%" />
-</a>
+<p><strong>面向 Arch、Ubuntu 与 Fedora 的模块化、可逆 Linux Wayland 桌面插件引擎。</strong><br />
+<sub>19 个原子插件 · 3 套 Wayland 合成器 · Noctalia V5 全局 Monet 取色 · 零软链接</sub></p>
 
 <p>
-<a href="https://nyxuri.pages.dev">官网</a> · <a href="https://www.bilibili.com/video/BV1c63n6dEEG">演示</a> · <a href="https://www.reddit.com/r/niri/comments/1vf53le/nyxniri_a_material_you_desktop_config_for_niri/">Reddit</a> · <a href="https://github.com/ech678/Nyxuri/wiki/Home-zh">Wiki</a>
+  <a href="llms-wiki/distro-compatibility.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://badgewind.agmmnn.workers.dev/Arch_Linux?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@58446D)%2Cbg-(@2B223A)%2Ctext-(@E5D8FA)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=simple-icons:archlinux&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@1793D1)" /><img height="32" src="https://badgewind.agmmnn.workers.dev/Arch_Linux?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@D7C7ED)%2Cbg-(@F3EDFC)%2Ctext-(@59416F)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=simple-icons:archlinux&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@1793D1)" alt="Arch Linux" /></picture></a>
+  <a href="llms-wiki/distro-compatibility.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://badgewind.agmmnn.workers.dev/Ubuntu_26.04?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@58446D)%2Cbg-(@2B223A)%2Ctext-(@E5D8FA)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=simple-icons:ubuntu&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@E95420)" /><img height="32" src="https://badgewind.agmmnn.workers.dev/Ubuntu_26.04?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@D7C7ED)%2Cbg-(@F3EDFC)%2Ctext-(@59416F)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=simple-icons:ubuntu&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@E95420)" alt="Ubuntu 26.04" /></picture></a>
+  <a href="llms-wiki/distro-compatibility.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://badgewind.agmmnn.workers.dev/Fedora_44+?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@58446D)%2Cbg-(@2B223A)%2Ctext-(@E5D8FA)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=simple-icons:fedora&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@51A2DA)" /><img height="32" src="https://badgewind.agmmnn.workers.dev/Fedora_44+?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@D7C7ED)%2Cbg-(@F3EDFC)%2Ctext-(@59416F)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=simple-icons:fedora&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@51A2DA)" alt="Fedora 44+" /></picture></a>
+  <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="https://badgewind.agmmnn.workers.dev/GPL--3.0?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@58446D)%2Cbg-(@2B223A)%2Ctext-(@E5D8FA)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=material-symbols:balance&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@CFADFF)" /><img height="32" src="https://badgewind.agmmnn.workers.dev/GPL--3.0?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@D7C7ED)%2Cbg-(@F3EDFC)%2Ctext-(@59416F)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=material-symbols:balance&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@7548A3)" alt="许可证：GPL-3.0" /></picture></a>
 </p>
+
+<p><sub><a href="llms-wiki/distro-compatibility.md">发行版支持矩阵</a> · <a href="llms-wiki/operation-map.md">CLI 命令手册</a> · <a href="CHANGELOG.md">变更记录</a> · <a href="ROADMAP.md">路线图</a></sub></p>
 
 </div>
 
-Nyxuri 管的是桌面上那一堆配置：WM、Shell、输入法皮肤、终端……每样是一个插件，单独开关，关掉时会把自己的文件带走。我希望它足够透明，改什么之前先告诉你；哪里和预期不一样，`nyxuri doctor` 能查出来。
+## 适合做什么
 
-## 特点
+**LaxLand**（命令行与包名 `laxland`）把整套 Linux Wayland 桌面配置拆成 **19 个可独立开关的插件**。所有配置都以原子复制写入 `~/.config/`（绝不创建软链接），在 `~/.local/state/laxland/state.json` 记录受管文件哈希，关闭插件时干净撤回。
 
-<table>
-<tr>
-<td width="50%" valign="top">
-<strong>多 WM</strong><br />
-目前支持 Niri 和 MangoWM。快捷键动作统一走一层转接，换 WM、换 Shell 都不用重新记键位。
-</td>
-<td width="50%" valign="top">
-<strong>多 Shell</strong><br />
-Noctalia V5，以及我们自己的 Nyxuri Shell（基于 Quickshell，插件化，还在早期）。
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<strong>全局 Monet 取色</strong><br />
-从静态或动态壁纸取色，铺到 Shell、GTK、kitty、fcitx5 等几乎所有地方。Nyxuri Shell 也能直接用 Noctalia V5 的应用配色模板。
-</td>
-<td width="50%" valign="top">
-<strong>万物皆插件</strong><br />
-NyxMellow 输入法皮肤、Fastfetch、Kitty、Starship、Greeter、Zed、壁纸包……没开的插件不常驻，零开销。
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<strong>改动不丢</strong><br />
-带 <code>__custom__</code> 的文件和 <code>monitor.kdl</code> 更新时原样保留。形态（比如 Kitty 透明度）一条命令就能切。
-</td>
-<td width="50%" valign="top">
-<strong>走得干净</strong><br />
-纯 Python 标准库，不装 pip 依赖。关掉插件会把配置清理干净，出问题还有快照可以回滚。
-</td>
-</tr>
-</table>
+- **可逆开关与 Vault 干净撤回**：`laxland on <插件>` 开启插件，`laxland off <插件>` 抹净受管配置。名称含 `__custom__` 的个人文件以及 `manifest.toml` 声明保留的文件（如 `monitor.kdl`）在停用时自动收存至 `~/.local/state/laxland/vault/<插件>/`，重新开启时自动捞回；停用绝不背地卸载系统软件包。
+- **零外部依赖核心**：引擎基于纯 Python 3.11+ 标准库运行（无需任何 `pip` 依赖；系统安装 `python-textual` 时自动开启交互式 TUI 控制面板）。
+- **三 WM 统一键位与硬件中立模板**：覆盖 **Niri**、**Umbriel** 与 **Mango** 三套 Wayland 合成器，提供硬件中立的 `input` 模板、统一键位矩阵、**Noctalia V5** 桌面壳与统一截图网关（`~/.config/laxland/scripts/shell-action.sh`）：
+  - `Mod + 方向` 切换焦点 · `Mod+Shift + 方向` 移动窗口 · `Mod+Ctrl + 方向` 屏内调整/交换 · `Mod+Shift+Ctrl + 方向` 跨屏甩窗
+  - `Mod+1..9` / `Mod+Shift+1..9` 切换与携带工作区 · `Mod+Q` 关闭 · `Mod+C` 居中 · `Mod+F` 最大化 · `Mod+Shift+F` 全屏 · `Mod+A` 星环启动器 · `Mod+~` 浮动终端
+  - `Print` / `Mod+Shift+S` 区域截图 · `Ctrl+Print` / `Mod+Ctrl+S` 全屏静默复制 · `Alt+Print` 当前窗口截图（Noctalia 运行时调用冻结框选标注与静默复制，否则自动回退合成器原生截图）
+- **全局 Monet 动态取色**：从静态或视频壁纸提取 Material You 色板，经 `noctalia`、`theme` 共享模板与 `gtk-theme` / `qt-theme` / `icons` 插件同步至 GTK3/GTK4、Qt/KDE、终端与托盘图标。
 
-<details>
-<summary>给 Noctalia 做的补充小工具</summary>
+### 内置插件清单（19 个）
 
-- **Orbit 启动器**：矢量星环轮盘，常用应用、网址和 AI/搜索转盘都在上面，TOML 全自定义。
-- **壁纸选择器**：静态图片和动态视频壁纸一起检索、实时预览。
-- **划词翻译**：选中文本，马上弹出轻量释义。
-- **护眼模式** 与 **Scratchpad**：<kbd>Super</kbd> + <kbd>~</kbd> 呼出浮动 Kitty 终端。
+| 分类 | 插件 | 主要能力 |
+| --- | --- | --- |
+| **窗口合成器** | `niri`、`umbriel`、`mango` | 硬件中立 `input` 模板、统一快捷键、槽位形态热切换（`effects` / `glow` / `layout`） |
+| **外壳与主题** | `noctalia`、`theme`、`gtk-theme`、`qt-theme`、`icons`、`wallpapers` | Noctalia V5 顶栏/通知/星环工具、GTK3/GTK4 `@media` 与 Qt/KDE 动态取色模板、图标与光标覆写层 |
+| **桌面与应用** | `nautilus`、`mpv`、`fcitx5-rime`、`greeter`、`xdg-desktop-portal` | `nautilus` 顶层「在 `<终端>` 中打开」Python 扩展与视频缩略图；`mpv` 集成 `uosc`/`memo`/`thumbfast` 与动态配色；Fcitx5 + NyxMellow 皮肤 + 雾凇拼音；Noctalia 登录器；Wayland Portals |
+| **终端与开发** | `fish`、`kitty`、`starship`、`fastfetch`、`zed` | `fish` 统一 `proxy {on\|off\|status}` 工具链、`laxhelp` 速查、`fzf`/`eza`/`yazi` 助手与 Fisher 插件；`kitty` `Ctrl+滚轮` 缩放、透明形态切换与 `Maple Mono NF CN` → `JetBrains Mono` 自动字体回退 |
 
-</details>
+### 多发行版支持矩阵
 
-### Nyxuri Shell（开发中）
+| 发行版 | 包管理后端 | 支持范围与说明 |
+| --- | --- | --- |
+| **Arch Linux**（及衍生版） | `pacman` + AUR 助手（`paru` / `yay` / `shelly`） | 全部 19 个插件可用；本地 Arch 打包配方见 [packaging/README.md](packaging/README.md)。 |
+| **Ubuntu**（26.04 基线） | `apt-get` / `dpkg` | 核心插件、`niri`、`noctalia`、`greeter`、`nautilus`、`mpv`、`fcitx5-rime`、`fish`、`kitty`、`starship`、`fastfetch`、`zed` 及主题/图标均已适配。启用 `niri` / `noctalia` / `noctalia-greeter` 前需自行配置兼容 APT 源，并按需准备手动字体、`adw-gtk3`、`rime-ice` 与 `zed`。`umbriel` 与 `mango` 标记为暂不支持。 |
+| **Fedora**（传统可变 `dnf`/`dnf5` >= 44 稳定版） | `dnf` / `dnf5` + `rpm` | 仅支持官方维护期内的传统可变稳定版（**拒绝 43 及以下 EOL、Rawhide 及 OSTree/Atomic/bootc 不可变变体**；Fedora 44 需启用 `updates` 源获取 `niri >= 26.04` 与 Noctalia V5）。内置 **RPM Fusion 与 Terra 交互式预检**——按层探测缺失第三方源（多媒体/`mpv`/`ffmpegthumbnailer` 走 RPM Fusion Free，官方源与 RPM Fusion 均缺失的桌面包走 Terra），展示受影响插件与确切的 `sudo dnf install` 命令，**绝不静默修改系统源配置**，仅在用户确认后才执行启用。`umbriel`、`mango` 与 `greeter` 标记为暂不支持。 |
 
-还在全力赶工中——先把新 Quickshell 桌面里已经做出来的几个小组件摆出来看看：
+完整逐插件依赖表与平台注意事项见 [多发行版兼容](llms-wiki/distro-compatibility.md)。
 
-<table>
-<tr>
-<td width="33%" align="center" valign="top">
-<a href="https://github.com/user-attachments/assets/61177f07-f941-4825-97fb-86bbc0db9ec7"><img src="https://github.com/user-attachments/assets/61177f07-f941-4825-97fb-86bbc0db9ec7" alt="Nyxuri Shell 启动器" width="100%" /></a><br />
-<sub><strong>启动器</strong> · 统一搜索</sub>
-</td>
-<td width="33%" align="center" valign="top">
-<a href="https://github.com/user-attachments/assets/fdb55ee6-24a6-4f28-b628-614b424dfd64"><img src="https://github.com/user-attachments/assets/fdb55ee6-24a6-4f28-b628-614b424dfd64" alt="Nyxuri Shell 剪贴板" width="100%" /></a><br />
-<sub><strong>剪贴板</strong> · 瀑布流便签</sub>
-</td>
-<td width="33%" align="center" valign="top">
-<a href="https://github.com/user-attachments/assets/7c7d4a88-a40d-4c6f-a86b-b3e1b6ffc06e"><img src="https://github.com/user-attachments/assets/7c7d4a88-a40d-4c6f-a86b-b3e1b6ffc06e" alt="Nyxuri Shell 媒体卡片" width="100%" /></a><br />
-<sub><strong>媒体卡片</strong> · MPRIS 与 Monet</sub>
-</td>
-</tr>
-</table>
+## 环境准备
 
-## 安装
+- **Linux**，具备 **Python 3.11+**、`git` 与普通非 root 用户（`laxland` 拒绝以 `root` 身份运行）。
+- **默认 XDG 目录布局**（`~/.config`、`~/.cache`、`~/.local/share`、`~/.local/state`）；自定义 `XDG_*` 根目录会在写入前被拦截。
+- **各发行版前置源**：
+  - **Arch**：官方源 + 任一 AUR 助手（`paru` / `yay` / `shelly`，供 AUR 插件使用）。
+  - **Ubuntu**：如需启用 `niri` / `noctalia` / `noctalia-greeter`，请提前配好对应 APT 源。
+  - **Fedora >= 44**：传统 `dnf`/`dnf5` 系统并启用 `updates` 源；可选 RPM Fusion / Terra 会在预检阶段交互式询问。
 
-> [!WARNING]
-> `main` 分支正在激进开发。想要稳定的话，建议用最新的 [Release](https://github.com/ech678/Nyxuri/releases)。Nyxuri Shell 也远没完工，外观和架构都还会大改，暂不推荐日用。
+## 快速开始
 
-**从 AUR 安装（推荐）**
+克隆仓库并运行一次性引导脚本：
 
 ```bash
-paru -S nyxuri-git        # nyxuri 本体，不含桌面软件
-nyxuri                    # 打开面板，挑插件装桌面
+git clone --depth 1 https://github.com/Laxpud/LaxLand.git ~/LaxLand
+cd ~/LaxLand && ./install.sh
 ```
 
-> [!TIP]
-> 安装即进入系统包模式：更新交给 pacman。桌面软件不捆绑——启用哪个插件才装它需要的软件。自动支持 Shelly、paru、yay；都没有时，装 AUR 包前会先问你，并从官方仓库代装一个（CachyOS 优先 Shelly）。
->
-> **体积提示**：`nyxuri-git` 目前首次安装会拉取完整 Git 历史（可能非常大。后续更新只有几 KB，包本体约 2 MiB）。后续会继续想办法优化体积，并在下次发布正式 Release / Tag 时提供更轻量的版本。
-
-<details>
-<summary>还没有 AUR 助手？手动构建</summary>
+或使用在线一次性引导：
 
 ```bash
-# 克隆 PKGBUILD 仓库
-git clone https://aur.archlinux.org/nyxuri-git.git
-
-# 构建并安装
-cd nyxuri-git && makepkg -si
+curl -fsSL --connect-timeout 10 https://raw.githubusercontent.com/Laxpud/LaxLand/main/install.sh | bash
 ```
 
-</details>
+引导完成后，`laxland` 会链接至 `~/.local/bin/laxland`（Arch 用户也可在仓库内用 `packaging/PKGBUILD` 本地执行 `makepkg -si` 安装系统包）。
 
-**从 Git 仓库安装（开发）**
-
-```bash
-# 浅克隆：只拉最新快照；要完整历史去掉 --depth 1
-git clone --depth 1 https://github.com/ech678/Nyxuri.git ~/Nyxuri
-cd ~/Nyxuri && ./install.sh
-
-# 或独立在线安装
-curl -fsSL --connect-timeout 10 https://raw.githubusercontent.com/ech678/Nyxuri/main/install.sh | bash
-```
-
-## 上手
-
-所有事情都交给一条命令：
+### 常用命令与安全回滚
 
 ```bash
-nyxuri list                    # 所有插件和开关状态
-nyxuri on <插件>               # 开启插件
-nyxuri off <插件>              # 关闭并清理干净
-nyxuri use <插件> <形态>       # 切换形态
-nyxuri doctor                  # 看看哪里不对
-nyxhelp                        # 速查菜单（nyxhelp keys 看快捷键）
+laxland                        # 打开交互式 TUI 控制面板
+laxland list                   # 查看全部 19 个插件的开关状态与当前形态
+laxland on <插件>              # 披露依赖包、原子部署并启用插件
+laxland off <插件>             # 将 __custom__/preserve 存入 Vault 并抹净受管文件
+laxland use <插件> <形态>      # 切换形态（如 kitty transparent、niri 槽位 glow）
+laxland doctor                 # 检查 Synced/Drifted/Ghost 对账状态、字体与系统体检
+laxland snapshot "调整前存档"  # 创建带备注的配置快照（滚动保留最近 30 份）
+laxland rollback               # 回滚到历史快照（加 --keep-custom 可保留自定义文件）
+laxhelp                        # 在 Fish 中查看快捷键与常用命令速查
 ```
 
 > [!NOTE]
-> 自己的修改放进名字带 `__custom__` 的文件或目录（比如 `__custom__.kdl`、`__custom__.conf`），或者写在 `monitor.kdl` 里。更新和切换形态都不会碰它们。
+> 请将个人定制放进文件名或目录名包含 `__custom__` 的条目（如 `__custom__.kdl`、`__custom__.conf`），或写入 `monitor.kdl` 等保留文件。更新与形态切换都不会覆盖它们。
 
-## 文档
+## 更多文档
 
-| 主题 | 内容 |
-| :--- | :--- |
-| [配置与自定义](https://github.com/ech678/Nyxuri/wiki/Configuration-zh) | 插件怎么组织，你的修改怎么保留 |
-| [形态](https://github.com/ech678/Nyxuri/wiki/Forms-zh) | 官方形态、槽位轴、自己写形态 |
-| [快捷键](https://github.com/ech678/Nyxuri/wiki/Keybindings-zh) | 全部按键，以及转接是怎么工作的 |
-| [CLI 命令手册](https://github.com/ech678/Nyxuri/wiki/CLI-Reference-zh) | 所有命令 |
-| [故障排除](https://github.com/ech678/Nyxuri/wiki/Troubleshooting-zh) | 进不去桌面、双显卡花屏、主题没生效 |
+| 文档 | 内容 |
+| --- | --- |
+| [多发行版兼容](llms-wiki/distro-compatibility.md) | Arch / Ubuntu / Fedora 全量适配矩阵、Fedora RPM Fusion 与 Terra 预检及注意事项 |
+| [CLI 命令手册](llms-wiki/operation-map.md) | 全部 `laxland` 动词与子命令参考 |
+| [形态机制](llms-wiki/forms.md) | 整型形态、槽位轴（`effects` / `glow` / `layout`）与用户私有形态 |
+| [文件保留契约](llms-wiki/file-preservation.md) | `__custom__` Dunder 协议、`preserve` 与 XDG 边界 |
+| [架构总览](llms-wiki/overview.md) | 仓库地图、引擎分层与完整技术 Wiki 索引 |
+| [变更记录](CHANGELOG.md) | 版本发布与独立分支修改历史 |
+| [路线图](ROADMAP.md) | 当前推进里程碑与实机验收清单 |
 
-## 其他发行版
+## 参与贡献
 
-- **Ubuntu 26.04**：已完成 APT/dpkg 后端、核心工具链、Niri 会话、Fcitx5/Portal 合流迁移与 Greeter 校验在插件架构上的适配；额外 APT 源（`niri`、`noctalia`、`noctalia-greeter`、`quickshell`）与手动字体仍需自行准备。
-- **Fedora 44 / 45**：已完成官方维护期内传统可变 `dnf`/`dnf5` 稳定版的适配（拒绝 F43 及以下 EOL、Rawhide 与不可变 OSTree/Atomic/bootc 变体；F44 需启用 `updates` 源获取 `niri >= 26.04` 与 `noctalia` v5）。核心与 Shell RPM 已接入（`starship`、`zed` 与字体走手动探针，官方 `matugen 3.1.0` 缺少 `--source-color-index`，`mango` 与 `greeter` 暂不支持）。已对照仓库元数据、解包 RPM 与单测核验，图形登录会话实机验收待补。
+欢迎在 [Laxpud/LaxLand](https://github.com/Laxpud/LaxLand) 提交使用反馈、Issue 或 PR。日常开发在 `dev` 分支（或短期 `feat/*` / `fix/*` 分支）进行，`main` 保持稳定发布态。提交改动前请先阅读 [AGENTS.md](AGENTS.md) 了解架构不变量与定向验证命令。
 
-完整适配总表与各发行版注意事项见 [多发行版兼容](llms-wiki/distro-compatibility.md)。
+## 许可证与上游致谢
 
-## 社区
+LaxLand 基于 **GNU General Public License v3.0（`GPL-3.0-only`）** 开源发布，完整许可文本见根目录 [LICENSE](LICENSE)。随仓默认壁纸 `plugins/wallpapers/lawson_fuji.webp` 来源自 Wallhaven，不包含在代码许可证范围内；第三方图标资产来源与许可证见 [plugins/icons/SOURCES.md](plugins/icons/SOURCES.md)。
 
-**交流**：TG 频道 [@linux_ricing](https://t.me/linux_ricing) · QQ 群 `631425889` · 作者 QQ `2040244628`<br />
-**反馈与支持**：[GitHub Issues](https://github.com/ech678/Nyxuri/issues) · [爱发电](https://afdian.com/a/Echoes678)
+**上游归属与修改声明（GPL-3.0 §5(a)）：**
+- LaxLand 是基于 **[ech678/Nyxuri](https://github.com/ech678/Nyxuri)**（原作者 **Echoes678** 及其[贡献者](https://github.com/ech678/Nyxuri/graphs/contributors)）独立演进的 GPL-3.0 衍生项目与多发行版硬分叉。
+- 自 **2026-12** 起由 **Laxpud** 独立修改维护：移除上游自研 Quickshell 桌面（`Nyxuri Shell`），完成全栈 `LaxLand` / `laxland` 重命名，扩展 Arch / Ubuntu / Fedora 多发行版适配（含 Fedora RPM Fusion 与 Terra 交互式预检），统一 Niri / Umbriel / Mango 快捷键与硬件中立输入模板，中性化主题与图标覆写插件，并新增独立的 `nautilus` 与 `mpv` 插件。完整变更历史见 [CHANGELOG.md](CHANGELOG.md)。
 
-## 致谢
-
-特别感谢这几位，帮我做了很多杂活呢~❤️
-
-<p>
-<a href="https://github.com/zhuhuaian"><img src="https://images.weserv.nl/?url=github.com/zhuhuaian.png&w=128&h=128&fit=cover&mask=circle" width="64" height="64" alt="@zhuhuaian" title="@zhuhuaian" /></a>
-<a href="https://github.com/Krits03"><img src="https://images.weserv.nl/?url=github.com/Krits03.png&w=128&h=128&fit=cover&mask=circle" width="64" height="64" alt="@Krits03" title="@Krits03" /></a>
-<a href="https://github.com/TyhLxxxhLrqTq"><img src="https://images.weserv.nl/?url=github.com/TyhLxxxhLrqTq.png&w=128&h=128&fit=cover&mask=circle" width="64" height="64" alt="@TyhLxxxhLrqTq" title="@TyhLxxxhLrqTq" /></a>
-<a href="https://github.com/Yulliil"><img src="https://images.weserv.nl/?url=avatars.githubusercontent.com/u/78137234&w=128&h=128&fit=cover&mask=circle" width="64" height="64" alt="@Yulliil" title="@Yulliil" /></a>
-<a href="https://github.com/StarWhiteIsBusy"><img src="https://images.weserv.nl/?url=github.com/StarWhiteIsBusy.png&w=128&h=128&fit=cover&mask=circle" width="64" height="64" alt="@StarWhiteIsBusy" title="@StarWhiteIsBusy" /></a>
-</p>
-
-以及每一位贡献者：
-
-<p>
-<a href="https://github.com/ech678/Nyxuri/graphs/contributors"><img src="https://contrib.rocks/image?repo=ech678/Nyxuri" alt="贡献者" /></a>
-</p>
-
-**参考与借鉴**
-
-- [RanXOM/glassy-niri](https://github.com/RanXOM/glassy-niri)：blur 效果
-- [SHORiN-KiWATA/shorin-niri](https://github.com/SHORiN-KiWATA/shorin-niri)：抄了很多！
-- [sanweiya/fcitx5-mellow-themes](https://github.com/sanweiya/fcitx5-mellow-themes)：NyxMellow 的圆角形状
-- [StarWhiteIsBusy/Round-Simple-Fcitx5-Skin](https://github.com/StarWhiteIsBusy/Round-Simple-Fcitx5-Skin)：NyxMellow 参考
-- [doctorlogix](https://github.com/doctorlogix)：官网设计借鉴
-- 桌面外壳参考：[Clavis](https://github.com/StatIndet/quickshell)、[end4-pC](https://github.com/pctrade/end4-pC)、[Caelestia](https://github.com/caelestia-dots/shell)、[iNiR](https://github.com/snowarch/inir)、[Omarchy](https://github.com/basecamp/omarchy)、[Noctalia](https://github.com/noctalia-dev/noctalia)、[dux-shell](https://github.com/duxlabs-dev/dux-shell)、[QmlMaterial](https://github.com/hypengw/QmlMaterial)、[Zen Browser](https://github.com/zen-browser/desktop)
-
-## 许可证
-
-本项目使用 [GPL-3.0-only](LICENSE)。随仓壁纸 `plugins/wallpapers/lawson_fuji.webp` 来自 Wallhaven，不包含在代码许可证范围内。
-
-<details>
-<summary>名字的小秘密</summary>
-
-读作 `/nɪkˈsuːri/`，是把几样喜欢的东西悄悄拼在一起：
-
-- **Nyx**：夜之女神，陪你过安静的夜晚（也是老名字 NyxNiri 的念想）。
-- **Yukkuri**（ゆっくり / にゅっくり）：放轻松，慢慢折腾。
-- **Yuri**（百合 / ゆり）：美好的日常和女孩子之间的羁绊（作者的小小私心）。
-- **…至于 URI？** 早先在架构文档里硬编过一个唬人的缩写，叫"统一运行时接口 (Unified Runtime Interface)"……忘掉它吧~ QWQ
-
-</details>
+**生态灵感与参考项目：**
+- [Noctalia](https://github.com/noctalia-dev/noctalia) · [RanXOM/glassy-niri](https://github.com/RanXOM/glassy-niri) · [SHORiN-KiWATA/shorin-niri](https://github.com/SHORiN-KiWATA/shorin-niri) · [sanweiya/fcitx5-mellow-themes](https://github.com/sanweiya/fcitx5-mellow-themes) · [StarWhiteIsBusy/Round-Simple-Fcitx5-Skin](https://github.com/StarWhiteIsBusy/Round-Simple-Fcitx5-Skin)
 
 ---
 
 <div align="right">
-<a href="#readme-top">↑ 返回顶部</a>
+  <a href="#readme-top">↑ 返回顶部</a>
 </div>

@@ -29,8 +29,8 @@ argv[0]（shebang 直启下是解释器名，不是脚本名），验证恒假�
 （附带发现：`Popen` 返回后立即读 `/proc/<pid>/cmdline` 大概率还是空的，argv 发布与 exec
 有竞态——测试需轮询等 cmdline 落地，真实运行场景不受影响。）
 
-正确做法：被测代码**懒加载**（函数内 `from nyxuri.deploy.atomic import X`），测试
-`patch("nyxuri.deploy.atomic.X")` 直接打**源模块**——运行时懒加载读到 patched 属性。
+正确做法：被测代码**懒加载**（函数内 `from laxland.deploy.atomic import X`），测试
+`patch("laxland.deploy.atomic.X")` 直接打**源模块**——运行时懒加载读到 patched 属性。
 （re-export 绑定在 `__init__` import 时，patch 源不影响 re-export，所以测试用直接子模块路径。）
 
 ## 核心测试覆盖（按功能）
@@ -38,11 +38,13 @@ argv[0]（shebang 直启下是解释器名，不是脚本名），验证恒假�
 | 功能领域 | 契约与测试形状 | 测试文件 |
 |---|---|---|
 | 形态机制（整型轴 + 槽位轴） | 四分支解析、写时序、槽位热插拔、单一 apply 路径重放、账本写入 | `tests/deploy/test_forms.py` |
-| 桌面外壳路由与网关 | `active_shell` 路由、自研 Shell 崩溃回退告警、账本记录 | `tests/shell/test_shell.py` |
+| 桌面外壳路由与网关 | Noctalia 探针、重启安全门禁与网关脚本同步 | `tests/desktop/test_config_scripts.py` |
 | Fcitx5 与输入法生态 | 雾凇方案挂载与预编译、皮肤解耦激活、深浅切换无损跟随、对等卸载 | `tests/desktop/test_fcitx.py` |
 | 登录器模块 | Noctalia Greeter 安装、状态侦测、Polkit 规则、对等卸载 | `tests/desktop/test_greeter.py` |
-| 主题同步中枢 | `nyxuri.system.theme` 动态同步 GTK3/4 与 Qt、原子写 INI | `tests/desktop/test_theme_sync.py` |
-| 合成器与网关脚本 | `session-shell.sh`、`shell-action.sh` 9 大动作分发契约与回退行为 | `tests/desktop/test_config_scripts.py` |
+| 主题同步中枢 | `laxland.system.theme` 动态同步 GTK3/4 与 Qt、原子写 INI | `tests/desktop/test_theme_sync.py` |
+| 合成器与网关脚本 | 三 WM 键位矩阵、`session-shell.sh`、`shell-action.sh` 截图与动作分发 | `tests/test_wm_keybinds.py`, `tests/desktop/test_config_scripts.py` |
+| Nautilus 与 mpv 插件 | 右键打开终端扩展、MIME 钩子、Fish/Kitty 升级与字体回退 | `tests/desktop/test_nautilus_mpv.py`, `tests/desktop/test_fish_kitty.py` |
+| Fedora 第三方源预检 | RPM Fusion / Terra 分层映射、交互授权门禁与非交互拒绝 | `tests/pkg/test_fedora_repos.py` |
 | 原子部署与保留 | 文件/目录原子 swap、中断保护栈、`__custom__` 与 preserve 保留 | `tests/deploy/test_deploy.py`, `tests/deploy/test_manifest.py` |
 | 勾选卸载与安全清除 | 依赖按需清理、受管壁纸清单过滤（绝不误删私人壁纸）、孤儿清理 | `tests/state/test_uninstall.py` |
 | 系统安装模式探测 | System / Repo / Standalone 三模式识别与 PATH 遮蔽警告 | `tests/deploy/test_system_mode.py` |
@@ -59,11 +61,11 @@ argv[0]（shebang 直启下是解释器名，不是脚本名），验证恒假�
 - **日常单域代码改动**：只跑上表对应的定向测试文件（秒级返回）。
 - **发版或重大引擎重构全量把关**：
   ```bash
-  python3 -m compileall nyxuri                                    # 语法/静态检查
+  python3 -m compileall laxland                                   # 语法/静态检查
   bash -n install.sh plugins/noctalia/*.sh plugins/niri/scripts/*.sh
   shellcheck install.sh
   python3 -m unittest discover -s tests -q                        # 全量行为契约
-  HOME=$(mktemp -d) python3 -m nyxuri test                        # 沙箱隔离部署
+  HOME=$(mktemp -d) python3 -m laxland test                       # 沙箱隔离部署
   ```
 
 ## 同步型测试门禁与对抗性验证（架构重塑卷新增）

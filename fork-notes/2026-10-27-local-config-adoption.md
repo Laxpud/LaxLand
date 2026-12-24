@@ -53,7 +53,7 @@ nyxuri on wallpapers
 - **此前已执行的操作**：先 `nyxuri on fish`，再通过原子替换恢复包含 `nvm.fish` 的原插件清单；
   因此此前的 Fish 接管包含一次命令外的个人配置恢复，不能说全过程都仅靠 Nyxuri 命令完成。
 - **本次实测**：`doctor fish` 为 `Drifted`；唯一与账本不一致的受管文件是 `fish_plugins`。
-- **源码检查**：[Fish 安装钩子](../units/fish/hooks/install-fisher) 只接受三项固定插件清单，
+- **源码检查**：Fish 安装钩子 (`../units/fish/hooks/install-fisher`) 只接受三项固定插件清单，
   其他清单会在下载或安装前拒绝。当前清单额外保留 `nvm.fish`，还沿用未带固定版本的 Fisher 名称。
 - **对命令的影响**：首次 `on` 会采纳模板清单；已启用后的普通 `on fish` 直接返回。
   普通 `update` 会保留改动清单，但重放钩子时会被拒绝；更新流程未使用钩子返回列表决定整体失败。
@@ -69,7 +69,7 @@ nyxuri on wallpapers
   `Mouse button: ctrl+scroll_up not recognized, ignoring` 与对应的 `ctrl+scroll_down` 警告。
   模板中的两条 Ctrl+滚轮字号绑定被忽略。结构解析错误列表为空并不代表这些绑定有效。
 - **范围**：这两行在接管前的主配置中也已存在，并非本次新增；它们仍存在于
-  [仓库模板](../units/kitty/kitty.conf)。Ctrl+加减号字号绑定不受此警告影响。
+  仓库模板 (`../units/kitty/kitty.conf`)。Ctrl+加减号字号绑定不受此警告影响。
 - **结论**：默认配置已应用，滚轮绑定兼容问题未修复；没有手动修改实机配置绕过问题。
 
 ### 3. Zed 默认模板会覆盖个人行为，使用用户预设接管
@@ -95,8 +95,8 @@ portal 路由，使用 KDE/KWallet。新增用户级全局路由可能影响其�
   `doctor wallpapers` 报 `Drifted`。
 - **具体状态**：`lawson_fuji.webp` 在接管前已存在，且与仓库默认文件一致；
   壁纸单元账本的 `files` 为 `{}`。
-- **原因**：[merge 部署](../nyxuri/deploy/deploy.py) 遵循不覆盖已有文件的规则，只登记本次实际新增文件；
-  [audit_units](../nyxuri/kernel/transaction.py) 却把目录内全部蓝图同名文件的哈希与账本做整体比较。
+- **原因**：merge 部署 (`../nyxuri/deploy/deploy.py`) 遵循不覆盖已有文件的规则，只登记本次实际新增文件；
+  audit_units (`../nyxuri/kernel/transaction.py`) 却把目录内全部蓝图同名文件的哈希与账本做整体比较。
   这两种集合在本机不相同，导致未改动的壁纸也被标为漂移。
 - **结论**：已命令接管，但没有伪造账本消除告警。普通 `on` 再次调用会直接返回；
   依据源码，`update --force` 对已启用壁纸也没有重新收编现有文件的路径，不能照 doctor 的通用提示
@@ -106,8 +106,8 @@ portal 路由，使用 KDE/KWallet。新增用户级全局路由可能影响其�
 
 - **实际复现**：执行 `nyxuri update` 后提示存在未提交修改，并明确报告
   `Update skipped; source and installed configs were left unchanged.`，退出码为 0。
-- **原因**：[safe_git_pull](../nyxuri/pkg/net.py) 对带改动的 repo 模式返回跳过；
-  [CLI](../nyxuri/cli.py) 只在拉取成功时重启进入配置部署，跳过时直接正常返回。
+- **原因**：safe_git_pull (`../nyxuri/pkg/net.py`) 对带改动的 repo 模式返回跳过；
+  CLI (`../nyxuri/cli.py`) 只在拉取成功时重启进入配置部署，跳过时直接正常返回。
 - **结论**：保护工作区的行为正常，但命令返回 0 不能作为配置更新成功的验收证据。
   本次没有暂存、提交、隐藏或丢弃已有修改来强行运行更新，配置更新阶段未执行。
 
@@ -115,8 +115,8 @@ portal 路由，使用 KDE/KWallet。新增用户级全局路由可能影响其�
 
 这是**源码检查及只读枚举结果，未执行实机部署复现**。
 
-[更新工作流](../nyxuri/installer/workflows.py) 使用
-[discover_deployable_apps](../nyxuri/deploy/manifest.py) 枚举所有含配置的非 merge 单元，
+更新工作流 (`../nyxuri/installer/workflows.py`) 使用
+discover_deployable_apps (`../nyxuri/deploy/manifest.py`) 枚举所有含配置的非 merge 单元，
 没有先按账本启用状态或 Ubuntu 支持声明过滤。本机枚举结果包含 `fcitx5-rime`、`mango`，
 尽管两者未启用，Mango 还明确不支持 Ubuntu。
 
@@ -130,7 +130,7 @@ portal 路由，使用 KDE/KWallet。新增用户级全局路由可能影响其�
 
 | 对象 | 原因 |
 | --- | --- |
-| fcitx5-rime | 依赖已满足，但单元目标是 `~/.config/fcitx5-rime`，应用实际读 `~/.config/fcitx5`；直接 `on` 不能代表现有输入法配置已接管。原有迁移边界见 [Ubuntu 指南](../llms-wiki/ubuntu-compatibility.md#fcitx-配置路径限制) |
+| fcitx5-rime | 依赖已满足，但单元目标是 `~/.config/fcitx5-rime`，应用实际读 `~/.config/fcitx5`；直接 `on` 不能代表现有输入法配置已接管。原有迁移边界见 [Ubuntu 指南](../llms-wiki/distro-compatibility.md) |
 | mango | 当前 Ubuntu 声明不支持；目录存在，审计为 `Ghost`，未启用或清理 |
 | greeter | 当前使用 SDDM，缺少 greetd/Noctalia Greeter；不为了填满账本切换登录管理器 |
 | `shell.*` | 当前选择 Noctalia，这些是 Nyxuri 自研 Shell 的运行时单元，不是待接管的配置目录 |

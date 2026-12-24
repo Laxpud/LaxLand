@@ -1,7 +1,7 @@
 # Shell 已修复问题归档
 
 > 冻结日期：2026-12-19 | 原位置：`llms-wiki/shell/known-issues.md`
-> 历史记录只进不改，豁免链接与内容维护；当下未修复问题见 [known-issues](../shell/known-issues.md)。
+> 历史记录只进不改，豁免链接与内容维护；当下未修复问题见 known-issues (`../shell/known-issues.md`)。
 
 ## 早期核销项（自未修复/缺口段迁出）
 
@@ -10,7 +10,7 @@
   `CompositorDriver`、应用查找启动走 `ApplicationService`，已进选装集；
   连同 `NetworkSpeed*`、`LeftSidebarButton`、`RightSidebarButton`、
   `UpdatesCount` 全部解冻。清单见
-  [shell/plugins/bar/PARKED.md](../../shell/plugins/bar/PARKED.md)。
+  `../../shell/plugins/bar/PARKED.md`。
 
 
 - [x] **TUI 桌面外壳切换已接入（2026-12-07 复核）**：旧登记「`menus.py` 无 shell

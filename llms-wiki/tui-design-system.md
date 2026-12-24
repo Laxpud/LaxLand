@@ -1,7 +1,7 @@
 # TUI 设计系统
 
-> 本页是 Nyxuri TUI（Textual）视觉与交互形态的唯一契约，以本页为准；交互原则见
-> [tui-charter](tui-charter.md)，分期与状态见 [ROADMAP](../ROADMAP.md) T2。
+> 本页是 LaxLand TUI（Textual）视觉与交互形态的唯一契约，以本页为准；交互原则见
+> [tui-charter](tui-charter.md)，状态见 [ROADMAP](../ROADMAP.md)。
 
 采用「纯纵向左脊 · 居中蓬松圆体 · 极致减法」编辑式骨架：主工作区与任务流屏无封闭外框、无长横条，靠通直均匀的 `│` 纵向左脊与留白稳住重心；仅浮层弹窗使用单层细圆角框 `╭─╮` 拉开前后层级。
 
@@ -9,7 +9,7 @@
 
 ## 1. 形态：常驻四工作区单实例
 
-- **单实例常驻**：整个会话只启动一次 `NyxuriApp`（`run(inline=False, mouse=True)`），常驻 `WorkspaceScreen` 内通过 `ContentSwitcher` 切换四个工作区（`概览` / `插件` / `形态` / `系统`），零进程重启、零套娃主菜单。
+- **单实例常驻**：整个会话只启动一次 `LaxlandApp`（`run(inline=False, mouse=True)`），常驻 `WorkspaceScreen` 内通过 `ContentSwitcher` 切换四个工作区（`概览` / `插件` / `形态` / `系统`），零进程重启、零套娃主菜单。
 - **首次引导（WelcomeScreen）**：无框居中蓬松圆体字标 + 1 行精简环境摘要 + 3 项纵向左脊选项，支持 `l` 即时切语言。
 - **任务内收（TaskScreen）**：仅在多步装包、整装、更新、卸载或失败时打开无框纵向左脊步骤树（`●` 阶段 / `⠋`→`✓`/`✗`/`·` 步骤 + `⎿` 挂接日志与底部命令尾）；轻量操作（切明暗、切形态、无装包单插件启用）走原地异步 + 180ms 防闪烁转圈 + 2.5s 自动渐隐微吐司。
 - **可控交接**：仅在需要终端密码或全屏编辑器（`$EDITOR`、分页器）时经 `ask.suspend()` 挂起 Textual 并在结束后无痕回到原画面；sudo 密码优先通过 `PasswordPromptScreen` 掩码弹窗验证。
@@ -17,7 +17,7 @@
 ## 2. 色彩：跟随终端
 
 - 只用终端 16 色，`ansi_color=True`，背景一律 `ansi_default`（透传）。
-- 不写任何 hex。配色归终端主题管：Nyxuri Shell 换壁纸 → kitty 主题重渲染 → TUI 自动跟着变。
+- 不写任何 hex。配色归终端主题管：Noctalia 换壁纸 → kitty 主题重渲染 → TUI 自动跟着变。
 
 | 角色 | 取色 | 用途 |
 | --- | --- | --- |
@@ -47,7 +47,7 @@
 
 - **画布尺寸**：主编辑画布 `#stage` 宽 92 列（`max-width: 100%; height: 1fr`），任务画布 `#task-stage` 宽 86 列，欢迎画布 `#welcome-stage` 宽 72 列，选择/多选浮层 `#modal-column` 宽 72 列，轻量弹窗（确认 / 输入 / 密码 / 加载 / 键位）`.is-dialog` 宽 58 列。
 - **光学居中与留白**：`WelcomeScreen` 及全部四工作区（概览 / 插件 / 形态 / 系统）均采用 45/55 上下留白比例（`4fr` / `5fr`）实现 Y 轴光学居中；三个子工作区统一使用固定比例 `.pane-frame`（宽 `92` 列，高 `80%`、`18–34` 行，矮屏收起上下留白取 `1fr`），切页、切过滤签、切应用或切系统子视图时框架位置与尺寸零跳动；分栏比例为插件 `44 + 6 + 42`、形态 `30 + 6 + 56`、系统 `18 + 6 + 68`，统一以 `6` 列留白（`-compact` 收为 `4` 列）分隔、零整高分隔线、零粗灰滚动条；栏首元信息占第 1 行，左右内容起始行齐平。`Wordmark` 下方留白在 `-tall` / `-medium` / `-short` 分别为 3 / 2 / 1 行。
-- **断点**：横宽 `< 60`（`-narrow`）、`60–87`（`-compact`）、`≥ 88`（`-wide`）；纵高 `< 26`（`-short`）、`26–33`（`-medium`）、`≥ 34`（`-tall`）。窄屏或矮屏自动隐藏 4 行 ASCII 字标并退化为居中 `nyxuri`；插件检视器在 `< 88` 列收为底部 1 行紧凑摘要。
+- **断点**：横宽 `< 60`（`-narrow`）、`60–87`（`-compact`）、`≥ 88`（`-wide`）；纵高 `< 26`（`-short`）、`26–33`（`-medium`）、`≥ 34`（`-tall`）。窄屏或矮屏自动隐藏 4 行 ASCII 字标并退化为居中 `laxland`；插件检视器在 `< 88` 列收为底部 1 行紧凑摘要。
 - **零长横条、零中点拼接、零重复词墙**：
   - 主界面与任务屏禁止 `──────────` 长分割线与封闭大外框；
   - 禁止在顶/底栏印 `1-4 · / · t` 快捷键墙或 `niri · dark · v4.0` 遥测拼接；
@@ -65,13 +65,13 @@
 
 ## 6. 操作全覆盖与实现约束
 
-- `nyxuri/cli.py` 的 `COMMANDS` 每个动词在 TUI 内均有入口（例外：`help`、`test`、`enable`、`disable`），由 `test_every_cli_verb_has_a_tui_entry` 断言。
-- 样式只写在 `nyxuri/tui/nyxuri.tcss`；颜色、间距、断点不进 Python 代码。
-- `textual` / `rich` 只许出现在 `nyxuri/tui/`。
+- `laxland/cli.py` 的 `COMMANDS` 每个动词在 TUI 内均有入口（例外：`help`、`test`、`enable`、`disable`），由 `test_every_cli_verb_has_a_tui_entry` 断言。
+- 样式只写在 `laxland/tui/laxland.tcss`；颜色、间距、断点不进 Python 代码。
+- `textual` / `rich` 只许出现在 `laxland/tui/`。
 - 顶栏 4 词导航支持点击、`[` `]` 轮切及静默 `1`–`4` 直达；所有浮层 `esc` 退出、破坏性确认默认焦点在「取消」。
 
 ## 7. 验收
 
 - `80×24`、`104×34`、`160×45`、`56×30` 无头渲染全部 4 工作区与核心浮层：底栏完整在视口内、无横向溢出、无未译原始键（`preset_src_*` / `tui_*`）、无 `──────────` 长横条与 `1. 取消`。
-- `tests/tui/test_tui.py`、`tests/tui/test_shell_menu.py`、`tests/test_i18n.py`、`tests/test_ai_specs.py` 全绿。
+- `tests/tui/test_tui.py`、`tests/test_i18n.py`、`tests/test_ai_specs.py` 全绿。
 - kitty 实机切主题验证 16 色自动联动与窗口拖动重排无残影。

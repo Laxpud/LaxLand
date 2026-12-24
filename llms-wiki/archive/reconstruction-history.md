@@ -51,7 +51,7 @@
   | `app/` 其余 | 不动（纯装配与宿主数据层） |
   | `scripts/` | 基本不动；例外：`generate-search-catalog.py` 与 catalog 门禁随四件套退役 |
 - **分站实施证据**：
-  - **S0-0 装载 spike（门禁先行）**（已收口）：验证注册表装载形态。结论：**file:// URL 装载形态定案**（release 0.3.2 与 master 9b0f339 双版本各 20/20）；证据见 [loader-form](../shell/loader-form.md)。
+  - **S0-0 装载 spike（门禁先行）**（已收口）：验证注册表装载形态。结论：**file:// URL 装载形态定案**（release 0.3.2 与 master 9b0f339 双版本各 20/20）；证据见 loader-form (`../shell/loader-form.md`)。
   - **S0-1 五件套机械迁移**（已收口）：对照表全量执行 + import 机械扫（旧根零命中）+ 引擎侧扫描路径随迁 + 受影响定向测试改写绿；实机验证四域复活（`shell status` → `IPC_READY`、compiled empty 零）。
   - **S0-2 运行时注册表取代四件套**（已收口）：手写 `UnitCatalog.qml`、`settings-routes.json`、`SearchCatalog.js` 生成器、`NexusNavPane.groupTable` 全部由 PluginRegistry 运行时读 `manifest.toml` 取代；16 路由 + 53 锚点 + 21 可搜索动作全部迁入 manifest。证据：`run-tests.py` 五分类 105+ 绿、`test_manifest` 59 绿、隔离实机冒烟 OK。
   - **S0-3 设置去中心化**（已收口）：设置页由插件自带（panel entry / schema 两种形态），中央设置窗降级为聚合 panel 插件。7 组域页面外迁 + `[[settings]]` 路由随迁各域 manifest。值域 schema 词表定稿（controls 五型封闭词表）。

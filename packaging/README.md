@@ -1,58 +1,34 @@
-# packaging — AUR 上架手册
+# packaging — Arch 打包配方与维护说明
 
-单包全量 `laxland-git`：引擎 + `plugins/` + `shell/` 同船，`.system-install` 标记
-驱动系统包模式（更新交给 pacman，引擎不越权 git pull）。首次克隆由
-`makepkg` 拉取主仓历史（实测 ~161 MiB，仅首次；后续增量仅数 KB），最终
-安装包约 1.9 MiB。
+本目录维护 `laxland-git` 的 Arch Linux 本地打包配方：包含引擎（`laxland/`）、全部 19 个插件蓝图（`plugins/`）与 `CHANGELOG.md`。`.system-install` 标记驱动系统包模式（更新交由 `pacman`，引擎不越权执行 `git pull`）。
 
-## 内容物
+## 文件说明
 
 | 文件 | 职责 |
 | --- | --- |
-| `PKGBUILD` | 包配方。`depends` 只有引擎运行时（`python`）；每个插件的包都在 `optdepends`——`laxland on <plugin>` 披露并代装，pacman 不强塞桌面 |
-| `gen-deps.py` | 依赖数组自动汇聚：加插件只动 `plugins/*/manifest.toml`，跑 `python3 packaging/gen-deps.py --update` 重写生成块。`ENGINE_OPTDEPENDS` 准入标准：仓库代码直接 spawn 它，或无条件引用它（QML 模块、图标字体） |
-| `laxland-git.install` | libalpm 提示钩子：升级只换 `/usr/share/laxland` 蓝图，永不自动重部署用户配置 |
+| `PKGBUILD` | 包配方。`depends` 仅包含引擎运行时（`python`）；各插件依赖全部归入 `optdepends`，启用插件时由 `laxland on <plugin>` 披露并代装 |
+| `gen-deps.py` | 依赖数组自动汇聚工具：增删插件依赖只改 `plugins/*/manifest.toml`，运行 `python3 packaging/gen-deps.py --update` 重写生成块 |
+| `laxland-git.install` | `libalpm` 提示钩子：升级只替换 `/usr/share/laxland` 蓝图，永不自动覆写用户 `~/.config/` |
 
-## 发布流程（laxland-git 已上架；以下是元数据同步与复验流程）
-
-**分工契约**：`packaging/` 是唯一真值源，AUR 仓库只收三件套（PKGBUILD、
-.SRCINFO、laxland-git.install）。维护者 Yulliil；上游作者 Echoes678 暂无
-AUR 账号（注册关闭，可在 aur-general 邮件列表申请手动建号；拿到账号后
-由 Yulliil 加 co-maintainer，或 disown/adopt 接管）。
-
-**触发规则**：GitHub push main **永不**需要动 AUR——`-git` 滚动包，
-`source` 拉 main、`pkgver()` 构建时 describe，代码层零滞后。只有元数据
-变了才需要同步：gen-deps 生成块（依赖数组）、`package()` 逻辑、install
-钩子、source 地址。漂移自查（在 AUR 克隆内跑）：
+## 本地构建与复验
 
 ```bash
-diff <(curl -s https://raw.githubusercontent.com/Laxpud/laxland/main/packaging/PKGBUILD) PKGBUILD
+cd packaging
+makepkg -si
+HOME=$(mktemp -d) /usr/bin/laxland test
 ```
 
-**维护交接卡**（同步元数据的机械操作，约 1 分钟；AUR 账号设置页挂 SSH
-key，验证 `ssh aur@aur.archlinux.org` → `HI <user>!`）：
+使用 devtools 构建并做静态检查：
 
 ```bash
-nyx=<Laxland 克隆路径> aur=<AUR 克隆路径>
-cd "$nyx" && git pull --ff-only
-cp packaging/PKGBUILD packaging/laxland-git.install "$aur/"
-cd "$aur" && makepkg --printsrcinfo > .SRCINFO
-git add -A && git commit -m "sync: packaging@$(git -C "$nyx" rev-parse --short HEAD)" && git push
+cd packaging && extra-x86_64-build
+namcap laxland-git-*.pkg.tar.zst
 ```
 
-**发布前复验**：`cd packaging && extra-x86_64-build`（devtools），随后
-`namcap laxland-git-*.pkg.tar.zst` 对照下方假阳性清单，E 级应只剩已定性
-条目；用户通道冒烟 `paru -S laxland-git && HOME=$(mktemp -d) /usr/bin/laxland test`。
-
-**门面**：`README.md` / `README.zh-CN.md` Install 段 AUR 置顶（Git 仓库段
-降级为「开发」），`humans-wiki/Home.md` / `Home-zh.md` 顶部 Install 块，
-均已回填。
-
-## namcap 已定性假阳性（勿"修复"）
+## `namcap` 已知假阳性（勿盲目“修复”）
 
 | 报错 | 定性 |
 | --- | --- |
-| `glib2 detected and not included` | `gi.repository` 经 `python-gobject` 传递（noctalia 单元声明链覆盖）；namcap 不解析依赖树 |
-| `python-typing_extensions detected` | vendor kdl 的 `if TYPE_CHECKING:` 块内兼容 fallback，运行时不触达（引擎要求 3.11+） |
-| `QML module 'qs.plugins.*' is an uninstalled dependency` | quickshell root-relative import 语义，不是 QML 包 |
-| `Dependency bash detected and implicitly satisfied` | bash 由 base 保证 |
+| `glib2 detected and not included` | `gi.repository` 经 `python-gobject` 传递（`noctalia` 插件声明链已覆盖）；`namcap` 不解析传递依赖 |
+| `python-typing_extensions detected` | 仅限类型注解分支，运行时不触达（引擎要求 Python 3.11+） |
+| `Dependency bash detected and implicitly satisfied` | `bash` 由 `base` 元包保证 |

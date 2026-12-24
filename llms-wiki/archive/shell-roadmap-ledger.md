@@ -2,12 +2,12 @@
 
 > 本文件是 shell/ROADMAP.md 的明细账：2026-10-06 路线图压缩时整卷迁入，此后**只追加、不修改**。
 > 每当路线图中一个阶段转为「已完成」，把该阶段的任务分解与验收记录追加到本文件末尾。
-> 当前状态与活跃阶段以 [shell/ROADMAP.md](../../shell/ROADMAP.md) 为准；本页只回答「当时承诺了什么、逐项如何验收」。
+> 当前状态与活跃阶段以 `../../shell/ROADMAP.md` 为准；本页只回答「当时承诺了什么、逐项如何验收」。
 
 ---
 
 
-本路线图只描述尚待执行的阶段、依赖与验收。源码和行为测试是运行事实；[Shell 开发约定](AGENTS.md)是当前设计契约；[Wiki 导航](wiki/index.md)负责指向可维护的架构、生命周期与开发资料。阶段状态仅在有可复现证据时更新，不以目录、字符串、Loader 存在或隐藏 UI 作为完成证明。
+本路线图只描述尚待执行的阶段、依赖与验收。源码和行为测试是运行事实；[Shell 开发约定](../../AGENTS.md)是当前设计契约；Wiki 导航 (`wiki/index.md`)负责指向可维护的架构、生命周期与开发资料。阶段状态仅在有可复现证据时更新，不以目录、字符串、Loader 存在或隐藏 UI 作为完成证明。
 
 ## 目标与边界
 
@@ -53,7 +53,7 @@
 
 | 状态 | 任务 | 前置 | 验收 |
 | --- | --- | --- | --- |
-| 已完成 | 建立文件级 owner、允许 import、输入/输出和副作用矩阵 | R2 | 编制 [架构边界矩阵](wiki/architecture-matrix.md)，明确四层分工、所有者与 import 白名单；升级 audit-lifecycle.py 增加 ARCH001 静态边界检查与 shared/ 零副作用约束 |
+| 已完成 | 建立文件级 owner、允许 import、输入/输出和副作用矩阵 | R2 | 编制 架构边界矩阵 (`wiki/architecture-matrix.md`)，明确四层分工、所有者与 import 白名单；升级 audit-lifecycle.py 增加 ARCH001 静态边界检查与 shared/ 零副作用约束 |
 | 已完成 | 修正跨域 singleton、backend 归属和 shared 越界 | R4-01 | 剥离 Launcher 冗余导入；Dashboard 跨域导入收敛于白名单；SplitMenuButton 移入 shared/controls 消除 SystemCards 越界；NotificationContent 提升至 notifications 域并消除 Keystone 重复副本；shared 层经契约断言绝对纯净 |
 | 已完成 | 把生命周期静态审计与行为证据分开 | R4-01 | lifecycle-inventory.json 升级为 schema v2，明确分离 static_inventory（0 违规）与 runtime_evidence；tests/test_shell.py 固化全量分层契约测试 |
 
@@ -92,7 +92,7 @@
 
 | 状态 | 任务 | 前置 | 验收 |
 | --- | --- | --- | --- |
-| 已完成 | 建立全树结构清单和迁移映射 | R4 | 完成全树 631 文件全量盘点并输出 [结构清单与迁移映射](wiki/tree-inventory.md)；标定 616 保留、12 移动、2 删除、1 合并；每项记录 owner、consumers、I/O 与副作用；tests/test_shell.py 契约全绿 |
+| 已完成 | 建立全树结构清单和迁移映射 | R4 | 完成全树 631 文件全量盘点并输出 结构清单与迁移映射 (`wiki/tree-inventory.md`)；标定 616 保留、12 移动、2 删除、1 合并；每项记录 owner、consumers、I/O 与副作用；tests/test_shell.py 契约全绿 |
 | 已完成 | 按功能域重组运行代码 | R4-C-01 | 12 项专属服务（FileSearchService、SpotlightSearchService、SpotlightToolService、AudioRecordingService、RecordingService、MediaPalette、TrayService、QuickToggleConfig、NetworkInterfaceHistoryService、TodoService、AutostartService、DisplayConfigService）成功迁回所属功能域；物理删除 ToolsBackend.qml 与 settings/SplitMenuButton.qml 冗余代理；清理 settings/backend 与 native/tools 空目录；静态审计 0 违规，tests/test_shell.py 与全量单测全绿 |
 | 已完成 | 统一全库命名法典与清理死代码假桩 | R4-C-02 | 确立全库艺术级命名法典（QML 类型/单例统一 PascalCase `*Service.qml`/`*Config.qml`，JS 工具统一 PascalCase.js 镜像别名，CLI 脚本统一 kebab-case，目录统一全小写）；物理删除 Keystone 歌词僵尸代码（5 文件）、Dock 假预览空壳（DockCaptureImage.qml）与废弃 Cava 模板（cava-colors.ini）；拔除 AudioSpectrum 与 WindowPreviewService 空桩并解除调用点假绑定；消除 Brightness 与 Bar 按钮同名冲突及 WeatherPlugin 伪命名；暂不动 native C++；单测与生命周期审计全绿 |
 | 已完成 | 收敛 `app/` 全局边界 | R4-C-02a | 彻底解决 app/services 局部状态外溢；壁纸域（WallpaperService、WallpaperSceneService、WallpaperPaletteSession、AwwwWallpaperService 4 文件）归入 modules/wallpaper；桌面卡片拖拽与展示（DesktopPresentationService、SystemCardDragSession、SystemCardDragState.js 3 文件）归入 modules/desktopcards；侧边栏抽屉番茄钟（TimerService、InfoDrawerState 2 文件）归入 modules/sidebars/dashboard/infotools；app/ 规模严格收敛至 42 文件（app/services/ 降至 38 个纯粹全局服务）；白名单与清单闭环，单测契约全绿 |
@@ -979,7 +979,7 @@ StyledPopupValueRow + common 的 RoundCorner，B3 消费）、dux 机制件 6 �
 （WidgetModel.js + SurfaceWidgetFactory/Host/Context + BarWidgetDefaults/
 DensityPresets，B4 消费）；各带 README（来源、inert 状态、消费者计划、
 B5 清算条款）。第三源（树内 QuickSettings.qml 范式 + keystone morph 引擎）
-为保护对象无需拷贝。裁剪清单成文：[bar-island](../shell/bar-island.md)
+为保护对象无需拷贝。裁剪清单成文：bar-island (`../shell/bar-island.md`)
 （四类裁剪逐件过堂 + 不抄清单 8 项裁决 + 晋升/豁免机制），llms.txt 已索引。
 
 **verbatim 偏离登记**：仅 end4 Bar.qml/BarContent.qml 剥离行尾空白共 9 行

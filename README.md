@@ -1,226 +1,130 @@
 <a id="readme-top"></a>
 
 <div align="right">
-<strong>English</strong> | <a href="README.zh-CN.md">简体中文</a>
+  <strong>English</strong> | <a href="README.zh-CN.md">简体中文</a>
 </div>
 
 <div align="center">
 
-<h1>Nyxuri</h1>
+<h1>LaxLand</h1>
 
-<p><strong>A plugin-based desktop setup system for Arch-based distros</strong><br />
-<sub>Take it easy, build your own clean daily setup. ゆっくりしていってね！</sub></p>
-
-<p>
-<a href="https://github.com/ech678/Nyxuri/stargazers"><img height="22" src="https://m3-markdown-badges.vercel.app/stars/3/3/ech678/Nyxuri" alt="Stars" /></a>
-&nbsp;
-<a href="https://archlinux.org"><img height="22" src="https://ziadoua.github.io/m3-Markdown-Badges/badges/Arch/arch2.svg" alt="Arch Linux" /></a>
-&nbsp;
-<a href="LICENSE"><img height="22" src="https://ziadoua.github.io/m3-Markdown-Badges/badges/LicenceGPLv3/licencegplv33.svg" alt="GPL-3.0" /></a>
-</p>
-
-<a href="https://github.com/user-attachments/assets/579f8de9-4319-42de-a8a0-f3bfa23f8797">
-<img src="https://github.com/user-attachments/assets/579f8de9-4319-42de-a8a0-f3bfa23f8797" alt="Nyxuri Preview" title="Nyxuri + Noctalia — TUI is a work-in-progress preview" width="92%" />
-</a>
+<p><strong>A modular, reversible Linux Wayland desktop plugin engine for Arch, Ubuntu, and Fedora.</strong><br />
+<sub>19 atomic plugins · 3 Wayland compositors · Noctalia V5 Monet theming · Zero symlinks</sub></p>
 
 <p>
-<a href="https://nyxuri.pages.dev">Website</a> · <a href="https://www.bilibili.com/video/BV1c63n6dEEG">Demo</a> · <a href="https://www.reddit.com/r/niri/comments/1vf53le/nyxniri_a_material_you_desktop_config_for_niri/">Reddit</a> · <a href="https://github.com/ech678/Nyxuri/wiki/Home">Wiki</a>
+  <a href="llms-wiki/distro-compatibility.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://badgewind.agmmnn.workers.dev/Arch_Linux?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@58446D)%2Cbg-(@2B223A)%2Ctext-(@E5D8FA)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=simple-icons:archlinux&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@1793D1)" /><img height="32" src="https://badgewind.agmmnn.workers.dev/Arch_Linux?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@D7C7ED)%2Cbg-(@F3EDFC)%2Ctext-(@59416F)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=simple-icons:archlinux&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@1793D1)" alt="Arch Linux" /></picture></a>
+  <a href="llms-wiki/distro-compatibility.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://badgewind.agmmnn.workers.dev/Ubuntu_26.04?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@58446D)%2Cbg-(@2B223A)%2Ctext-(@E5D8FA)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=simple-icons:ubuntu&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@E95420)" /><img height="32" src="https://badgewind.agmmnn.workers.dev/Ubuntu_26.04?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@D7C7ED)%2Cbg-(@F3EDFC)%2Ctext-(@59416F)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=simple-icons:ubuntu&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@E95420)" alt="Ubuntu 26.04" /></picture></a>
+  <a href="llms-wiki/distro-compatibility.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://badgewind.agmmnn.workers.dev/Fedora_44+?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@58446D)%2Cbg-(@2B223A)%2Ctext-(@E5D8FA)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=simple-icons:fedora&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@51A2DA)" /><img height="32" src="https://badgewind.agmmnn.workers.dev/Fedora_44+?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@D7C7ED)%2Cbg-(@F3EDFC)%2Ctext-(@59416F)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=simple-icons:fedora&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@51A2DA)" alt="Fedora 44+" /></picture></a>
+  <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="https://badgewind.agmmnn.workers.dev/GPL--3.0?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@58446D)%2Cbg-(@2B223A)%2Ctext-(@E5D8FA)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=material-symbols:balance&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@CFADFF)" /><img height="32" src="https://badgewind.agmmnn.workers.dev/GPL--3.0?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@D7C7ED)%2Cbg-(@F3EDFC)%2Ctext-(@59416F)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=material-symbols:balance&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@7548A3)" alt="License: GPL-3.0" /></picture></a>
 </p>
+
+<p><sub><a href="llms-wiki/distro-compatibility.md">Distro Matrix</a> · <a href="llms-wiki/operation-map.md">CLI Reference</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="ROADMAP.md">Roadmap</a></sub></p>
 
 </div>
 
-Nyxuri manages the pile of configs that make up a desktop: WM, shell, input method skin, terminal… Each one is a plugin you turn on or off on its own, and turning it off takes its files with it. I want it to be transparent: it tells you what it'll change before it does, and `nyxuri doctor` shows you where things drifted.
+## What It Does
 
-## Features
+**LaxLand** (`laxland`) manages a complete Linux Wayland desktop as **19 independently switchable plugins**. Every plugin deploys via atomic file copies into `~/.config/` (never symlinks), records managed hashes in `~/.local/state/laxland/state.json`, and withdraws cleanly when disabled.
 
-<table>
-<tr>
-<td width="50%" valign="top">
-<strong>Multi-WM</strong><br />
-Niri and MangoWM for now. Keybinds go through one action bridge, so switching WM or shell doesn't mean relearning your keys.
-</td>
-<td width="50%" valign="top">
-<strong>Multi-Shell</strong><br />
-Noctalia V5, plus Nyxuri Shell: our own, built on Quickshell, plugin-based, still early.
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<strong>Monet everywhere</strong><br />
-Colors pulled from static or video wallpapers and applied to the shell, GTK, kitty, fcitx5 and more. Nyxuri Shell can use Noctalia V5's app templates too.
-</td>
-<td width="50%" valign="top">
-<strong>Plugins all the way</strong><br />
-NyxMellow skin, Fastfetch, Kitty, Starship, Greeter, Zed, wallpapers… A plugin you haven't turned on doesn't run.
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<strong>Your edits stay</strong><br />
-Files named <code>__custom__</code> and <code>monitor.kdl</code> survive updates. Forms, like Kitty's transparency levels, switch in one command.
-</td>
-<td width="50%" valign="top">
-<strong>Clean exit</strong><br />
-Pure Python standard library, no pip. Turning a plugin off cleans up after it, and snapshots let you roll back.
-</td>
-</tr>
-</table>
+- **Reversible plugins & Vault withdrawal**: Run `laxland on <plugin>` to enable and `laxland off <plugin>` to remove managed files cleanly. Personal edits in `__custom__` files or manifest-preserved paths (`monitor.kdl`, etc.) are moved to `~/.local/state/laxland/vault/<plugin>/` on disable and restored on re-enable. System packages are never silently uninstalled.
+- **Zero-dependency core**: The engine runs on pure Python 3.11+ standard library (zero `pip` packages required; optional `python-textual` unlocks the interactive TUI panel).
+- **Unified 3-WM experience**: Ships hardware-neutral `input` templates and a shared keybind matrix across **Niri**, **Umbriel**, and **Mango**, paired with **Noctalia V5** and a unified screenshot gateway (`~/.config/laxland/scripts/shell-action.sh`):
+  - `Mod + Direction` focus · `Mod+Shift + Direction` move window · `Mod+Ctrl + Direction` in-monitor adjust/swap · `Mod+Shift+Ctrl + Direction` throw across monitors
+  - `Mod+1..9` / `Mod+Shift+1..9` workspace switch & move · `Mod+Q` close · `Mod+C` center · `Mod+F` maximize · `Mod+Shift+F` fullscreen · `Mod+A` Orbit launcher · `Mod+~` scratchpad
+  - `Print` / `Mod+Shift+S` region screenshot · `Ctrl+Print` / `Mod+Ctrl+S` fullscreen copy · `Alt+Print` active window screenshot (Noctalia freeze-annotate when running, native WM fallback otherwise)
+- **Global Monet theming**: Pulls Material You palettes from static or video wallpapers through `noctalia`, shared `theme` templates, and neutral `gtk-theme`, `qt-theme`, and `icons` overlay plugins.
 
-<details>
-<summary>Extra tools for Noctalia</summary>
+### Included Plugins (19)
 
-- **Orbit Launcher**: a vector ring menu for favorite apps, web links, and an AI/search wheel, all configurable in TOML.
-- **Wallpaper Picker**: search and live preview for both static images and video wallpapers.
-- **Pop-up Translator**: select any text and get a quick translation.
-- **Night Light** and **Scratchpad**: <kbd>Super</kbd> + <kbd>~</kbd> drops down a floating Kitty terminal.
+| Category | Plugins | Highlights |
+| --- | --- | --- |
+| **Compositors** | `niri`, `umbriel`, `mango` | Hardware-neutral `input` templates, unified keybinds, switchable slot forms (`effects`, `glow`, `layout`) |
+| **Shell & Theming** | `noctalia`, `theme`, `gtk-theme`, `qt-theme`, `icons`, `wallpapers` | Noctalia V5 bar/notifications/Orbit tools, shared GTK3/GTK4 `@media` & Qt/KDE Monet templates, icon & cursor overlay |
+| **Desktop & Apps** | `nautilus`, `mpv`, `fcitx5-rime`, `greeter`, `xdg-desktop-portal` | `nautilus` top-level "Open in `<Terminal>`" Python extension & video thumbnails; `mpv` with `uosc`/`memo`/`thumbfast` & dynamic theme; Fcitx5 + NyxMellow skin + `rime-ice`; greetd Noctalia Greeter; Wayland portals |
+| **Terminal & Dev** | `fish`, `kitty`, `starship`, `fastfetch`, `zed` | `fish` unified `proxy {on\|off\|status}`, `laxhelp`, `fzf`/`eza`/`yazi` helpers & Fisher plugins; `kitty` `Ctrl+Scroll` font scaling, transparency forms & `Maple Mono NF CN` → `JetBrains Mono` automatic fallback |
 
-</details>
+### Multi-Distro Support Matrix
 
-### Nyxuri Shell (WIP)
+| Distribution | Package Backend | Supported Scope & Notes |
+| --- | --- | --- |
+| **Arch Linux** (and Arch derivatives) | `pacman` + AUR helper (`paru` / `yay` / `shelly`) | All 19 plugins supported. Local Arch package definition in [packaging/README.md](packaging/README.md). |
+| **Ubuntu** (26.04 baseline) | `apt-get` / `dpkg` | Core plugins, `niri`, `noctalia`, `greeter`, `nautilus`, `mpv`, `fcitx5-rime`, `fish`, `kitty`, `starship`, `fastfetch`, `zed`, themes/icons. External APT repos (`niri`, `noctalia`, `noctalia-greeter`) and manual fonts/`adw-gtk3`/`rime-ice`/`zed` must be prepared by the user. `umbriel` and `mango` are marked unsupported. |
+| **Fedora** (mutable `dnf`/`dnf5` >= 44 stable) | `dnf` / `dnf5` + `rpm` | Traditional mutable stable releases only (**EOL <= 43, Rawhide, and immutable OSTree/Atomic/bootc variants are refused**; Fedora 44 requires `updates` enabled for `niri >= 26.04` and Noctalia V5). Uses an **interactive opt-in preflight for RPM Fusion & Terra** — LaxLand detects missing third-party repos (RPM Fusion Free for multimedia/`mpv`/`ffmpegthumbnailer`, Terra for packages absent from Fedora official & RPM Fusion), shows the exact `sudo dnf install` command and affected plugins, and **never silently mutates system repositories** without explicit confirmation. `umbriel`, `mango`, and `greeter` are marked unsupported. |
 
-Still under heavy construction — a few bits from the new Quickshell-based shell:
+See [llms-wiki/distro-compatibility.md](llms-wiki/distro-compatibility.md) for the complete per-plugin table and platform notes.
 
-<table>
-<tr>
-<td width="33%" align="center" valign="top">
-<a href="https://github.com/user-attachments/assets/61177f07-f941-4825-97fb-86bbc0db9ec7"><img src="https://github.com/user-attachments/assets/61177f07-f941-4825-97fb-86bbc0db9ec7" alt="Nyxuri Shell Launcher" width="100%" /></a><br />
-<sub><strong>Launcher</strong> · Unified search</sub>
-</td>
-<td width="33%" align="center" valign="top">
-<a href="https://github.com/user-attachments/assets/fdb55ee6-24a6-4f28-b628-614b424dfd64"><img src="https://github.com/user-attachments/assets/fdb55ee6-24a6-4f28-b628-614b424dfd64" alt="Nyxuri Shell Clipboard" width="100%" /></a><br />
-<sub><strong>Clipboard</strong> · Staggered notes</sub>
-</td>
-<td width="33%" align="center" valign="top">
-<a href="https://github.com/user-attachments/assets/7c7d4a88-a40d-4c6f-a86b-b3e1b6ffc06e"><img src="https://github.com/user-attachments/assets/7c7d4a88-a40d-4c6f-a86b-b3e1b6ffc06e" alt="Nyxuri Shell Media Card" width="100%" /></a><br />
-<sub><strong>Media Card</strong> · MPRIS &amp; Monet</sub>
-</td>
-</tr>
-</table>
+## Prerequisites
 
-## Installation
+- **Linux** with **Python 3.11+**, `git`, and a non-root user account (`laxland` refuses to run as `root`).
+- **Default XDG root directories** (`~/.config`, `~/.cache`, `~/.local/share`, `~/.local/state`). Custom `XDG_*` base overrides are rejected before writing.
+- **Per-distro repo setup**:
+  - **Arch**: official repos + an AUR helper (`paru`, `yay`, or `shelly`) for AUR plugins.
+  - **Ubuntu**: pre-configured compatible APT sources for `niri` / `noctalia` / `noctalia-greeter` if enabling those plugins.
+  - **Fedora >= 44**: mutable `dnf`/`dnf5` install with `updates` enabled; optional RPM Fusion / Terra repositories are offered interactively during preflight.
 
-> [!WARNING]
-> `main` moves fast right now. If you want something stable, use the latest [Release](https://github.com/ech678/Nyxuri/releases). Nyxuri Shell is far from finished, and both its look and structure will still change a lot, so don't daily-drive it yet.
+## Quick Start
 
-**From the AUR (Recommended)**
+Clone the repository and run the one-time bootstrap script:
 
 ```bash
-paru -S nyxuri-git        # the nyxuri tool itself, no desktop apps
-nyxuri                    # open the panel, pick plugins to install
+git clone --depth 1 https://github.com/Laxpud/LaxLand.git ~/LaxLand
+cd ~/LaxLand && ./install.sh
 ```
 
-> [!TIP]
-> Installing enters system-package mode: updates are handled by pacman. Desktop apps are not bundled — enabling a plugin installs only what it needs. Works with Shelly, paru, and yay. Have none? You'll be asked before one (Shelly on CachyOS, paru elsewhere) is installed from the official repos.
->
-> **Size note:** The first install of `nyxuri-git` clones the full Git history (The size can be huge; subsequent updates are just a few KB, and the installed package is ~2 MiB). I'll look into trimming this down, and a smaller tagged release package is planned for the next Release/Tag.
-
-<details>
-<summary>No AUR helper yet? Build it by hand</summary>
+Or run the standalone online bootstrap:
 
 ```bash
-# Clone the PKGBUILD repo
-git clone https://aur.archlinux.org/nyxuri-git.git
-
-# Build and install
-cd nyxuri-git && makepkg -si
+curl -fsSL --connect-timeout 10 https://raw.githubusercontent.com/Laxpud/LaxLand/main/install.sh | bash
 ```
 
-</details>
+Once installed, `laxland` is linked into `~/.local/bin/laxland` (on Arch, you can also build a local system package from `packaging/PKGBUILD` via `makepkg -si`).
 
-**From the Git repo (development)**
-
-```bash
-# Shallow clone: grabs only the latest snapshot; drop --depth 1 if you want full git history
-git clone --depth 1 https://github.com/ech678/Nyxuri.git ~/Nyxuri
-cd ~/Nyxuri && ./install.sh
-
-# Or standalone online install
-curl -fsSL --connect-timeout 10 https://raw.githubusercontent.com/ech678/Nyxuri/main/install.sh | bash
-```
-
-## Usage
-
-Everything goes through one command:
+### Common Commands & Safe Rollback
 
 ```bash
-nyxuri list                    # every plugin and its state
-nyxuri on <plugin>             # turn a plugin on
-nyxuri off <plugin>            # turn it off and clean up
-nyxuri use <plugin> <form>     # switch forms
-nyxuri doctor                  # check what's off
-nyxhelp                        # cheat sheet (nyxhelp keys for keybinds)
+laxland                        # Open the interactive TUI control panel
+laxland list                   # Show all 19 plugins, enabled states, and active forms
+laxland on <plugin>            # Disclose packages, deploy atomically, and enable a plugin
+laxland off <plugin>           # Archive __custom__/preserve to Vault and remove managed files
+laxland use <plugin> <form>    # Switch a plugin form (e.g. kitty transparent, niri slot glow)
+laxland doctor                 # Check Synced/Drifted/Ghost status, fonts, and system health
+laxland snapshot "before edit" # Save a timestamped config snapshot (30-snapshot rolling retention)
+laxland rollback               # Restore a previous config snapshot (--keep-custom preserves edits)
+laxhelp                        # In Fish: quick keybind and CLI cheatsheet
 ```
 
 > [!NOTE]
-> Put your own tweaks in files or folders with `__custom__` in the name (like `__custom__.kdl` or `__custom__.conf`), or in `monitor.kdl`. Updates and form switches never touch them.
+> Place personal overrides in files or directories whose name contains `__custom__` (for example `__custom__.kdl` or `__custom__.conf`), or in manifest-preserved files such as `monitor.kdl`. Updates and form switches leave them untouched.
 
 ## Documentation
 
-| Topic | What's in it |
-| :--- | :--- |
-| [Configuration](https://github.com/ech678/Nyxuri/wiki/Configuration) | How plugins are laid out, and how your edits are kept |
-| [Forms](https://github.com/ech678/Nyxuri/wiki/Forms) | Built-in forms, slot axes, making your own |
-| [Keybindings](https://github.com/ech678/Nyxuri/wiki/Keybindings) | Every key, and how the action bridge works |
-| [CLI Reference](https://github.com/ech678/Nyxuri/wiki/CLI-Reference) | All commands |
-| [Troubleshooting](https://github.com/ech678/Nyxuri/wiki/Troubleshooting) | Can't reach the desktop, dual-GPU glitches, themes not applying |
+| Document | Contents |
+| --- | --- |
+| [Distro Compatibility](llms-wiki/distro-compatibility.md) | Full Arch / Ubuntu / Fedora matrix, Fedora RPM Fusion & Terra preflight, and caveats |
+| [CLI Reference](llms-wiki/operation-map.md) | Complete list of `laxland` verbs and subcommands |
+| [Forms](llms-wiki/forms.md) | Whole-plugin forms, slot axes (`effects`, `glow`, `layout`), and user forms |
+| [File Preservation](llms-wiki/file-preservation.md) | `__custom__` Dunder protocol, `preserve`, and XDG boundary |
+| [Architecture Overview](llms-wiki/overview.md) | Repository layout, engine design, and full technical wiki index |
+| [Changelog](CHANGELOG.md) | Release and fork modification history |
+| [Roadmap](ROADMAP.md) | Active milestones and verification checklist |
 
-## Other Distributions
+## Contributing
 
-- **Ubuntu 26.04**: APT/dpkg backend, core toolchain, Niri session, Fcitx5/Portal merge migration, and Greeter validation are adapted onto the plugin architecture; extra APT sources (`niri`, `noctalia`, `noctalia-greeter`, `quickshell`) and manual fonts still need user setup.
-- **Fedora 44 / 45**: Traditional mutable `dnf`/`dnf5` releases are adapted (EOL Fedora 43 and below, Rawhide, and immutable OSTree/Atomic/bootc variants are refused; Fedora 44 needs `updates` enabled for `niri >= 26.04` and `noctalia` v5). Core and Shell RPMs are wired (`starship`, `zed`, and fonts remain manual; stock `matugen 3.1.0` lacks `--source-color-index`; `mango` and `greeter` are unsupported). Verified against repository metadata, unpacked RPMs, and unit tests; graphical login-session acceptance is pending.
+Issues and pull requests are welcome at [Laxpud/LaxLand](https://github.com/Laxpud/LaxLand). Daily development happens on `dev` (or short-lived `feat/*` / `fix/*` branches); `main` tracks the stable release state. Before opening a PR, read [AGENTS.md](AGENTS.md) for architecture invariants and targeted test commands.
 
-See the full support matrix and per-distro notes in [Distro Compatibility](llms-wiki/distro-compatibility.md).
+## License & Upstream Credits
 
-## Community
+LaxLand is free software licensed under the **GNU General Public License v3.0 (`GPL-3.0-only`)** — see [LICENSE](LICENSE) for the full text. The bundled fallback wallpaper `plugins/wallpapers/lawson_fuji.webp` is sourced from Wallhaven and is outside the code license; third-party icon assets and licenses are documented in [plugins/icons/SOURCES.md](plugins/icons/SOURCES.md).
 
-**Chat**: Telegram [@linux_ricing](https://t.me/linux_ricing) · QQ group `631425889` · Author's QQ `2040244628`<br />
-**Feedback & support**: [GitHub Issues](https://github.com/ech678/Nyxuri/issues) · [Afdian](https://afdian.com/a/Echoes678)
+**Upstream Attribution & Modification Notice (GPL-3.0 §5(a)):**
+- LaxLand is an independent GPL-3.0 derivative and multi-distro hard fork of **[ech678/Nyxuri](https://github.com/ech678/Nyxuri)** created by **Echoes678** and its [contributors](https://github.com/ech678/Nyxuri/graphs/contributors).
+- Independently modified by **Laxpud** since **2026-12** to remove the custom Quickshell desktop (`Nyxuri Shell`), rename the stack to `LaxLand` / `laxland`, expand Arch/Ubuntu/Fedora support (including interactive Fedora RPM Fusion & Terra preflight), unify Niri/Umbriel/Mango keybinds and hardware-neutral input templates, neutralize theme/icon overlays, and add standalone `nautilus` and `mpv` plugins. See [CHANGELOG.md](CHANGELOG.md) for the complete history.
 
-## Thanks
-
-Special thanks to these folks for helping me out with so much odd work~❤️
-
-<p>
-<a href="https://github.com/zhuhuaian"><img src="https://images.weserv.nl/?url=github.com/zhuhuaian.png&w=128&h=128&fit=cover&mask=circle" width="64" height="64" alt="@zhuhuaian" title="@zhuhuaian" /></a>
-<a href="https://github.com/Krits03"><img src="https://images.weserv.nl/?url=github.com/Krits03.png&w=128&h=128&fit=cover&mask=circle" width="64" height="64" alt="@Krits03" title="@Krits03" /></a>
-<a href="https://github.com/TyhLxxxhLrqTq"><img src="https://images.weserv.nl/?url=github.com/TyhLxxxhLrqTq.png&w=128&h=128&fit=cover&mask=circle" width="64" height="64" alt="@TyhLxxxhLrqTq" title="@TyhLxxxhLrqTq" /></a>
-<a href="https://github.com/Yulliil"><img src="https://images.weserv.nl/?url=avatars.githubusercontent.com/u/78137234&w=128&h=128&fit=cover&mask=circle" width="64" height="64" alt="@Yulliil" title="@Yulliil" /></a>
-<a href="https://github.com/StarWhiteIsBusy"><img src="https://images.weserv.nl/?url=github.com/StarWhiteIsBusy.png&w=128&h=128&fit=cover&mask=circle" width="64" height="64" alt="@StarWhiteIsBusy" title="@StarWhiteIsBusy" /></a>
-</p>
-
-And everyone who has contributed:
-
-<p>
-<a href="https://github.com/ech678/Nyxuri/graphs/contributors"><img src="https://contrib.rocks/image?repo=ech678/Nyxuri" alt="Contributors" /></a>
-</p>
-
-**Borrowed from**
-
-- [RanXOM/glassy-niri](https://github.com/RanXOM/glassy-niri): blur effects
-- [SHORiN-KiWATA/shorin-niri](https://github.com/SHORiN-KiWATA/shorin-niri): copied a ton from here!
-- [sanweiya/fcitx5-mellow-themes](https://github.com/sanweiya/fcitx5-mellow-themes): NyxMellow's rounded corners
-- [StarWhiteIsBusy/Round-Simple-Fcitx5-Skin](https://github.com/StarWhiteIsBusy/Round-Simple-Fcitx5-Skin): NyxMellow reference
-- [doctorlogix](https://github.com/doctorlogix): website design inspiration
-- Desktop shell inspirations: [Clavis](https://github.com/StatIndet/quickshell), [end4-pC](https://github.com/pctrade/end4-pC), [Caelestia](https://github.com/caelestia-dots/shell), [iNiR](https://github.com/snowarch/inir), [Omarchy](https://github.com/basecamp/omarchy), [Noctalia](https://github.com/noctalia-dev/noctalia), [dux-shell](https://github.com/duxlabs-dev/dux-shell), [QmlMaterial](https://github.com/hypengw/QmlMaterial), and [Zen Browser](https://github.com/zen-browser/desktop)
-
-## License
-
-Nyxuri is licensed under [GPL-3.0-only](LICENSE). The bundled wallpaper `plugins/wallpapers/lawson_fuji.webp` is sourced from Wallhaven and is outside the code license.
-
-<details>
-<summary>The little secret behind the name</summary>
-
-Pronounced `/nɪkˈsuːri/`, it's a mashup of a few things I really like:
-
-- **Nyx**: goddess of the night, company for quiet nights (and a nod to the old name, NyxNiri).
-- **Yukkuri** (ゆっくり / にゅっくり): take it easy, take your time tinkering.
-- **Yuri** (百合 / ゆり): sweet everyday life and the bonds between girls (a little personal bias from the author).
-- **…URI?** Early on I made up a fancy backronym in the architecture docs, "Unified Runtime Interface". Just forget about it~ QWQ
-
-</details>
+**Ecosystem Inspirations & References:**
+- [Noctalia](https://github.com/noctalia-dev/noctalia) · [RanXOM/glassy-niri](https://github.com/RanXOM/glassy-niri) · [SHORiN-KiWATA/shorin-niri](https://github.com/SHORiN-KiWATA/shorin-niri) · [sanweiya/fcitx5-mellow-themes](https://github.com/sanweiya/fcitx5-mellow-themes) · [StarWhiteIsBusy/Round-Simple-Fcitx5-Skin](https://github.com/StarWhiteIsBusy/Round-Simple-Fcitx5-Skin)
 
 ---
 
 <div align="right">
-<a href="#readme-top">↑ Back to top</a>
+  <a href="#readme-top">↑ Back to top</a>
 </div>

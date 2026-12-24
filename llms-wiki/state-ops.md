@@ -1,14 +1,14 @@
 # State Ops — 快照生命周期与勾选式卸载
 
 > 状态域三件事：store（fail-closed 状态存储 `state.json`）、snapshot（30 个滚动快照，防灾回滚点）与 uninstall（受保护备份 + 勾选式清理）。
-> 源码：`nyxuri/state/store.py`、`nyxuri/state/backup.py`、`nyxuri/state/uninstall.py`；CLI 动词见
+> 源码：`laxland/state/store.py`、`laxland/state/backup.py`、`laxland/state/uninstall.py`；CLI 动词见
 > [operation-map](operation-map.md)。
 
 ---
 
 # 状态存储（store）
 
-`nyxuri/state/store.py` 采用 **fail-closed** 契约：
+`laxland/state/store.py` 采用 **fail-closed** 契约：
 
 - `store_path()` 拒绝带符号链接父目录的路径；`_read_raw()` 拒绝符号链接或非普通文件形式的 `state.json`。
 - 每次读取后经 `validate_state()` 校验 `plugins` / `forms` / `sources` 结构、合法插件 id、形态名与受管相对路径。
@@ -20,10 +20,10 @@
 
 ## 快照存储拓扑
 
-所有状态信息放在 Nyxuri 自己的目录内，不在 `~/.config/` 根目录散放元数据：
+所有状态信息放在 LaxLand 自己的目录内，不在 `~/.config/` 根目录散放元数据：
 
 ```
-~/.config/nyxuri/backups/
+~/.config/laxland/backups/
 ├── snapshot_20260912_140000/
 │   ├── niri/
 │   ├── kitty/
@@ -53,10 +53,10 @@
 ## CLI 接口
 
 ```bash
-nyxuri snapshot [note]                  # 创建新快照
-nyxuri snapshot list                    # 列出所有可用快照（带序号与时间）
-nyxuri snapshot delete [index]          # 删除指定序号的快照
-nyxuri rollback [index] [--keep-custom] # 回滚到指定快照（默认精确恢复，可选显式保留自定义配置）
+laxland snapshot [note]                  # 创建新快照
+laxland snapshot list                    # 列出所有可用快照（带序号与时间）
+laxland snapshot delete [index]          # 删除指定序号的快照
+laxland rollback [index] [--keep-custom] # 回滚到指定快照（默认精确恢复，可选显式保留自定义配置）
 ```
 
 
@@ -69,7 +69,7 @@ nyxuri rollback [index] [--keep-custom] # 回滚到指定快照（默认精确�
 默认勾选 = `cli` 与已登记/有受管文件的插件（`plugin:<uid>`，对应原 standard 范围）。其余默认不勾。
 
 ```
-用户配置                 Nyxuri 自身              插件（已登记且活跃或有受管文件）
+用户配置                 LaxLand 自身             插件（已登记且活跃或有受管文件）
 [ ] nyx_dir              [✓] cli                  [✓] <plugin_id>
 [ ] archives             [ ] state
                          [ ] cache
@@ -77,23 +77,23 @@ nyxuri rollback [index] [--keep-custom] # 回滚到指定快照（默认精确�
 
 ## CLI 适配
 
-- `nyxuri uninstall`（无参）→ 交互勾选清单（默认 standard 范围）
-- `nyxuri uninstall --all`（或 `purge` / `--purge` 参数）→ 跳过勾选、全选 + 确认
+- `laxland uninstall`（无参）→ 交互勾选清单（默认 standard 范围）
+- `laxland uninstall --all`（或 `purge` / `--purge` 参数）→ 跳过勾选、全选 + 确认
 - 非交互式（管道，非 TTY）→ 使用 standard 默认勾选范围
-- 检测到 system 模式 → 清单末尾提示通过包管理器卸载系统包（Arch 提示 `sudo pacman -R nyxuri-git`）
+- 检测到 system 模式 → 清单末尾提示通过包管理器卸载系统包（Arch 提示 `sudo pacman -R laxland-git`）
 
 ## 受保护卸载备份（`uninstall-backups`）与执行顺序
 
-卸载前若勾选了 `state` 或 `nyx_dir`，引擎要求同步选中全部已管理插件（避免卸载后遗留孤立启用状态）。开始执行前，`uninstall_nyxuri()` 会先创建 `pre-uninstall safety snapshot`，校验后复制到 `~/.local/state/nyxuri/uninstall-backups/<快照名>`（`0o700` 目录）并二次校验；随后所有勾选插件统一走 `engine.plugin_off(uid, cascade=...)` 停用并运行各自的 `post_remove` 钩子。即便用户勾选了删除 `nyx_dir` 与 `state`，`uninstall-backups/` 目录也会被保留在恢复路径保护集内，不会被一并清空。
+卸载前若勾选了 `state` 或 `nyx_dir`，引擎要求同步选中全部已管理插件（避免卸载后遗留孤立启用状态）。开始执行前，`uninstall_laxland()` 会先创建 `pre-uninstall safety snapshot`，校验后复制到 `~/.local/state/laxland/uninstall-backups/<快照名>`（`0o700` 目录）并二次校验；随后所有勾选插件统一走 `engine.plugin_off(uid, cascade=...)` 停用并运行各自的 `post_remove` 钩子。即便用户勾选了删除 `nyx_dir` 与 `state`，`uninstall-backups/` 目录也会被保留在恢复路径保护集内，不会被一并清空。
 
 ```
-1. 安全快照与保护副本    创建 pre-uninstall 快照并校验拷贝至 ~/.local/state/nyxuri/uninstall-backups/
+1. 安全快照与保护副本    创建 pre-uninstall 快照并校验拷贝至 ~/.local/state/laxland/uninstall-backups/
 2. 插件停用 FIRST       selected_plugins 统一执行 engine.plugin_off（先归档与抹白，再跑 post_remove 钩子）
-3. nyx_dir              ~/.config/nyxuri/（跳过受保护的共享生活区与 uninstall-backups；清理历史 NyxNiri/nyxniri）
+3. nyx_dir              ~/.config/laxland/（跳过受保护的共享生活区与 uninstall-backups）
 4. archives             只删预存的 *_archive_* 历史归档
-5. cli                  ~/.local/bin/nyxuri（及匹配的 nyxniri / nyxuri-shell 符号链接）
-6. state                ~/.local/state/nyxuri/（保留 uninstall-backups/；在所有插件钩子完成之后执行）
-7. cache                ~/.cache/nyxuri/（连带清理历史小写目录 ~/.cache/nyxniri）
+5. cli                  ~/.local/bin/laxland
+6. state                ~/.local/state/laxland/（保留 uninstall-backups/；在所有插件钩子完成之后执行）
+7. cache                ~/.cache/laxland/
 ```
 
 **核心时序**：插件钩子先于 `nyx_dir` 与 `state` 删除——`fcitx5-rime`、`greeter` 等插件的 `post_remove` 需要读取状态目录或备份记录，因此 `state_dir` 必须存活到插件停用全部完成之后；而 `uninstall-backups/` 在整个卸载完成后仍然保留，作为事后人工恢复的最后保险。

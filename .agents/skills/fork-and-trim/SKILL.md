@@ -1,22 +1,20 @@
 ---
 name: fork-and-trim
 description: >-
-  Port or rewrite Laxland Shell widgets, services, or plugins from upstream
-  reference trees (references/iNiR, Noctalia, end4, Clavis, Caelestia). Use
-  whenever adapting mature upstream QML/JS code instead of writing from scratch.
+  Selectively port compositor or desktop plugin recipes from mature upstream
+  references into LaxLand plugins/ without full upstream merges.
 ---
 
-# Fork & Trim（整抄再裁）
+# Fork & Trim（定向抽抄与减法适配）
 
-严禁从零手写残卷冒充整抄。凡有上游成熟实现，一律先物理复制原件再做减法适配。
+凡有成熟上游配方，优先按插件目录物理拷入再做减法适配，严禁全库硬合或从零脑补。
 
 ## 步骤
 
-1. **核对基线**：读 `llms-wiki/shell/references.md`，确认 `references/` 对应上游树与提交版本存在。
-2. **物理整抄**：用 `cp` 将上游原件全量复制到目标目录建立基线，保留原版防崩溃与进程守护逻辑。
-3. **定向适配（M3E 换血）**：
-   - 先读 `m3-expressive` Skill（`.agents/skills/m3-expressive/SKILL.md`）查精确官方规格。
-   - 设计代币与反馈：剥离上游私有圆角/间距/动画/预混合 hover 色，统一换接 `M3Tokens`、`M3Motion`、`M3Surface`、`M3StateLayer`（动效用 `M3SpatialAnim`/`M3EffectsAnim`/`M3ColorAnim`，嵌套圆角走 `M3Tokens.innerRadius()`）。
-   - 宿主与配置：替换为 `CompositorDriver`、`PersonalizationConfig`、`I18n` 与 `ActionGateway`。
-4. **做减法清理**：删掉上游死方言、未消费属性、悬空 import 与无消费者后台（遵守五层架构与按需加载）。
-5. **验收**：按 `ui-verify` 自审视觉/运行态（含 `test_m3e_design_gates.py` 门禁），最后跑 `python3 -m tests.check`。
+1. **只读比对基线**：临时浅克隆目标参考仓库或核对上游配方差异，不直接合并上游引擎文件。
+2. **定向拷入插件目录**：仅复制目标插件目录到 `plugins/<name>/`，保留核心防护与清理钩子。
+3. **适配 LaxLand 契约**：
+   - 统一路径到 `~/.config/laxland`、`~/.local/state/laxland` 与 `/home/user` 占位符；
+   - 对齐三 WM 键位矩阵、`shell-action.sh` 网关与硬件中立 `input` / `__custom__` 边界；
+   - 补齐 `manifest.toml` 中的 `[platforms.ubuntu]` / `[platforms.fedora]` 显式声明。
+4. **验证收口**：运行 `python3 -m tests.check` 与对应定向单测，确认零软链接与零残留撤回。

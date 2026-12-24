@@ -8,17 +8,19 @@
 |---|---|---|
 | **硬件适配 Overlay**（NVIDIA / AMD / 多显示器…） | 出现多个明确的硬件适配需求 | 当前无自动驱动补丁，不引入硬件 overlay；应用预设底版继承（Base Overlay）保持独立。历史案卷见 [archive/nvidia-patch](archive/nvidia-patch.md) |
 | **插件服务声明字段**（manifest 声明 systemd unit 等服务副作用） | 出现跨插件或系统级服务效果的真实需求 | **已部分落地（KM3）**：副作用走插件钩子（`post_install` / `post_remove`）+ `[privilege]` 声明（greeter 案例：服务启停在钩子内部，manifest 只声明事实）。独立服务字段仍不设，出现真实需求再议。详见 [plugin-model](plugin-model.md) §4 与 [manifest-schema](manifest-schema.md) |
-| **多合成器 (Multi-WM) 驱动抽象**（原 mango-adaptation 页的债务登记，KM3.5 并入） | 第三个合成器（Hyprland/Sway）接入前必须收编，禁止再往注册表外的角落塞字面量 | **底座与 Shell 均已收编（2026-12-12）**：Python 侧 `nyxuri/system/compositors.py` 注册表数据驱动发现（含 `niri`、`mango`、`umbriel`）；Shell 侧 `CompositorDriver` 门面按会话自动单选挂载 `shell/plugins/niri/` 或 `shell/plugins/umbriel/`（Fork & Trim 自 `iNiR` `UmbrielModel.js`/`UmbrielToml.js`），原 `NiriConfigService`、`BlurService`、`DisplayColor`、`ShortcutMap` 与设置页中的 Niri 硬编码已全部收敛至插件与能力旗标。配置管理边界（`niri_config.py` 冻结、Umbriel 走原生 `--overrides` IPC）见 [config-boundary](config-boundary.md)。 |
+| **多合成器 (Multi-WM) 驱动抽象**（原 mango-adaptation 页的债务登记，KM3.5 并入） | 第四个合成器（如 Hyprland/Sway）接入前必须走注册表，禁止往角落塞字面量 | **底座已收编**：Python 侧 `laxland/system/compositors.py` 注册表数据驱动发现（含 `niri`、`mango`、`umbriel`），三端键位矩阵与 `shell-action.sh` 截图网关已统一。配置管理边界见 [config-boundary](config-boundary.md)。 |
 | **媒体 marquee 循环滚动 / 锁宽**（iNiR 经典 bar `lockMediaWidth` 方案） | D1 媒体宽度钳制落地后，观感仍不满意（长歌名 elide 信息损失大）再引入 | 先按 D1 对齐 iNiR barM3 clamp + elide；marquee 是增强不是修复 |
 | **密度预设**（dux `DensityPresets` 四档，只迁移用户未改过的键） | bar 级随 D4e e6 落地；全 shell 密度刻度等 D5「几何一张表」把间距三张表归一之后（D-10，2026-11-28） | 单一 spacing/padding 体系（design-system 8 档）先立，预设是几何轴之上的编排；表没归一之前不设全局刻度 |
 | **per-screen token 配置层**（caelestia `monitors/<name>/` 覆盖） | 真实多屏用户需求出现（不同 DPI/缩放的屏组合） | 全局 token 单层；`barScreenList` 已按屏选 bar，token 分屏另议 |
 | **D3 撑大岛联动试点**（Clavis Keystone 三窗口架构 + SDF 融合） | D5 联动层铺开时同规格 morph+blur 观感不足，或作者重启岛屿风格评审 | end4 岛为唯一现行形态；试点设计留档 [shell-roadmap-ledger](archive/shell-roadmap-ledger.md)；SDF 融合（出生律重武器档）恢复验证前不启用（D-6，2026-11-21）；竖向岛不依赖本项——沿轨紧凑面进 D4g（D-9），只有文本面的跨轴生长随 D5 窗口增长基建（2026-11-28） |
 
-## Quickshell 运行时替换为 qs-rs（2026-12-06 实机试用后定案）
+## 上游自研 Shell 相关历史决策（已随裁撤归档）
 
-| 事项 | 裁决 | 依据与缺口 |
+> 2026-12 独立改造 Step 1 已移除上游实验性自研 Quickshell 桌面（`Nyxuri Shell`），统一以 Noctalia V5 作为默认桌面壳；下列原 Shell 决策仅作历史背景保留。
+
+| 事项 | 状态 | 说明 |
 |---|---|---|
-| **引入 qs-rs**（Quickshell 的 Rust 重写，同 `qs` 二进制/CLI/IPC） | **引入**：用官方预编译 bundle（自带 Qt），以启动器 `QS_BIN` 式覆写接入；切换前置条件是补齐缺失类型并过一轮回归 | 实机 v0.1.15 以 `/tmp` 隔离跑通本仓 shell（bar/wallpaper/dock、全部 IPC target、`shell-action.sh` 热键链路），线程 26、RSS 约 390 MB，并附带 `qs memory / errors / ui` 诊断子命令。缺口：上游按「只为 iNiR」裁剪，本仓使用而 qs-rs 未移植的类型/方法需本地补齐——`IdleInhibitor`（空闲抑制失效，影响全屏视频）、`parentWindow`（弹窗 transient 层级）、`TransformWatcher`（模糊区域不跟窗口）、`ElapsedTimer`（可用单调计时无损替换）、`Window.startSystemMove()`（窗口拖拽移动失效）；`Quickshell.Widgets` 以本地假模块兜底。首次补齐并回归后正式切换，后续升级同样回归这几项 |
+| **引入 qs-rs / D3 撑大岛 / 密度预设 / per-screen token** | 已退役（不适用） | 均属原 `Nyxuri Shell`（Quickshell）规划，随 `shell/` 裁撤不再实施；历史记录见 [shell-roadmap-ledger](archive/shell-roadmap-ledger.md) |
 
 ## 这次重构已落地（主动覆盖延迟）
 
@@ -39,8 +41,7 @@
 经评估明确拒绝、不得反复提出的：用户 drop-in app 目录、manifest 声明 doctor 项/i18n 键、
 stable+git 双 AUR 包、Nix 式纯函数引擎、按 PCI 设备选驱动变量、`.nyxignore`、
 安装方式优先级表、`preset diff`、`detect` 前缀 DSL（详见 [manifest-schema](manifest-schema.md) 边界节）、
-启动期 `Qt.createComponent` 预热救 qs-import 装载、以升级 Quickshell 修 qs-import 装载缺陷
-（S0-0 双证：预热 0/20、master 逐格同行为，详见 [shell/loader-form](shell/loader-form.md)）。
+启动期 `Qt.createComponent` 预热救 qs-import 装载、以升级 Quickshell 修 qs-import 装载缺陷（历史 Shell 定案）。
 
 ## 架构重塑卷定案与落选（2026-10-31，随 ROADMAP 重置登记）
 

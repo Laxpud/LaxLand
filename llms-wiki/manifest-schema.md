@@ -2,8 +2,7 @@
 
 > 一个插件一个 manifest。**没有文件时使用默认值；有文件时必须符合当前形态**（S0-2 协议定稿）：
 > `schemaVersion` 起步、词表封闭——退役键或未声明键出现即解析报错，不设兼容期、
-> 不做只读采纳、无迁移 shim。引擎（`nyxuri/deploy/manifest.py`）与壳 PluginRegistry
-> 读同一份文件、执行同一套检查（契约见 [plugin-model](plugin-model.md)）。
+> 不做只读采纳、无迁移 shim。引擎（`laxland/deploy/manifest.py`）执行统一检查（契约见 [plugin-model](plugin-model.md)）。
 > 语义 1:1 Omarchy 插件协议（schemaVersion / id / kinds / entryPoints / settings
 > schema / 禁软链），载体与词面不跟——载体 TOML，词表见下。
 
@@ -12,7 +11,7 @@
 | 字段 | 默认 | 作用 |
 |---|---|---|
 | `schemaVersion` | 无 | 必须为 `1`。缺或异 → 解析报错（旧形态的判别式） |
-| `id` | 无 | 插件 id，必须等于 **所在根的前缀 + 目录名**（`plugins/` 根无前缀：`kitty`；`shell/plugins/` 根前缀 `shell.`：`shell.bar`；第三方根无前缀、目录名 = id 全名：简洁裸名如 `orbit-translate` 或 reverse-DNS）。漂移即报错。官方保留 `shell.` 前缀。状态键 = 此 id |
+| `id` | 无 | 插件 id，必须等于目录名（`plugins/` 根无前缀：`kitty`；第三方根无前缀、目录名 = id 全名：简洁裸名如 `orbit-translate` 或 reverse-DNS）。漂移即报错。官方保留 `shell.` 前缀。状态键 = 此 id |
 | `kinds` | 无 | 非空数组，枚举封闭：`config`（引擎部署的配置插件）+ 五几何插槽 `edge` / `overlay` / `drawer` / `surface:desktop` / `popup:notification`（壳装载，见 [plugin-model](plugin-model.md) §6；B1 起 `island` 种类随 keystone 并入 bar 而删除，岛是 bar 单元的布局部件）+ `service`（保留位，暂无消费者）。**消费路由**：引擎消费 config 类，壳注册表消费插槽类 |
 | `label` | `<id>` | 展示名（PKGBUILD optdepends 标签 + 插件详情视图 + 壳设置/开关页） |
 | `support` | `"official"` | 支持等级（`"official"` / `"community"` / `"experimental"`），只写例外（如 `mango` 标 `"community"`） |
@@ -43,11 +42,11 @@
 | `post_install` | `""` | on 侧生命周期钩子：`plugins/<plugin>/hooks/<名字>` 可执行脚本名（如 `"setup-rime"`），执行流在蓝图部署后、状态记录前执行 |
 | `post_remove` | `""` | off 侧生命周期钩子：同形态，实机抹白之后执行，负责清理生活区**外**的产物（KM3） |
 | `[privilege]` | 无表 | 特权副作用声明：`requires_root = true` + `system_paths = [...]`（如 greeter 的 `/etc/greetd`）。只声明事实供展示与审计，不改变执行方式 |
-| `dependencies` | `[]` | 依赖的其他 Nyxuri 插件（内核 resolver 的输入） |
+| `dependencies` | `[]` | 依赖的其他 LaxLand 插件（内核 resolver 的输入） |
 
 ### 平台依赖覆盖
 
-Arch 系继续直接读取顶层 `packages`、`packages_aur` 和 `packages_flatpak`，`packaging/gen-deps.py` 也只消费顶层字段生成 AUR 元数据，确保 Debian / RPM 包名不会混进 `PKGBUILD`。Ubuntu 与 Fedora 通过封闭子表 `[platforms.<distro>]` 声明差异（跨发行版供给总表见 [多发行版兼容](distro-compatibility.md)），解析与校验在 `nyxuri/deploy/manifest.py` 与 `nyxuri/system/platform.py`：
+Arch 系继续直接读取顶层 `packages`、`packages_aur` 和 `packages_flatpak`，`packaging/gen-deps.py` 也只消费顶层字段生成 AUR 元数据，确保 Debian / RPM 包名不会混进 `PKGBUILD`。Ubuntu 与 Fedora 通过封闭子表 `[platforms.<distro>]` 声明差异（跨发行版供给总表见 [多发行版兼容](distro-compatibility.md)），解析与校验在 `laxland/deploy/manifest.py` 与 `laxland/system/platform.py`：
 
 - **允许的 `<distro>` 键**：仅限 `ubuntu` 与 `fedora`（其余键解析即报错）。
 - **允许的子键（词表封闭）**：
@@ -71,7 +70,7 @@ packages = ["noctalia", "python3-gobject", "python3-cairo", "gtk3", "gtk-layer-s
 
 | 字段 | 默认 | 作用 |
 |---|---|---|
-| `[entryPoints]` | 无 | 一个 ui kind 一条：`<kind> = "<插件内相对路径>.qml"`，键必须**恰好覆盖** kinds 里的 ui 类。禁绝对路径、`..` 越界与软链（containment 校验），文件必须真实存在。壳注册表以 file:// URL 装载（[loader-form](shell/loader-form.md) 定案） |
+| `[entryPoints]` | 无 | 一个 ui kind 一条：`<kind> = "<插件内相对路径>.qml"`，键必须**恰好覆盖** kinds 里的 ui 类。禁绝对路径、`..` 越界与软链（containment 校验），文件必须真实存在（保留于协议层兼容） |
 | `[[settings]]` | `[]` | settings schema：设置路由（panel 页 / schema 控件）与搜索锚点同一张表（原 `settings-routes.json` + 页内 JSON 字面已收编于此；S0-3a 起路由随 owning 插件声明，聚合窗只聚合） |
 | `[[actions]]` | `[]` | 可搜索固定动作（搜索索引的 include 全集；见下） |
 
@@ -110,10 +109,10 @@ path 不进 v1 词表）：
 `[[actions]]` 条目（键表封闭：`id` / `target` / `method` / `args` /
 `confirmation` / `availability` / `search`）：
 
-- `id` 稳定（`nyxuri:<target>:<method>[:<arg>]`），`target` / `method` 指向
+- `id` 稳定（`laxland:<target>:<method>[:<arg>]`），`target` / `method` 指向
   单元 IPC 面；`args` 为固定参数（缺省 `[]`）；
 - `confirmation` ∈ `none` / `power-menu`——`power-menu` 目标必须开既有确认 UI；
-- `availability` ∈ `always` / `awww` / `nyxuri-wallpaper` / `wallpaper-idle` /
+- `availability` ∈ `always` / `awww` / `laxland-wallpaper` / `wallpaper-idle` /
   `island` / `keyboard-lock` / `dock-previews`（能见度枚举，词表封闭）；
 - `[actions.search]`：`title` / `description` / `context` / `icon` 必填，
   `aliases` 可选。`[[actions]]` 即搜索 include 全集：与
@@ -124,10 +123,10 @@ path 不进 v1 词表）：
 
 钩子是**插件自己的行为**，不是内核业务代码——落点固定为插件目录内
 `plugins/<plugin>/hooks/<名字>`（任意解释器，`#!/usr/bin/env python3` 或 `sh` 均可，
-必须带可执行位）。`<module>:<function>` 旧形态随 `nyxuri/modules/` 退役（KM3 死刑）。
+必须带可执行位）。`<module>:<function>` 旧形态随 `modules/` 退役（KM3 死刑）。
 
 - **执行归属**：只有 engine 执行钩子（引擎唯一副作用层），注入
-  `NYXURI_UNIT` / `NYXURI_UNIT_SRC` / `NYXURI_UNIT_DEST` 环境变量，不解释钩子内部；
+  `LAXLAND_UNIT` / `LAXLAND_UNIT_SRC` / `LAXLAND_UNIT_DEST` 环境变量，不解释钩子内部；
 - **快照口径**：`post_install` 在状态快照**之前**运行——钩子落进插件自身生活区的
   文件自动进入 `files` 快照，`off` 走正常抹白（如 fisher 装进 `~/.config/fish` 的
   插件文件无需自记录）；
@@ -187,26 +186,16 @@ schemaVersion = 1
 id = "starship"
 kinds = ["config"]
 target = "starship.toml"
-
-# shell/plugins/bar/manifest.toml — 壳 ui 插件：kinds 即形态，无部署面
-schemaVersion = 1
-id = "shell.bar"
-kinds = ["edge"]
-label = "Status Bar"
-order = 30
-
-[entryPoints]
-edge = "Bar.qml"
 ```
 
-fastfetch **不写 manifest**（目录名 = 包名 = 二进制名 = 无例外），全默认即对。
+`fastfetch` 仅声明跨发行版覆盖（Arch 侧目录名 = 包名 = 二进制名 = 无例外）。
 
 ## 可选插件（optional 轴，全部来自插件 manifest）
 
 可选不再住 sidecar 登记簿，也不再有根 `catalog.toml`（R0-2 已并轨处决）；
 packages-only 供给面（`deploy = false` × 18 个推荐软件插件 + `deps apps` 菜单）
 已随 R0-2 步 5 处决——供给声明只有一种形状：`plugins/<name>/manifest.toml`，
-插件装包统一走 `nyxuri on <plugin>` 部署路径。
+插件装包统一走 `laxland on <plugin>` 部署路径。
 - 真插件声明 `optional = true`（optdepends 轴：进 PKGBUILD `optdepends`，
   不占硬依赖；greeter 这类仅声明单元 = 装包 + hooks + 落账，无生活区）；
 - 退役键 `deploy` / `detect`（供给面）、`runtime` / `merge`（杀词并轨）
@@ -247,7 +236,7 @@ system_paths = ["/etc/greetd/config.toml", "/etc/polkit-1/rules.d/50-noctalia-gr
 ```
 
 `label` 直接进 gen-deps `optdepends` 标签（PKGBUILD 轴），插件详情视图
-（`nyxuri list <plugin>`）展示 `label` 与 `category`。
+（`laxland list <plugin>`）展示 `label` 与 `category`。
 
 ## 发现规则
 
@@ -255,24 +244,22 @@ system_paths = ["/etc/greetd/config.toml", "/etc/polkit-1/rules.d/50-noctalia-gr
 - 「只有 manifest + hooks/」的目录也是插件（greeter 形态仅声明单元，R0-2 步 5 起
   `deploy = false` 否决键已退役——目录内容即契约，多出的实文件即成为可部署插件）；
 - `manifest.toml`、`__pycache__`、`hooks/` 是仓库元数据，永不落进 `~/.config`；
-- id 由蓝图根前缀派生（不从目录名字面猜命名空间）：`plugins/<id>/` 出裸 id，
-  `shell/plugins/<domain>/` 出 `shell.<domain>`；
-- 第三方根 `~/.local/share/nyxuri/plugins/`（S1）：只认一级目录，目录名 = manifest
+- id 由蓝图根前缀派生：`plugins/<id>/` 出裸 id；
+- 第三方根 `~/.local/share/laxland/plugins/`（S1）：只认一级目录，目录名 = manifest
   id 全名（支持纯裸名如 `orbit-translate` 或 reverse-DNS，无前缀派生）；软链拒绝统一在扫描层，与 manifest 校验同一套
   检查。落位与生命周期语义见下节。
 
 ## 第三方插件（S1 生命周期）
 
-第三方插件不住仓库蓝图，物理落位数据域（H4）：`~/.local/share/nyxuri/plugins/<id>/`
-（复制不软链，H8；`<id>` = manifest id 全名，官方保留 `shell.` 前缀）。一个位置一份 manifest，两个注册表各取所需——引擎消费 config 类、
-壳注册表消费插槽类（消费路由见身份字段 `kinds` 行）。
+第三方插件不住仓库蓝图，物理落位数据域（H4）：`~/.local/share/laxland/plugins/<id>/`
+（复制不软链，H8；`<id>` = manifest id 全名，官方保留 `shell.` 前缀）。
 
-- **安装**：`nyxuri add <git-url[#subpath]|local-dir|repo/plugin> [--path <subpath>] [--ref <branch>] [--enable]`——支持独立仓、官方/自定义合集仓子路径（`#subpath` 或 `--path`）、指定分支（`--ref`）与已缓存仓库索引解析；clone 到 staging、校验（与加载同一套检查）、id 冲突检查、平铺移入落位目录、来源记账。绝不执行包内代码、无 install hook、无 sudo。默认 off，`--enable` 顺带启用（动词契约见 [plugin-model](plugin-model.md) §5）。
-- **仓库索引（`registry.toml`）**：插件仓库根目录首选 `registry.toml`（`schemaVersion = 1` + `[[plugins]]` 表：`id`、`label`/`name`、`kinds`、`source`（支持 `url#subpath`）、`author`、`description`（字符串或 `{zh, en}`）、`external`、`origin`、`target`、`category`、`tags`、`version`、`support`、`deprecated`；仓库内条目自动补充对应 `<subpath>/manifest.toml` 的 `category`/`support`）。同时兼容 `catalog.toml`（`[[plugin]]`），无索引文件时零配置回退扫描 `<repo>/manifest.toml`、平铺 `<repo>/<dir>/manifest.toml` 以及分类 `<repo>/plugins/<dir>/manifest.toml`、`shell/<dir>/manifest.toml`，自动跳过隐藏目录、`.git`、`.github`、软链与含 lifecycle hook 的不兼容插件。
+- **安装**：`laxland add <git-url[#subpath]|local-dir|repo/plugin> [--path <subpath>] [--ref <branch>] [--enable]`——支持独立仓、官方/自定义合集仓子路径（`#subpath` 或 `--path`）、指定分支（`--ref`）与已缓存仓库索引解析；clone 到 staging、校验（与加载同一套检查）、id 冲突检查、平铺移入落位目录、来源记账。绝不执行包内代码、无 install hook、无 sudo。默认 off，`--enable` 顺带启用（动词契约见 [plugin-model](plugin-model.md) §5）。
+- **仓库索引（`registry.toml`）**：插件仓库根目录首选 `registry.toml`（`schemaVersion = 1` + `[[plugins]]` 表：`id`、`label`/`name`、`kinds`、`source`（支持 `url#subpath`）、`author`、`description`（字符串或 `{zh, en}`）、`external`、`origin`、`target`、`category`、`tags`、`version`、`support`、`deprecated`；仓库内条目自动补充对应 `<subpath>/manifest.toml` 的 `category`/`support`）。同时兼容 `catalog.toml`（`[[plugin]]`），无索引文件时零配置回退扫描 `<repo>/manifest.toml`、平铺 `<repo>/<dir>/manifest.toml` 以及分类 `<repo>/plugins/<dir>/manifest.toml`，自动跳过隐藏目录、`.git`、`.github`、软链与含 lifecycle hook 的不兼容插件。
 - **来源真相**：状态顶层 `sources` 键 `{id: {url, ref, commit, added, subpath?}}`——与 `forms` 键同模式，不碰插件记录五字段冻结；目录里不藏 sidecar。合集仓安装的插件额外记录 `subpath`，`update` 仅计算该子目录 diff 并按整树校验/回滚。仓库订阅独立存放在顶层 `repos` 键（缓存位于 `data_dir/repos/<slug>/`），内置 `official` 预设默认关闭、不自动拉取、可禁用可删除可恢复。
-- **移除**：`nyxuri remove <id>` = 停用 → 按文件归属记录精确撤回 → 非管辖区（用户自有、
+- **移除**：`laxland remove <id>` = 停用 → 按文件归属记录精确撤回 → 非管辖区（用户自有、
   来源不明）内容时间戳备份。绝不整目录抹白。
-- **更新**：`nyxuri update <id>` = diff 预览、拒绝非 fast-forward、校验失败自动回退
+- **更新**：`laxland update <id>` = diff 预览、拒绝非 fast-forward、校验失败自动回退
   （咬合引擎快照重基线）。无参 `update` 仍是引擎自更新（参数分派裁决）。
 - **文件归属记录**：PR #148 素材回植（文件归属与保护路径记录）支撑 remove 的精确撤回；
   启用中插件的文件归属本就住在状态 `files` 字段（快照口径），remove 复用同一记录。

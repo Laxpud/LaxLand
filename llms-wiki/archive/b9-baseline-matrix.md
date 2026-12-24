@@ -4,7 +4,7 @@
 > 本页是 B9.0–B9.8 验收的对照依据，只进不改；不反映 D 卷（设计统一）之后的现状。
 > 部分条目标注「已对齐」指 2026-11-14 当时的实现状态，后续演进以源码为准。
 > D-1 定案修订了其中字号条款（end4 字号阶梯 → M3 type scale），见当前
-> [shell/ROADMAP](../../shell/ROADMAP.md) 定案区与 [design-system](../shell/design-system.md)。
+> shell/ROADMAP (`../../shell/ROADMAP.md`) 定案区与 design-system (`../shell/design-system.md`)。
 
 ## 1.1 全局尺寸、字号、圆角
 

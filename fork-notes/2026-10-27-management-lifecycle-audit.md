@@ -25,7 +25,7 @@
 
 **源码确认，并有本机文件布局证据。**
 
-[transaction.py](../nyxuri/kernel/transaction.py) 的 `_vault_archive()` 按路径保存 Custom，
+`../nyxuri/kernel/transaction.py` 的 `_vault_archive()` 按路径保存 Custom，
 `_vault_restore()` 却按 Vault 顶层条目恢复：目标存在时先 `remove_path(target)`，再移动整个条目。
 
 本机 Fish 的 `conf.d/__custom__/` 会归档成 `vault/fish/conf.d/__custom__/`，
@@ -54,9 +54,9 @@
 
 **源码确认。**
 
-[desktop/presets.py](../nyxuri/desktop/presets.py) 的 `apply_preset()` 直接替换目录、写活动预设；
+`../nyxuri/desktop/presets.py` 的 `apply_preset()` 直接替换目录、写活动预设；
 没有更新 `units.<id>.files` 或单元记录的 `preset`，也不检查单元是否启用。
-[deploy/preset.py](../nyxuri/deploy/preset.py) 的 `write_active_preset()` 更新的是顶层 `presets` 字典与 `.active` 文件。
+`../nyxuri/deploy/preset.py` 的 `write_active_preset()` 更新的是顶层 `presets` 字典与 `.active` 文件。
 
 - 切换后配置已经改变，但单元账本仍对应旧内容；doctor 可能误报漂移，后续 update 可能把命令部署的内容当作个人修改保留。
 - 停用单元仍可以通过 `preset apply` 或 `preset part` 写出配置，破坏停用状态。
@@ -87,7 +87,7 @@
 
 **源码确认。**
 
-[state/backup.py](../nyxuri/state/backup.py) 的快照只复制 `discover_config_items()` 返回的配置对象，
+`../nyxuri/state/backup.py` 的快照只复制 `discover_config_items()` 返回的配置对象，
 不保存单元账本、活动预设与零件选择、Vault 或钩子的跨目录产物；merge 单元也不在该列表中。
 `rollback_configs()` 只恢复文件，不更新账本或活动选择，也不处理快照中缺席的后来新增单元。
 
@@ -102,7 +102,7 @@
 
 **源码确认。**
 
-[state/uninstall.py](../nyxuri/state/uninstall.py) 先对启用的 hook 单元执行 `off`，之后才归档剩余配置目录。
+`../nyxuri/state/uninstall.py` 先对启用的 hook 单元执行 `off`，之后才归档剩余配置目录。
 结合 M02，受管文件中的普通修改可能在归档前已被删掉。随后 configs 分支按所有可部署目录整目录移除，
 不按账本逐文件归属处理；其范围包括未启用配置。
 
@@ -130,7 +130,7 @@
 
 **源码确认，并有本机配置证据。**
 
-当前文件类单元的 `dependencies` 全为空，但 [Noctalia 配置](../units/noctalia/noctalia-config.toml)
+当前文件类单元的 `dependencies` 全为空，但 Noctalia 配置 (`../units/noctalia/noctalia-config.toml`)
 引用 theme 单元提供的 GTK、Niri、Mango 和 palette 模板，也引用 Fcitx 的皮肤模板。
 全新机器单独 `on noctalia` 没有机制保证这些输入存在；本机已有这些资源，不能替代新安装验收。
 
@@ -145,11 +145,11 @@ Kitty、Niri、Fcitx 等单元停用后，后续模板渲染仍可能重建其�
 
 **源码确认。**
 
-[Noctalia 清理钩子](../units/noctalia/hooks/remove-gtk-css) 只凭普通 CSS 文本
+Noctalia 清理钩子 (`../units/noctalia/hooks/remove-gtk-css`) 只凭普通 CSS 文本
 `@define-color accent_bg_color` 判定 `gtk.css` 归己所有，并无条件删除 `gtk-dark.css` 符号链接。
 其他主题或用户文件也可能满足该条件。Fcitx 皮肤撤回也主要按固定文件名删除，而非核对最后写入内容。
 
-此外，[Shell 切换](../nyxuri/desktop/shell_switcher.py) 的 `ensure_compositor_gateway_scripts()`
+此外，Shell 切换 (`../nyxuri/desktop/shell_switcher.py`) 的 `ensure_compositor_gateway_scripts()`
 会把 Niri 的两个网关脚本直接对齐源码，不检查个人改动或账本，不通过部署原语；失败的切换也可能已经改动脚本。
 
 **修复方向**：跨目录写入记录原值、最后写入内容和生产者；清理前核对归属，保留后续个人改动。
@@ -185,7 +185,7 @@ doctor 只比较登记文件；`--force` 也不能扩大成覆盖整个共享目
 
 **源码确认；本机账本正常，未注入损坏。**
 
-[ledger.py](../nyxuri/kernel/ledger.py) 的 `read_ledger()` 对读取、解析错误统一返回 `{}`，
+`../nyxuri/kernel/ledger.py` 的 `read_ledger()` 对读取、解析错误统一返回 `{}`，
 `update_ledger()` 随后可能基于空状态写回。读取失败与首次安装没有区分；锁获取异常时也继续写入。
 这会丢失归属信息，后续 `on` 可能把已有配置按首次接管处理。
 

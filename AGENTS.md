@@ -1,88 +1,53 @@
-# AGENTS.md (这个是给AI开发看的,当然你也可以看一下)
+# AGENTS.md
 
-> 本 fork（`Laxpud/Laxland`）的个人协作规则（分支职责、代码/注释风格对齐与 PR 边界）见 [llms-wiki/fork-rules.md](llms-wiki/fork-rules.md)。
+> `Laxpud/LaxLand`（CLI 与包名 `laxland`）的 AI 开发路由与硬边界。开始任务前按下方路由只读本次改动涉及的契约页；完整仓库协作规则见 [llms-wiki/fork-rules.md](llms-wiki/fork-rules.md)。
 
-## 0. 关于作者 / 协作原则
+## 1. 仓库与分支纪律
 
-我是 Echoes678，更愿意被当作艺术家而不是程序员。完美主义只用在我在意
-的事情上——核心逻辑和主项目零将就；边角/我不感兴趣的模块可以适度放
-宽标准，你自行判断，不用每处都死磕。极简对我来说不是风格是秩序感：
-几何精度（对齐规整）+ 做减法（砍掉一切不必要的）。我受不了任何"失控
-感"——依赖地狱、体积膨胀、卸载残留，本质上都是熵增，能不产生就不产生。
+- **独立仓库定位**：本仓为基于 `ech678/Nyxuri` 独立演进的多发行版 Linux Wayland 桌面插件仓库（GPL-3.0），不再对上游做全库 `git merge`。按需吸收外部配方时走定向 Fork & Trim（单插件拷入 + 补齐多发行版声明），不混入上游引擎重构。
+- **双长期分支**：
+  - `dev`：日常开发分支；大改动或并行任务从 `dev` 切 `feat/*` / `fix/*` 或隔离 `git worktree`。
+  - `main`：稳定发布与对外分享态；**未经用户明确授权禁止直接编辑或推送 `main`**。
+- **双仓边界**：通用 Wayland 桌面视觉/会话层归本仓；跨 OS 个人配置、常用软件清单与私有词库归 `Laxpud/dotfiles`，同一文件路径绝不双管（跨层微调一律落进 `__custom__`）。
 
-- "能跑但脏" vs "慢一点但干净可控"——默认选后者。
-- 我懒得开局，一旦犹豫要不要动手，直接给个最小可执行起点，别等我把全部细节想清楚再问。
-- 别用"这已经很好了"敷衍，我要的是经得起自己回头看的东西；汇报说重点，不用每次背景铺垫。
-- 经用户标注/声明后能整抄成熟实现的绝不从零自研脑补：凡有成熟参考树、上游母体或既有规格的模块，坚守「先全量物理复制（`cp`）原件建立基线，再做减法剪裁适配」的 **Fork & Trim** 模式。
+## 2. 真值分工与改动路由
 
----
+- **真值分工**：运行时行为与实现细节以源码（`laxland/` + `plugins/`）和契约测试（`tests/`）为准；架构契约与设计决策以 [llms-wiki/llms.txt](llms-wiki/llms.txt) 为准；推进状态只在 [ROADMAP.md](ROADMAP.md)。
+- **改动范围 ➔ 必读 Wiki 契约**：
 
-## 1. 真值体系与改动路由 (Task Routing)
+| 改动范围 | 必读 Wiki 契约 | 最小定向验证 |
+| --- | --- | --- |
+| 部署引擎 / 插件模型 (`laxland/deploy/`, `plugins/`) | [overview.md](llms-wiki/overview.md), [plugin-model.md](llms-wiki/plugin-model.md), [file-preservation.md](llms-wiki/file-preservation.md) | `python3 -m unittest tests/deploy/test_deploy.py tests/test_plugin_model.py` |
+| 部署事务 / 状态校验 (`laxland/deploy/engine.py`, `laxland/state/`) | [plugin-model.md](llms-wiki/plugin-model.md), [state-ops.md](llms-wiki/state-ops.md) | `python3 -m unittest tests/kernel/test_transaction.py tests/state/` |
+| 系统环境与多发行版供给 (`laxland/system/`) | [manifest-schema.md](llms-wiki/manifest-schema.md), [distro-compatibility.md](llms-wiki/distro-compatibility.md) | `python3 -m unittest discover -s tests/pkg -q` |
+| CLI 入口与编排 (`laxland/cli.py`, `laxland/deploy/workflows.py`) | [operation-map.md](llms-wiki/operation-map.md), [manifest-schema.md](llms-wiki/manifest-schema.md) | `python3 -m unittest tests/test_cli.py tests/test_ai_specs.py` |
+| 终端 TUI 与提问回退 (`laxland/tui/`, `laxland/system/ask.py`) | [tui-charter.md](llms-wiki/tui-charter.md), [tui-design-system.md](llms-wiki/tui-design-system.md) | `python3 -m unittest discover -s tests/tui -q` |
+| 形态机制 (`laxland/deploy/forms.py`) | [forms.md](llms-wiki/forms.md), [plugin-model.md](llms-wiki/plugin-model.md) | `python3 -m unittest tests/deploy/test_forms.py tests/kernel/test_transaction.py` |
+| 双语文案 (`laxland/translations.toml`, `laxland/system/i18n.py`) | [i18n.md](llms-wiki/i18n.md), [writing-voice.md](llms-wiki/writing-voice.md) | `python3 -m unittest tests/test_i18n.py` |
+| 文档与规划 (`README*.md`, `ROADMAP.md`, `llms-wiki/`) | [docs-charter.md](llms-wiki/docs-charter.md), [vision.md](llms-wiki/vision.md) | `python3 -m unittest tests/test_ai_specs.py` |
+| Arch 打包 (`packaging/`) | [packaging/README.md](packaging/README.md), [overview.md](llms-wiki/overview.md) | `python3 -m unittest tests/pkg/test_packaging.py` |
+| 变更记录 (`CHANGELOG.md`) | [changelog-spec.md](llms-wiki/changelog-spec.md) | 对照上一标签净变更，保留上游历史原文 |
 
-- **真值分工 (Source of Truth)**：运行时行为与实现细节以**源码（`plugins/` + `laxland/`）与契约测试（`tests/`）**为准；架构契约、设计决策与原因意图以 [llms-wiki/llms.txt](llms-wiki/llms.txt) 为准。
-- **改动范围 ➔ 必读 Wiki 契约**：拒绝盲目全库勘探，按改动范围查阅对应契约：
+## 3. 核心架构不变量
 
-| 部署引擎 / 插件模型 (`laxland/deploy/`, `plugins/`) | `overview.md`, `plugin-model.md`, `file-preservation.md` | `python3 -m unittest tests/deploy/test_deploy.py tests/test_plugin_model.py` + 沙箱部署 |
-| 部署执行 / 状态校验 (`laxland/deploy/engine.py`, `laxland/state/`) | `plugin-model.md` | `python3 -m unittest tests/kernel/test_transaction.py` |
-| 环境与系统供给 (`laxland/system/`, plugins-only 声明) | `manifest-schema.md`, `overview.md` | `python3 -m unittest tests/pkg/` |
-| 状态与快照 (`laxland/state/`) | `state-ops.md` | `python3 -m unittest tests/state/` |
-| CLI 入口与编排 (`laxland/cli.py`, `laxland/deploy/workflows.py`) | `operation-map.md`, `manifest-schema.md` | `python3 -m unittest tests/test_cli.py tests/test_ai_specs.py` |
-| 终端 UI 与交互 (`laxland/tui/` 面板，`laxland/system/ask.py` 行式回退) | `tui-charter.md`, `tui-design-system.md` | `python3 -m unittest tests/tui/` + 交互冒烟，检查退出 trap |
-| 形态机制 (`laxland/deploy/forms.py`) | `forms.md`, `plugin-model.md` | `python3 -m unittest tests/deploy/test_forms.py tests/kernel/test_transaction.py` |
-| 双语文案 / 提示信息 (`translations.toml`, `laxland/system/i18n.py`) | `i18n.md`, `writing-voice.md` | `python3 -m unittest tests/test_i18n.py` |
-| 文档体系 (`llms-wiki/`, `notes/`, `ROADMAP*`) | `docs-charter.md` | `python3 -m unittest tests/test_ai_specs.py` |
-| Laxland Shell (`shell/`) | `shell-rules` (`shell/AGENTS.md`), `ROADMAP.md`, `llms-wiki/shell/` | `python3 -m unittest tests/shell/` + `compileall` |
-| AUR 打包 (`packaging/`) | `overview.md`（仓库地图） | `python3 -m unittest tests/pkg/test_packaging.py` |
-| 版本发布 / 变更记录 (`CHANGELOG.md`) | `changelog-spec.md` | `git log <last-release-tag>..HEAD` 对齐净变更 |
+1. **物理隔离（零软链接）**：源码 `plugins/` 与 `~/.config/` 物理隔离，只允许通过 `laxland.deploy.atomic:atomic_replace_item` 原子复制，严禁 `ln -s` 进 `~/.config/`。
+2. **Dunder 保留协议**：文件名或目录名含 `__custom__` 在更新/切形态时必须保留；按名引用的文件（如 `monitor.kdl`）走 manifest `preserve`。
+3. **纯标准库引擎**：`laxland/` 核心坚守 Python 3.11+ 纯标准库（零 `pip` 依赖；`python-textual` 仅为 TUI 软依赖，缺失时优雅降级 CLI）。
+4. **权限防御**：`install.sh` 与 `laxland` 拒绝以 `root` 身份运行（`id -u == 0` 直接报错退出）。
+5. **模板占位符**：`plugins/` 模板中的 `/home/user` 由部署引擎替换为目标 `$HOME`，禁止硬编码个人路径。
+6. **硬件中立**：默认配置不写死特定 GPU 驱动变量，不按 PCI 设备自动改写驱动；WM `input` 模板保持硬件中立，个人灵敏度归 `__custom__`。
+7. **配置边界**：不解析改写用户手写配置，优先静态蓝图/原生协议/单用途生成物（见 [config-boundary.md](llms-wiki/config-boundary.md)）。
+8. **Fedora 第三方源红线**：绝不静默添加第三方源或修改系统源配置；RPM Fusion / Terra 仅允许通过交互式预检展示受影响包与确切命令，经用户确认后执行。
+9. **测试隔离**：所有测试必须使用 `tests/utils.py:TempEnv`，严禁读写宿主机真实 `~/.config` / `~/.local`；外部命令必须断言参数形状（详规见 [testing.md](llms-wiki/testing.md)）。
 
----
+## 4. 按需验证与权限边界
 
-## 2. 核心架构不变量 (Invariants)
-
-1. **物理隔离**：仓库源码与 `~/.config/` 物理隔离，只能走 `laxland.deploy.atomic` 的 `atomic_replace_item` 机制原子复制，严禁 `ln -s` 软链接进 `~/.config/`。
-2. **Dunder 保留协议**：文件或目录名含 `__custom__`（如 `__custom__.kdl`）在更新/预设切换时必须保留；`monitor.kdl` 等按名引用走 manifest `preserve`。
-3. **纯标库与无未声明依赖**：`laxland/` 引擎坚守 Python 纯标准库（零 pip 依赖，需 3.11+ 因 `tomllib`）。
-4. **权限防御**：`install.sh` / `laxland` 严禁以 root 权限运行（`id -u == 0` 直接拒绝，系统级维护除外）。
-5. **模板占位符**：`plugins/` 模板里的 `/home/user` 必须由部署引擎替换为目标 `$HOME`，禁止硬编码。
-6. **硬件中立**：默认配置不指定特定 GPU 驱动变量，部署不按 PCI 设备改写驱动（历史案卷见 `llms-wiki/archive/nvidia-patch.md`）。
-7. **配置边界**：不解析改写用户手写配置、禁 QML 直写外部配置，优先静态蓝图/原生协议/单用途生成物（详规见 [config-boundary](llms-wiki/config-boundary.md)）。
-
----
-
-## 3. 按需验证与拒绝盲目乱测试
-
-**严禁盲目乱跑全量测试，禁止无谓耗时**：
-- **纯文档 / 路线图 / 方案交流（`*.md`, `notes/`）**：
-  **免测直接交付**。严禁跑全量单测、严禁跑沙箱部署。仅当修改涉及文档结构、索引（`llms.txt`）或相对链接时，按需运行秒级专项测试：
+- **文档改动**：仅改文本且不涉及索引/链接时直接交付；改动链接、索引、`AGENTS.md` 或 `ROADMAP.md` 时运行 `python3 -m unittest tests/test_ai_specs.py`。
+- **代码改动**：优先运行 `python3 -m tests.check`（按 `git diff` 自动跑最小定向测试）；仅在重大核心重构或用户要求全量验收时跑全量回归与沙箱部署：
   ```bash
-  python3 -m unittest tests/test_ai_specs.py   # 0.06 秒秒级文档契约
+  python3 -m unittest discover -s tests -q
+  HOME=$(mktemp -d) python3 -m laxland test
   ```
-- **模块代码改动**：优先运行一键 diff 路由（`.agents/hooks.json` 的 `Stop` 钩子也会在改动后自动兜底）：
-  ```bash
-  python3 -m tests.check                       # 按 git diff 自动跑最小定向测试
-  ```
-- **全量回归与沙箱部署**（仅在重大核心重构或用户明确要求全量验收时才跑）：
-  ```bash
-  python3 -m unittest discover -s tests -q     # 全量回归
-  HOME=$(mktemp -d) python3 -m laxland test     # 沙箱部署
-  ```
-
----
-
-## 4. 协作工作流与完成定义 (Definition of Done)
-
-- **Session 启动**：`git status` 看工作区净空即可；**严禁**开局盲目跑全量测试浪费时间（仅在将要大动核心代码时按需跑对应定向单测）。
-- **改动原则**：
-  - 3 步以下直接做；涉及卸载/破坏性操作先确认。
-  - 只动请求范围，不顺手重构无关代码；文字遵循 `writing-voice.md`（像人说话、去 AI 味）。
-  - **整抄再裁（Fork & Trim）**：凡有上游参考树或成熟母体的模块，以「物理复制原件 ➔ 定向做减法/适配」为标准工作流，严禁自研缩水残卷冒充整抄。
-- **路线图与文档纪律**（详规见 [docs-charter](llms-wiki/docs-charter.md)）：
-  - **变焦单文件**：[ROADMAP.md](ROADMAP.md) 硬上限 120 行、分区即状态；`进行中` ≤3 项（展开红线与原子 `[ ]` 步），`待验收` 逐条可勾，完成即压缩 1 行追加进 `llms-wiki/archive/`。
-  - **四层分流**：持久契约与踩坑定案留 `llms-wiki/` 与 `delayed-decisions.md`；动态工单按需走 GitHub Issues。
-- **作战节奏（并行 + 复利）**：大改动先 `/grill-me` 或 `/plan` 钉边界 → 互不冲突的子任务用 `/teamwork`（隔离 worktree 并行 + 独立审查）→ 跨步任务用 `/goal` 配合背压钩子 → 纠错立刻 `/learn` 或写回 `delayed-decisions.md` → 批后触发 `compound-garden` Skill 除草；改 UI 后触发 `ui-verify` 自审。
-- **测试规范**：所有新测试必须使用 `tests/utils.py:TempEnv`，严禁写入真实 `~/.config`；外部命令必须有参数形状断言。
-- **完成检查**：
-  1. 纯文档/文本：文本就绪、链接正确即完成（必要时 `test_ai_specs.py` 绿），零额外测试；
-  2. 代码改动：按第 1 节路由表定向单测绿即可交付；
-  3. 若改动涉及架构契约、命令或 manifest，对应 `llms-wiki/` 页面必须已同步事实；
-  4. 不主动 commit，除非用户明确要求。
+- **直接执行**：请求范围内的代码与文档修改、只读状态检查、运行对应定向测试。
+- **先确认再执行**：`git commit`、`git push`、改写已推送历史、改动 `main` 分支、卸载/删除备份分支或修改宿主机系统级配置（如 `/etc/greetd`、polkit）。
+- **完成标准**：定向测试通过；若改动涉及架构契约、CLI 命令、manifest 或多发行版支持，同步更新对应 `llms-wiki/` 页面与 [delayed-decisions.md](llms-wiki/delayed-decisions.md)；根目录 `LICENSE`（GPL-3.0）严禁擅改。

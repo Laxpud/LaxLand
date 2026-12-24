@@ -24,25 +24,22 @@ GTK3 热重载，GTK4 靠 `@media (prefers-color-scheme)` 实时切换。
 ## 2. 组件清单 (Components)
 
 ```
-units/noctalia/
+plugins/noctalia/
 ├── README.md              ← 本文档
 ├── noctalia-config.toml   ← hook + user template 注册（模板池输入指向
-│                             ~/.config/laxland/templates/，由 units/theme 部署）
+│                             ~/.config/laxland/templates/，由 plugins/theme 部署）
 ├── wallpaper-hook.sh      ← 壁纸切换 hook（视频缩略图）
 ├── mpvpaper-sync.sh       ← mpvpaper 视频壁纸同步
-└── tools/                 ← orbit 系列（自研工具，按决议留守）
+└── tools/                 ← orbit 系列（星环启动器与壁纸选择器）
 ```
 
-共享模板池（gtk-3.0.css / gtk-4.0.css / niri-glow-material-you.kdl /
-palette.toml / mango.conf）已迁 `units/theme/`（KM4/P5 中立化），不再随
-noctalia 单元部署。
+共享模板池（`gtk-3.0.css` / `gtk-4.0.css` / `niri-glow-material-you.kdl` /
+`palette.toml` / `mango.conf`）位于 `plugins/theme/`，脱离 `noctalia` 独立开关。
 
 ### 系统级深浅同步 — `laxland theme`（CLI，唯一写手）
 
 深浅切换的系统级写入（gsettings、GTK INI、Kvantum、kitty 信号、glow 布局、
-Noctalia IPC）由 `laxland/desktop/theme.py` 唯一承担（P4 契约）。旧的
-`theme-sync.sh` 调度脚本已清算；Shell 侧只保留内部模式、色板再生、IPC
-端点与 gsettings 只读观察回路。本节列出它的职责（对应旧脚本 step 1-9）：
+Noctalia IPC）由 `laxland/system/theme.py` 唯一承担。旧的 `theme-sync.sh` 调度脚本已清算。本节列出它的职责：
 
 | 职责 | 说明 |
 |---|---|
@@ -87,7 +84,7 @@ portal `color-scheme` 选择。
 
 ### niri config.kdl 中的主题相关配置
 
-`units/niri/config.kdl` 的 `spawn-at-startup` 中有一项与主题相关：
+`plugins/niri/config.kdl` 的 `spawn-at-startup` 中有一项与主题相关：
 
 - **`spawn-at-startup "bash" "-c" "sleep 8; ..."`**
   冷启动后 Noctalia 需要时间算壁纸调色板。8 秒后强制重新渲染 gtk.css，
@@ -288,8 +285,8 @@ GTK3 跳过第二行用 flat 色，GTK4 用第二行覆盖。`@define-color` 中
 ### 6.6 部署与渲染流程
 
 ```
-units/theme/gtk-3.0.css / gtk-4.0.css  (模板源，KM4/P5 中立共享池)
-  ↓ laxland install / on theme（merge no-clobber，随 theme 单元部署）
+plugins/theme/gtk-3.0.css / gtk-4.0.css  (模板源，中立共享池)
+  ↓ laxland install / on theme（merge no-clobber，随 theme 插件部署）
 ~/.config/laxland/templates/gtk-3.0.css / gtk-4.0.css
 ~/.config/noctalia/noctalia-config.toml  (/home/user → $HOME 替换)
   ↓ Noctalia 壁纸/明暗切换时自动渲染
@@ -316,7 +313,7 @@ output_path = "/home/user/.config/gtk-4.0/gtk.css"
 
 ### 6.7 系统写手（原 theme-sync.sh）关系
 
-`theme-sync.sh` 已于 P4 清算，职责并入 `laxland/desktop/theme.py`（见 §2）。它与
+`theme-sync.sh` 已于 P4 清算，职责并入 `laxland/system/theme.py`（见 §2）。它与
 GTK 相关的两件事不变：
 
 1. **gsettings / INI**：设 `gtk-theme = adw-gtk3(-dark)` 与 `color-scheme`。
@@ -335,9 +332,7 @@ GTK 相关的两件事不变：
   `foreground` 就是 `onBackground` 的别名）。
 
   **Laxland 现状**：共享模板池 `plugins/theme/gtk-{3,4}.0.css` 全部使用
-  `on_background`；回归门禁 `tests/shell/test_technical_limits.py::TechnicalLimitGuards`
-  防止 `colors.foreground` 重新混入。该限制在 Noctalia 引擎侧，无法由 Laxland
-  侧修复；模板作者按上面的替代写法即可。
+  `on_background`；该限制在 Noctalia 引擎侧，无法由 LaxLand 侧修复，模板作者按上面的替代写法即可。
 - **`gtk-dark.css` 软链接覆盖 M3 配色**：`~/.config/gtk-{3,4}.0/gtk-dark.css` 若是
   指向 adw-gtk3 的软链接，内容是 `@import url('libadwaita.css')`，libadwaita.css
   定义 110 个 `@define-color`（硬编码灰），在 `gtk.css` **之后**加载会覆盖 M3 定义。
@@ -627,14 +622,14 @@ laxland theme light
 
 | 文件 / 模块 | 职责 |
 |---|---|
-| `laxland/desktop/theme.py` | 深浅切换系统写手（唯一） |
-| `units/noctalia/noctalia-config.toml` | hook + user template 注册 |
-| `units/noctalia/templates/gtk-3.0.css` | GTK3 M3 模板 |
-| `units/noctalia/templates/gtk-4.0.css` | GTK4 M3 模板（双 @media） |
-| `units/noctalia/wallpaper-hook.sh` | 壁纸切换 hook |
-| `units/noctalia/mpvpaper-sync.sh` | mpvpaper 同步 |
+| `laxland/system/theme.py` | 深浅切换系统写手（唯一） |
+| `plugins/noctalia/noctalia-config.toml` | hook + user template 注册 |
+| `plugins/theme/gtk-3.0.css` | GTK3 M3 模板 |
+| `plugins/theme/gtk-4.0.css` | GTK4 M3 模板（双 @media） |
+| `plugins/noctalia/wallpaper-hook.sh` | 壁纸切换 hook |
+| `plugins/noctalia/mpvpaper-sync.sh` | mpvpaper 同步 |
 | `laxland/cli.py` | `laxland theme` 子命令 |
 | `laxland/deploy/deploy.py` | 部署 + 模板渲染触发 |
 
-> 历史移植/排查笔记原在 `notes/`（本地开发笔记，不入库），内容已并入本文 §6 与 §7。
+> 历史移植/排查笔记内容已并入本文 §6 与 §7。
 > §7 Problem Log 中的 `theme-sync.sh` 引用是 P4 清算前的历史记录，现状见 §2。

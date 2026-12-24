@@ -6,7 +6,7 @@ Gate set for llms-wiki/docs-charter.md:
   - Live-area relative links resolve (upstream/ + archive/ are frozen and exempt)
   - ROADMAP status vocabulary stays canonical
   - CLI commands stay documented in operation-map.md
-  - Humans-wiki and README links resolve and anchors are valid
+  - README links and anchors resolve
   - Dissolved paths (configs/, assets/wallpapers) banned from docs
   - CLI help text clean of retired commands
   - Presets and modular Parts match declared contract
@@ -232,16 +232,6 @@ class TestAISpecs(unittest.TestCase):
         self.assertTrue(
             "- [ ]" in accept_text or "暂无" in accept_text,
             "ROADMAP ## 待验收 must list '- [ ]' checks or an explicit empty placeholder",
-        )
-
-    def test_known_issues_no_fixed_bloat(self):
-        """llms-wiki/shell/known-issues.md must archive fixed items promptly ([x] <= 10)."""
-        known = (self.wiki_dir / "shell" / "known-issues.md").read_text(encoding="utf-8")
-        checked = sum(1 for ln in known.splitlines() if ln.strip().startswith("- [x]"))
-        self.assertLessEqual(
-            checked,
-            10,
-            f"known-issues.md has {checked} fixed [x] entries; flush to archive/shell-fixed-issues.md",
         )
 
     def test_agents_harness_valid(self):
@@ -524,68 +514,43 @@ class TestAISpecs(unittest.TestCase):
             )
 
     # ------------------------------------------------------------------
-    # Humans-wiki and README integrity gates
+    # README integrity gates
     # ------------------------------------------------------------------
 
     def test_human_docs_and_readme_links_resolve(self):
-        """Relative links in humans-wiki/ and READMEs must resolve (with .md fallback)."""
+        """Relative links in READMEs must resolve to existing files."""
         doc_files = [
             self.root_dir / "README.md",
             self.root_dir / "README.zh-CN.md",
-        ] + list((self.root_dir / "humans-wiki").glob("*.md"))
+        ]
 
         for doc in doc_files:
             text = doc.read_text(encoding="utf-8")
             for link in self._relative_links(text):
                 target = (doc.parent / link).resolve()
-                target_md = (doc.parent / f"{link}.md").resolve()
                 self.assertTrue(
-                    target.exists() or target_md.exists(),
+                    target.exists(),
                     f"Broken relative link in {doc.relative_to(self.root_dir)}: {link}",
                 )
 
-    def test_readme_wiki_anchors_valid(self):
-        """GitHub Wiki URLs with anchors in READMEs must match actual heading slugs."""
-        humans_wiki = self.root_dir / "humans-wiki"
-
-        def _slugify(heading: str) -> str:
-            slug = heading.strip().lower()
-            slug = re.sub(r"[^\w\s\u4e00-\u9fff-]", "", slug)
-            return re.sub(r"\s+", "-", slug)
-
+    def test_readme_no_stale_upstream_wiki_links(self):
+        """READMEs must not point at the retired upstream GitHub Wiki."""
         for readme in (self.root_dir / "README.md", self.root_dir / "README.zh-CN.md"):
             content = readme.read_text(encoding="utf-8")
-            wiki_links = re.findall(
-                r"https://github\.com/[^/]+/Laxland/wiki/([A-Za-z0-9_-]+)(?:#([^\s\)\"]+))?",
+            self.assertNotIn(
+                "ech678/Nyxuri/wiki",
                 content,
+                f"{readme.name} still links to retired upstream GitHub Wiki",
             )
-            for page_name, anchor in wiki_links:
-                page_file = humans_wiki / f"{page_name}.md"
-                self.assertTrue(
-                    page_file.is_file(),
-                    f"README references non-existent wiki page: {page_name} ({page_file})",
-                )
-                if anchor:
-                    headings = re.findall(
-                        r"^#+\s+(.+)$",
-                        page_file.read_text(encoding="utf-8"),
-                        re.MULTILINE,
-                    )
-                    slugs = [_slugify(h) for h in headings]
-                    self.assertIn(
-                        anchor,
-                        slugs,
-                        f"Anchor #{anchor} not found in headings of {page_name}.md (valid: {slugs})",
-                    )
 
     def test_docs_banned_dissolved_paths(self):
-        """Humans-wiki, READMEs, and plugin READMEs must not reference dissolved paths."""
+        """READMEs and plugin READMEs must not reference dissolved paths."""
         banned = ("configs/", "assets/wallpapers", "template_registry", "modules/gtktheme")
         doc_files = [
             self.root_dir / "README.md",
             self.root_dir / "README.zh-CN.md",
             self.root_dir / "plugins" / "noctalia" / "README.md",
-        ] + list((self.root_dir / "humans-wiki").glob("*.md"))
+        ]
 
         for doc in doc_files:
             text = doc.read_text(encoding="utf-8")
