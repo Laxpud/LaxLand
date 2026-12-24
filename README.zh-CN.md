@@ -105,22 +105,21 @@ laxhelp                        # 在 Fish 中查看快捷键与常用命令速�
 | [形态机制](llms-wiki/forms.md) | 整型形态、槽位轴（`effects` / `glow` / `layout`）与用户私有形态 |
 | [文件保留契约](llms-wiki/file-preservation.md) | `__custom__` Dunder 协议、`preserve` 与 XDG 边界 |
 | [架构总览](llms-wiki/overview.md) | 仓库地图、引擎分层与完整技术 Wiki 索引 |
-| [变更记录](CHANGELOG.md) | 版本发布与独立分支修改历史 |
+| [变更记录](CHANGELOG.md) | 版本发布与变更历史 |
 | [路线图](ROADMAP.md) | 当前推进里程碑与实机验收清单 |
 
 ## 参与贡献
 
 欢迎在 [Laxpud/LaxLand](https://github.com/Laxpud/LaxLand) 提交使用反馈、Issue 或 PR。日常开发在 `dev` 分支（或短期 `feat/*` / `fix/*` 分支）进行，`main` 保持稳定发布态。提交改动前请先阅读 [AGENTS.md](AGENTS.md) 了解架构不变量与定向验证命令。
 
-## 许可证与上游致谢
+## 许可证与归属
 
 LaxLand 基于 **GNU General Public License v3.0（`GPL-3.0-only`）** 开源发布，完整许可文本见根目录 [LICENSE](LICENSE)。随仓默认壁纸 `plugins/wallpapers/lawson_fuji.webp` 来源自 Wallhaven，不包含在代码许可证范围内；第三方图标资产来源与许可证见 [plugins/icons/SOURCES.md](plugins/icons/SOURCES.md)。
 
-**上游归属与修改声明（GPL-3.0 §5(a)）：**
-- LaxLand 是基于 **[ech678/Nyxuri](https://github.com/ech678/Nyxuri)**（原作者 **Echoes678** 及其[贡献者](https://github.com/ech678/Nyxuri/graphs/contributors)）独立演进的 GPL-3.0 衍生项目与多发行版硬分叉。
-- 自 **2026-12** 起由 **Laxpud** 独立修改维护：移除上游自研 Quickshell 桌面（`Nyxuri Shell`），完成全栈 `LaxLand` / `laxland` 重命名，扩展 Arch / Ubuntu / Fedora 多发行版适配（含 Fedora RPM Fusion 与 Terra 交互式预检），统一 Niri / Umbriel / Mango 快捷键与硬件中立输入模板，中性化主题与图标覆写插件，并新增独立的 `nautilus` 与 `mpv` 插件。完整变更历史见 [CHANGELOG.md](CHANGELOG.md)。
+**衍生归属与修改声明（GPL-3.0 §5(a)）：**
+- LaxLand 是基于 **[ech678/Nyxuri](https://github.com/ech678/Nyxuri)**（原作者 **Echoes678** 及其[贡献者](https://github.com/ech678/Nyxuri/graphs/contributors)）的 GPL-3.0 衍生项目，自 **2026-12** 起由 **Laxpud** 独立修改维护（更名为 `LaxLand`、CLI 与路径同步为 `laxland` 以避免与上游项目混淆，扩展 Arch / Ubuntu / Fedora 多发行版适配，统一 Niri / Umbriel / Mango 快捷键与硬件中立输入模板，并新增独立的 `nautilus` 与 `mpv` 插件），继续以 GPL-3.0 协议发布。完整变更见 [CHANGELOG.md](CHANGELOG.md)。
 
-**生态灵感与参考项目：**
+**生态参考项目：**
 - [Noctalia](https://github.com/noctalia-dev/noctalia) · [RanXOM/glassy-niri](https://github.com/RanXOM/glassy-niri) · [SHORiN-KiWATA/shorin-niri](https://github.com/SHORiN-KiWATA/shorin-niri) · [sanweiya/fcitx5-mellow-themes](https://github.com/sanweiya/fcitx5-mellow-themes) · [StarWhiteIsBusy/Round-Simple-Fcitx5-Skin](https://github.com/StarWhiteIsBusy/Round-Simple-Fcitx5-Skin)
 
 ---

@@ -105,22 +105,21 @@ laxhelp                        # In Fish: quick keybind and CLI cheatsheet
 | [Forms](llms-wiki/forms.md) | Whole-plugin forms, slot axes (`effects`, `glow`, `layout`), and user forms |
 | [File Preservation](llms-wiki/file-preservation.md) | `__custom__` Dunder protocol, `preserve`, and XDG boundary |
 | [Architecture Overview](llms-wiki/overview.md) | Repository layout, engine design, and full technical wiki index |
-| [Changelog](CHANGELOG.md) | Release and fork modification history |
+| [Changelog](CHANGELOG.md) | Release and change history |
 | [Roadmap](ROADMAP.md) | Active milestones and verification checklist |
 
 ## Contributing
 
 Issues and pull requests are welcome at [Laxpud/LaxLand](https://github.com/Laxpud/LaxLand). Daily development happens on `dev` (or short-lived `feat/*` / `fix/*` branches); `main` tracks the stable release state. Before opening a PR, read [AGENTS.md](AGENTS.md) for architecture invariants and targeted test commands.
 
-## License & Upstream Credits
+## License & Attribution
 
 LaxLand is free software licensed under the **GNU General Public License v3.0 (`GPL-3.0-only`)** — see [LICENSE](LICENSE) for the full text. The bundled fallback wallpaper `plugins/wallpapers/lawson_fuji.webp` is sourced from Wallhaven and is outside the code license; third-party icon assets and licenses are documented in [plugins/icons/SOURCES.md](plugins/icons/SOURCES.md).
 
-**Upstream Attribution & Modification Notice (GPL-3.0 §5(a)):**
-- LaxLand is an independent GPL-3.0 derivative and multi-distro hard fork of **[ech678/Nyxuri](https://github.com/ech678/Nyxuri)** created by **Echoes678** and its [contributors](https://github.com/ech678/Nyxuri/graphs/contributors).
-- Independently modified by **Laxpud** since **2026-12** to remove the custom Quickshell desktop (`Nyxuri Shell`), rename the stack to `LaxLand` / `laxland`, expand Arch/Ubuntu/Fedora support (including interactive Fedora RPM Fusion & Terra preflight), unify Niri/Umbriel/Mango keybinds and hardware-neutral input templates, neutralize theme/icon overlays, and add standalone `nautilus` and `mpv` plugins. See [CHANGELOG.md](CHANGELOG.md) for the complete history.
+**Attribution & Modification Notice (GPL-3.0 §5(a)):**
+- LaxLand is a GPL-3.0 derivative based on **[ech678/Nyxuri](https://github.com/ech678/Nyxuri)** by **Echoes678** and its [contributors](https://github.com/ech678/Nyxuri/graphs/contributors), modified and maintained independently by **Laxpud** since **2026-12** (renamed to LaxLand with `laxland` CLI and config paths to avoid confusion with upstream, expanded Arch/Ubuntu/Fedora support, unified Niri/Umbriel/Mango keybinds and hardware-neutral input templates, and added standalone `nautilus` and `mpv` plugins). Distributed under GPL-3.0; see [CHANGELOG.md](CHANGELOG.md) for details.
 
-**Ecosystem Inspirations & References:**
+**Ecosystem References:**
 - [Noctalia](https://github.com/noctalia-dev/noctalia) · [RanXOM/glassy-niri](https://github.com/RanXOM/glassy-niri) · [SHORiN-KiWATA/shorin-niri](https://github.com/SHORiN-KiWATA/shorin-niri) · [sanweiya/fcitx5-mellow-themes](https://github.com/sanweiya/fcitx5-mellow-themes) · [StarWhiteIsBusy/Round-Simple-Fcitx5-Skin](https://github.com/StarWhiteIsBusy/Round-Simple-Fcitx5-Skin)
 
 ---

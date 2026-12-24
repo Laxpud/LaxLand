@@ -29,7 +29,7 @@
 
 ## 归档与挂起
 
-- **已交付（LaxLand Phase 3）**：Step 1（裁撤 Nyxuri Shell 与上游 PR 工具、精简 `zed`）· Step 2（全栈改名 `laxland` 与中性插件 `gtk-theme` / `qt-theme` / `icons`）· Step 3（三 WM 键位与硬件中立 `input`、`nautilus`/`mpv` 插件、`fish`/`kitty` 升级、Fedora RPM Fusion + Terra 交互预检）· Step 4（本机 Ubuntu 切换与 `Laxpud/dotfiles` 防冲突收口）· Step 5（重写文档、独立发布 `Laxpud/LaxLand`、`dev` 切正为 `main` 并归档原仓库），明细见 [Phase 3 方案](fork-notes/2026-12-23-laxland-phase3-plan.md)
+- **已交付（LaxLand Phase 3）**：Step 1（裁撤 Nyxuri Shell 与上游 PR 工具、精简 `zed`）· Step 2（迁移为 `laxland` 命令行与配置目录，整理通用插件 `gtk-theme` / `qt-theme` / `icons`）· Step 3（三 WM 键位与硬件中立 `input`、`nautilus`/`mpv` 插件、`fish`/`kitty` 升级、Fedora RPM Fusion + Terra 交互预检）· Step 4（本机 Ubuntu 切换与 `Laxpud/dotfiles` 防冲突收口）· Step 5（重写文档、独立发布 `Laxpud/LaxLand`、`dev` 切正为 `main` 并归档原仓库），明细见 [Phase 3 方案](fork-notes/2026-12-23-laxland-phase3-plan.md)
 - **已交付（上游基线）**：KM0–KM5 / G0–S1 / P0–P5（[roadmap-history](llms-wiki/archive/roadmap-history.md)）· **U1** Ubuntu 26.04 适配（[distro-compatibility](llms-wiki/distro-compatibility.md)）
 - **暂缓**：硬件适配 Overlay · 插件服务声明字段（触发条件见 [delayed-decisions](llms-wiki/delayed-decisions.md)）
 - **储备（不承诺）**：第三方插件目录站与签名 · 安全 Downdate 体系

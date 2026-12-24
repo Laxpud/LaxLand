@@ -26,7 +26,7 @@
 | 双语文案 (`laxland/translations.toml`, `laxland/system/i18n.py`) | [i18n.md](llms-wiki/i18n.md), [writing-voice.md](llms-wiki/writing-voice.md) | `python3 -m unittest tests/test_i18n.py` |
 | 文档与规划 (`README*.md`, `ROADMAP.md`, `llms-wiki/`) | [docs-charter.md](llms-wiki/docs-charter.md), [vision.md](llms-wiki/vision.md) | `python3 -m unittest tests/test_ai_specs.py` |
 | Arch 打包 (`packaging/`) | [packaging/README.md](packaging/README.md), [overview.md](llms-wiki/overview.md) | `python3 -m unittest tests/pkg/test_packaging.py` |
-| 变更记录 (`CHANGELOG.md`) | [changelog-spec.md](llms-wiki/changelog-spec.md) | 对照上一标签净变更，保留上游历史原文 |
+| 变更记录 (`CHANGELOG.md`) | [changelog-spec.md](llms-wiki/changelog-spec.md) | 对照上一标签净变更 |
 
 ## 3. 核心架构不变量
 
