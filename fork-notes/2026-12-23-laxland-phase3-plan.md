@@ -171,8 +171,8 @@
 - [x] 按第 4 节清单同步清理 `Laxpud/dotfiles` 重复配置，确认 `chezmoi diff` 与 `laxland doctor` 双端零冲突。
 
 ### Step 5：文档重写、分支切正与 Fedora 实机验收（改造稳定后）
-- [ ] 重写独立对外分享 `README.md` / `README.zh-CN.md`（Arch/Ubuntu/Fedora 矩阵、第三方源说明、快速试装与 Vault 撤回、致谢上游 `ech678/Nyxuri`）与 `AGENTS.md`（对齐 `main`/`dev` 规则），精简重组文档目录。
-- [ ] 经用户确认：将 `dev` 推进为新 `main`，清理旧分支（`laxpud`、`backup/*`、`codex/*` 与遗留 worktree）及 `upstream` 远程，完成 GitHub 仓库改名。
+- [x] 重写独立对外分享 `README.md` / `README.zh-CN.md`（Arch/Ubuntu/Fedora 矩阵、第三方源说明、快速试装与 Vault 撤回、致谢上游 `ech678/Nyxuri`）与 `AGENTS.md`（对齐 `main`/`dev` 规则），精简重组文档目录。
+- [x] 经用户确认：将 `dev` 推进为新 `main`，清理旧分支（`laxpud`、`backup/*`、`codex/*` 与遗留 worktree）及 `upstream` 远程，完成 GitHub 仓库改名（独立发布 `Laxpud/LaxLand` 并归档原 `Laxpud/Nyxuri`）。
 - [ ] Fedora 实机全链路演练：
   - [ ] Layer 0–1：无代理按 NAS `bootstrap/README.txt` 冷启动；
   - [ ] Layer 2–3：恢复 `age` 私钥并 `chezmoi init --apply Laxpud/dotfiles`；

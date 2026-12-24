@@ -5,11 +5,6 @@
 
 ## 进行中
 
-### Step 5：文档收口与仓库切正
-- 红线：保留 GPL-3.0 根 `LICENSE` 与上游 `ech678/Nyxuri` 归属；未经确认不动 `main` 与远程分支
-- [x] Step 5a：重写 `README.md` / `README.zh-CN.md` / `AGENTS.md` / `ROADMAP.md` / `CHANGELOG.md` 并清理废弃文档与断链
-- [ ] Step 5b（需用户确认）：将验收通过的 `dev` 切正为新 `main`，清理历史分支（`laxpud`、`backup/*`、`codex/*`）与 `upstream` 远程
-
 ### Fedora 44+ 实机全链路验收（[distro-compatibility](llms-wiki/distro-compatibility.md)）
 - 红线：拒绝 EOL / Rawhide / 不可变系统；第三方源仅走交互式预检，禁止静默改源
 - [ ] 在 Fedora 44+ 实机按新 README 完成 `laxland` 安装、RPM Fusion + Terra 交互预检与插件 `on/off` Vault 撤回演练
@@ -34,7 +29,7 @@
 
 ## 归档与挂起
 
-- **已交付（LaxLand Phase 3）**：Step 1（裁撤 Nyxuri Shell 与上游 PR 工具、精简 `zed`）· Step 2（全栈改名 `laxland` 与中性插件 `gtk-theme` / `qt-theme` / `icons`）· Step 3（三 WM 键位与硬件中立 `input`、`nautilus`/`mpv` 插件、`fish`/`kitty` 升级、Fedora RPM Fusion + Terra 交互预检）· Step 4（本机 Ubuntu 切换与 `Laxpud/dotfiles` 防冲突收口），明细见 [Phase 3 方案](fork-notes/2026-12-23-laxland-phase3-plan.md)
+- **已交付（LaxLand Phase 3）**：Step 1（裁撤 Nyxuri Shell 与上游 PR 工具、精简 `zed`）· Step 2（全栈改名 `laxland` 与中性插件 `gtk-theme` / `qt-theme` / `icons`）· Step 3（三 WM 键位与硬件中立 `input`、`nautilus`/`mpv` 插件、`fish`/`kitty` 升级、Fedora RPM Fusion + Terra 交互预检）· Step 4（本机 Ubuntu 切换与 `Laxpud/dotfiles` 防冲突收口）· Step 5（重写文档、独立发布 `Laxpud/LaxLand`、`dev` 切正为 `main` 并归档原仓库），明细见 [Phase 3 方案](fork-notes/2026-12-23-laxland-phase3-plan.md)
 - **已交付（上游基线）**：KM0–KM5 / G0–S1 / P0–P5（[roadmap-history](llms-wiki/archive/roadmap-history.md)）· **U1** Ubuntu 26.04 适配（[distro-compatibility](llms-wiki/distro-compatibility.md)）
 - **暂缓**：硬件适配 Overlay · 插件服务声明字段（触发条件见 [delayed-decisions](llms-wiki/delayed-decisions.md)）
 - **储备（不承诺）**：第三方插件目录站与签名 · 安全 Downdate 体系
