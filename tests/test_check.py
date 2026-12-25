@@ -16,8 +16,8 @@ class TestPlanCommands(unittest.TestCase):
             check.plan_commands(
                 [
                     "notes/scratch.md",
-                    "llms-wiki/archive/old.md",
-                    "llms-wiki/upstream/quickshell.md",
+                    "docs/archive/old.md",
+                    "docs/upstream/quickshell.md",
                 ]
             ),
             [],
@@ -34,7 +34,7 @@ class TestPlanCommands(unittest.TestCase):
 
     def test_live_docs_agents_and_packaging(self):
         cmds = check.plan_commands(
-            [".agents/hooks.json", "llms-wiki/overview.md", "packaging/PKGBUILD"]
+            [".agents/hooks.json", "docs/tech/overview.md", "packaging/PKGBUILD"]
         )
         self.assertEqual(len(cmds), 1)
         self.assertIn("tests/test_ai_specs.py", cmds[0])

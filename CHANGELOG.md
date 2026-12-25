@@ -15,10 +15,11 @@
 - **三 WM 键位与硬件中立输入模板统一**：统一 Niri / Umbriel / Mango 窗口移动、工作区与常用快捷键（`Mod` / `Mod+Shift` / `Mod+Ctrl` / `Mod+Shift+Ctrl`、`Mod+Q`/`C`/`F`/`Shift+F`/`A`/`~`），统一 `shell-action.sh` 截图入口，拆分硬件中立的 `input` 模板（`niri/input.kdl`、`mango/input.conf`），个人鼠标灵敏度改由 `__custom__` 覆盖
 - **Fish 与 Kitty 配置更新**：Fish 集成 `proxy {on|off|status}` 工具链、`fzf`（`bat`/`batcat`/`cat -n`）与 `ll`/`la`/`l`/`y` 助手；Kitty 新增 `Ctrl+滚轮` 缩放与 `Maple Mono NF CN` → `JetBrains Mono` 自动字体回退（同步接入 `laxland doctor` 检查）
 - **Zed 默认配置精简**：移除 `LXGW WenKai Mono` 回退字体，默认设置 `terminal.font_size: 16.0` 与 `soft_wrap: "editor_width"`
-- **文档整理**：更新双语 `README.md` / `README.zh-CN.md`、`AGENTS.md`、`ROADMAP.md` 与 `llms-wiki/` 索引，清理过时的上游文档引用
+- **文档整理**：更新双语 `README.md` / `README.zh-CN.md`、`AGENTS.md`、`ROADMAP.md` 与 `docs/` 索引，清理过时的上游文档引用
 
 ### Added
 - **独立 `nautilus` 插件**：提供 Arch / Ubuntu / Fedora 依赖声明（含 `ffmpegthumbnailer` 视频缩略图）、顶层右键「在 `<终端>` 中打开」Python 扩展与目录 MIME 默认关联（关闭插件时由 Vault 干净撤回）
+- **Nautilus 右键新建文件模板**：启用 `nautilus` 插件时自动写入常用新建模板（`File`、`Text.txt`、`Markdown.md`、`Table.csv` 与最小 OOXML 格式的 `Office Document.docx` / `Office Presentation.pptx` / `Office Spreadsheet.xlsx`），保留已有或修改过的用户模板，停用时仅清理未改动的受管模板
 - **独立 `mpv` 插件**：整合 `uosc` / `memo` / `thumbfast` / `autoload` 模板、Noctalia 动态配色联动与视频 MIME 默认关联（保留 `__custom__.conf` 与运行时日志）
 - **Fedora RPM Fusion + Terra 交互式预检**：在 `laxland doctor` 与装包前按层检测缺失的 RPM Fusion Free / Nonfree 与 Terra 源，展示受影响插件与确切启用命令并交由用户确认，不静默修改系统源
 

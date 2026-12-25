@@ -12,13 +12,13 @@
 <sub>19 个原子插件 · 3 套 Wayland 合成器 · Noctalia V5 全局 Monet 取色 · 零软链接</sub></p>
 
 <p>
-  <a href="llms-wiki/distro-compatibility.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://badgewind.agmmnn.workers.dev/Arch_Linux?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@58446D)%2Cbg-(@2B223A)%2Ctext-(@E5D8FA)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=simple-icons:archlinux&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@1793D1)" /><img height="32" src="https://badgewind.agmmnn.workers.dev/Arch_Linux?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@D7C7ED)%2Cbg-(@F3EDFC)%2Ctext-(@59416F)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=simple-icons:archlinux&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@1793D1)" alt="Arch Linux" /></picture></a>
-  <a href="llms-wiki/distro-compatibility.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://badgewind.agmmnn.workers.dev/Ubuntu_26.04?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@58446D)%2Cbg-(@2B223A)%2Ctext-(@E5D8FA)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=simple-icons:ubuntu&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@E95420)" /><img height="32" src="https://badgewind.agmmnn.workers.dev/Ubuntu_26.04?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@D7C7ED)%2Cbg-(@F3EDFC)%2Ctext-(@59416F)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=simple-icons:ubuntu&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@E95420)" alt="Ubuntu 26.04" /></picture></a>
-  <a href="llms-wiki/distro-compatibility.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://badgewind.agmmnn.workers.dev/Fedora_44+?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@58446D)%2Cbg-(@2B223A)%2Ctext-(@E5D8FA)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=simple-icons:fedora&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@51A2DA)" /><img height="32" src="https://badgewind.agmmnn.workers.dev/Fedora_44+?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@D7C7ED)%2Cbg-(@F3EDFC)%2Ctext-(@59416F)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=simple-icons:fedora&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@51A2DA)" alt="Fedora 44+" /></picture></a>
+  <a href="docs/tech/distro-compatibility.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://badgewind.agmmnn.workers.dev/Arch_Linux?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@58446D)%2Cbg-(@2B223A)%2Ctext-(@E5D8FA)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=simple-icons:archlinux&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@1793D1)" /><img height="32" src="https://badgewind.agmmnn.workers.dev/Arch_Linux?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@D7C7ED)%2Cbg-(@F3EDFC)%2Ctext-(@59416F)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=simple-icons:archlinux&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@1793D1)" alt="Arch Linux" /></picture></a>
+  <a href="docs/tech/distro-compatibility.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://badgewind.agmmnn.workers.dev/Ubuntu_26.04?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@58446D)%2Cbg-(@2B223A)%2Ctext-(@E5D8FA)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=simple-icons:ubuntu&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@E95420)" /><img height="32" src="https://badgewind.agmmnn.workers.dev/Ubuntu_26.04?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@D7C7ED)%2Cbg-(@F3EDFC)%2Ctext-(@59416F)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=simple-icons:ubuntu&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@E95420)" alt="Ubuntu 26.04" /></picture></a>
+  <a href="docs/tech/distro-compatibility.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://badgewind.agmmnn.workers.dev/Fedora_44+?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@58446D)%2Cbg-(@2B223A)%2Ctext-(@E5D8FA)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=simple-icons:fedora&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@51A2DA)" /><img height="32" src="https://badgewind.agmmnn.workers.dev/Fedora_44+?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@D7C7ED)%2Cbg-(@F3EDFC)%2Ctext-(@59416F)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=simple-icons:fedora&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@51A2DA)" alt="Fedora 44+" /></picture></a>
   <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="https://badgewind.agmmnn.workers.dev/GPL--3.0?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@58446D)%2Cbg-(@2B223A)%2Ctext-(@E5D8FA)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=material-symbols:balance&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@CFADFF)" /><img height="32" src="https://badgewind.agmmnn.workers.dev/GPL--3.0?font=inter&amp;textShadow=false&amp;badgeStyle=h-(32px)%2Crounded-full%2Cborder%2Cborder-solid%2Cborder-(@D7C7ED)%2Cbg-(@F3EDFC)%2Ctext-(@59416F)&amp;leftStyle=h-full%2Cbg-transparent%2Crounded-full%2Cpx-3%2Cpy-0%2Ctext-(12px)%2Cleading-(16px)%2Cfont-medium&amp;icon=material-symbols:balance&amp;iconStyle=w-(15px)%2Ch-(15px)%2Cmr-(5px)%2C-translate-y-(0.75px)%2Ctext-(@7548A3)" alt="许可证：GPL-3.0" /></picture></a>
 </p>
 
-<p><sub><a href="llms-wiki/distro-compatibility.md">发行版支持矩阵</a> · <a href="llms-wiki/operation-map.md">CLI 命令手册</a> · <a href="CHANGELOG.md">变更记录</a> · <a href="ROADMAP.md">路线图</a></sub></p>
+<p><sub><a href="docs/tech/distro-compatibility.md">发行版支持矩阵</a> · <a href="docs/reference/operation-map.md">CLI 命令手册</a> · <a href="CHANGELOG.md">变更记录</a> · <a href="ROADMAP.md">路线图</a></sub></p>
 
 </div>
 
@@ -40,7 +40,7 @@
 | --- | --- | --- |
 | **窗口合成器** | `niri`、`umbriel`、`mango` | 硬件中立 `input` 模板、统一快捷键、槽位形态热切换（`effects` / `glow` / `layout`） |
 | **外壳与主题** | `noctalia`、`theme`、`gtk-theme`、`qt-theme`、`icons`、`wallpapers` | Noctalia V5 顶栏/通知/星环工具、GTK3/GTK4 `@media` 与 Qt/KDE 动态取色模板、图标与光标覆写层 |
-| **桌面与应用** | `nautilus`、`mpv`、`fcitx5-rime`、`greeter`、`xdg-desktop-portal` | `nautilus` 顶层「在 `<终端>` 中打开」Python 扩展与视频缩略图；`mpv` 集成 `uosc`/`memo`/`thumbfast` 与动态配色；Fcitx5 + NyxMellow 皮肤 + 雾凇拼音；Noctalia 登录器；Wayland Portals |
+| **桌面与应用** | `nautilus`、`mpv`、`fcitx5-rime`、`greeter`、`xdg-desktop-portal` | `nautilus` 顶层「在 `<终端>` 中打开」Python 扩展、右键新建文件模板（txt/md/Office）与视频缩略图；`mpv` 集成 `uosc`/`memo`/`thumbfast` 与动态配色；Fcitx5 + NyxMellow 皮肤 + 雾凇拼音；Noctalia 登录器；Wayland Portals |
 | **终端与开发** | `fish`、`kitty`、`starship`、`fastfetch`、`zed` | `fish` 统一 `proxy {on\|off\|status}` 工具链、`laxhelp` 速查、`fzf`/`eza`/`yazi` 助手与 Fisher 插件；`kitty` `Ctrl+滚轮` 缩放、透明形态切换与 `Maple Mono NF CN` → `JetBrains Mono` 自动字体回退 |
 
 ### 多发行版支持矩阵
@@ -51,7 +51,7 @@
 | **Ubuntu**（26.04 基线） | `apt-get` / `dpkg` | 核心插件、`niri`、`noctalia`、`greeter`、`nautilus`、`mpv`、`fcitx5-rime`、`fish`、`kitty`、`starship`、`fastfetch`、`zed` 及主题/图标均已适配。启用 `niri` / `noctalia` / `noctalia-greeter` 前需自行配置兼容 APT 源，并按需准备手动字体、`adw-gtk3`、`rime-ice` 与 `zed`。`umbriel` 与 `mango` 标记为暂不支持。 |
 | **Fedora**（传统可变 `dnf`/`dnf5` >= 44 稳定版） | `dnf` / `dnf5` + `rpm` | 仅支持官方维护期内的传统可变稳定版（**拒绝 43 及以下 EOL、Rawhide 及 OSTree/Atomic/bootc 不可变变体**；Fedora 44 需启用 `updates` 源获取 `niri >= 26.04` 与 Noctalia V5）。内置 **RPM Fusion 与 Terra 交互式预检**——按层探测缺失第三方源（多媒体/`mpv`/`ffmpegthumbnailer` 走 RPM Fusion Free，官方源与 RPM Fusion 均缺失的桌面包走 Terra），展示受影响插件与确切的 `sudo dnf install` 命令，**绝不静默修改系统源配置**，仅在用户确认后才执行启用。`umbriel`、`mango` 与 `greeter` 标记为暂不支持。 |
 
-完整逐插件依赖表与平台注意事项见 [多发行版兼容](llms-wiki/distro-compatibility.md)。
+完整逐插件依赖表与平台注意事项见 [多发行版兼容](docs/tech/distro-compatibility.md)。
 
 ## 环境准备
 
@@ -100,11 +100,11 @@ laxhelp                        # 在 Fish 中查看快捷键与常用命令速�
 
 | 文档 | 内容 |
 | --- | --- |
-| [多发行版兼容](llms-wiki/distro-compatibility.md) | Arch / Ubuntu / Fedora 全量适配矩阵、Fedora RPM Fusion 与 Terra 预检及注意事项 |
-| [CLI 命令手册](llms-wiki/operation-map.md) | 全部 `laxland` 动词与子命令参考 |
-| [形态机制](llms-wiki/forms.md) | 整型形态、槽位轴（`effects` / `glow` / `layout`）与用户私有形态 |
-| [文件保留契约](llms-wiki/file-preservation.md) | `__custom__` Dunder 协议、`preserve` 与 XDG 边界 |
-| [架构总览](llms-wiki/overview.md) | 仓库地图、引擎分层与完整技术 Wiki 索引 |
+| [多发行版兼容](docs/tech/distro-compatibility.md) | Arch / Ubuntu / Fedora 全量适配矩阵、Fedora RPM Fusion 与 Terra 预检及注意事项 |
+| [CLI 命令手册](docs/reference/operation-map.md) | 全部 `laxland` 动词与子命令参考 |
+| [形态机制](docs/tech/forms.md) | 整型形态、槽位轴（`effects` / `glow` / `layout`）与用户私有形态 |
+| [文件保留契约](docs/tech/file-preservation.md) | `__custom__` Dunder 协议、`preserve` 与 XDG 边界 |
+| [架构总览](docs/tech/overview.md) | 仓库地图、引擎分层与完整技术 Wiki 索引 |
 | [变更记录](CHANGELOG.md) | 版本发布与变更历史 |
 | [路线图](ROADMAP.md) | 当前推进里程碑与实机验收清单 |
 

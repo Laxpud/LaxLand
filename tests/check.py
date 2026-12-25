@@ -92,8 +92,8 @@ def _is_live_doc_or_harness(path: str) -> bool:
         return True
     if path.startswith(".agents/") or path.startswith("humans-wiki/"):
         return True
-    if path.startswith("llms-wiki/"):
-        return not path.startswith(("llms-wiki/archive/", "llms-wiki/upstream/"))
+    if path.startswith("docs/"):
+        return not path.startswith(("docs/archive/", "docs/upstream/"))
     return False
 
 
@@ -117,7 +117,7 @@ def plan_commands(paths: Iterable[str], *, fast: bool = False) -> list[list[str]
             discover_dirs.append(directory)
 
     for path in clean:
-        if path.startswith(("notes/", "llms-wiki/archive/", "llms-wiki/upstream/")):
+        if path.startswith(("notes/", "docs/archive/", "docs/upstream/")):
             continue
 
         if path.startswith("laxland/") and path.endswith(".py"):

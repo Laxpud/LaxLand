@@ -29,10 +29,10 @@ class TestPluginModelContract(unittest.TestCase):
 
     def setUp(self):
         self.root_dir = Path(__file__).resolve().parent.parent
-        self.plugin_model_md = self.root_dir / "llms-wiki" / "plugin-model.md"
+        self.plugin_model_md = self.root_dir / "docs" / "tech" / "plugin-model.md"
 
     def test_plugin_model_doc_exists_and_contains_canonical_terms(self):
-        """llms-wiki/plugin-model.md must exist and carry the 3 canonical terms
+        """docs/tech/plugin-model.md must exist and carry the 3 canonical terms
         (vision §1 术语纪律: 插件 · manifest · 账本; the「源」concept is deleted)."""
         self.assertTrue(self.plugin_model_md.is_file(), "plugin-model.md must exist")
         content = self.plugin_model_md.read_text(encoding="utf-8")
@@ -54,19 +54,17 @@ class TestPluginModelContract(unittest.TestCase):
         self.assertIn("纯文件平铺", content)
 
     def test_shell_coordination_invariants(self):
-        """Kernel side keeps three facts; slot taxonomy lives in shell/AGENTS.md (KM4)."""
+        """Engine keeps runtime-plugin & event-seam invariants (§6) and archive pointer (§7)."""
         content = self.plugin_model_md.read_text(encoding="utf-8")
-        # The three kernel-side facts (§6, KM4 trim).
-        self.assertIn("同一账本", content)
-        self.assertIn("单一事件通道", content)
-        self.assertIn("点分 ID", content)
-        self.assertIn("quickshell ipc unit reload", content)
-        self.assertIn("shell.<domain>", content)
-        self.assertIn("只读投影", content)
-        self.assertIn("绝对绝缘", content)
-        # KM4 enforcement rows on the death list.
-        self.assertIn("StateProjection", content)
-        self.assertIn("plugins/theme/", content)
+        for needle in (
+            "shell.",
+            "laxland.",
+            'morphology = "runtime"',
+            "plugin-changed",
+            "set_event_sink",
+            "roadmap-history.md",
+        ):
+            self.assertIn(needle, content, f"Runtime/event invariant '{needle}' missing in plugin-model.md")
 
 
 class TestKernelResolver(unittest.TestCase):

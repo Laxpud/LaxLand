@@ -1,7 +1,7 @@
 """Laxland TUI: record + activity area, one short inline Textual run per decision.
 
 Textual lives only under laxland/tui/; the engine stays standard library.
-Contract: llms-wiki/tui-design-system.md.
+Contract: docs/tech/tui-design-system.md.
 """
 
 

@@ -1,13 +1,14 @@
 """Tests verifying AI specification integrity and preventing documentation drift.
 
-Gate set for llms-wiki/docs-charter.md:
-  - AGENTS.md stays compact and routes to the wiki
-  - llms-wiki/llms.txt links resolve and no live page is orphaned
+Gate set for docs/tech/docs-charter.md:
+  - AGENTS.md stays compact and routes to docs/README.md
+  - docs/README.md links resolve and no live page in docs/{reference,tech}/ is orphaned
   - Live-area relative links resolve (upstream/ + archive/ are frozen and exempt)
+  - Active docs/{tech,reference}/ backtick repo paths exist on disk
   - ROADMAP status vocabulary stays canonical
-  - CLI commands stay documented in operation-map.md
+  - CLI commands stay documented in docs/reference/operation-map.md
   - README links and anchors resolve
-  - Dissolved paths (configs/, assets/wallpapers) banned from docs
+  - Dissolved paths (llms-wiki/, configs/, assets/wallpapers) banned from live docs
   - CLI help text clean of retired commands
   - Presets and modular Parts match declared contract
 """
@@ -17,13 +18,25 @@ import unittest
 from pathlib import Path
 
 
+_FENCE_RE = re.compile(r"^\s{0,3}(`{3,}|~{3,})(.*)$")
+_INLINE_CODE_RE = re.compile(r"(`+)(.+?)\1")
+_PLACEHOLDER_CHARS = set("*?<>|{}()[]\"'$,;")
+_REPO_PATH_PREFIXES = (
+    "laxland/",
+    "plugins/",
+    "tests/",
+    "packaging/",
+    "docs/",
+)
+
+
 class TestAISpecs(unittest.TestCase):
-    """Ensure AI directives, architecture wiki, and index links stay unbroken."""
+    """Ensure AI directives, architecture docs, and index links stay unbroken."""
 
     def setUp(self):
         self.root_dir = Path(__file__).resolve().parent.parent
-        self.wiki_dir = self.root_dir / "llms-wiki"
-        self.llms_txt = self.wiki_dir / "llms.txt"
+        self.docs_dir = self.root_dir / "docs"
+        self.docs_index = self.docs_dir / "README.md"
         self.agents_md = self.root_dir / "AGENTS.md"
 
     # ------------------------------------------------------------------
@@ -31,15 +44,15 @@ class TestAISpecs(unittest.TestCase):
     # ------------------------------------------------------------------
 
     def _live_md_files(self):
-        """Live-area markdown: both AGENTS, root ROADMAP, docs-charter, and
-        every llms-wiki page outside upstream/ and archive/."""
+        """Live-area markdown: root AGENTS.md, root ROADMAP.md, and
+        every docs/ page outside upstream/ and archive/."""
         files = [
             self.root_dir / "AGENTS.md",
             self.root_dir / "ROADMAP.md",
         ]
-        for page in self.wiki_dir.rglob("*.md"):
-            rel = page.relative_to(self.wiki_dir).as_posix()
-            if rel.startswith(("upstream/", "archive/", "shell/")):
+        for page in sorted(self.docs_dir.rglob("*.md")):
+            rel = page.relative_to(self.docs_dir).as_posix()
+            if rel.startswith(("upstream/", "archive/")):
                 continue
             files.append(page)
         return files
@@ -51,6 +64,22 @@ class TestAISpecs(unittest.TestCase):
             if link and not link.startswith(("http://", "https://", "mailto:")):
                 yield link
 
+    @staticmethod
+    def _iter_lines_outside_fences(text):
+        fence = None
+        for line_no, raw_line in enumerate(text.splitlines(), start=1):
+            match = _FENCE_RE.match(raw_line)
+            if match:
+                marker, tail = match.groups()
+                if fence is None:
+                    fence = marker
+                elif marker[0] == fence[0] and len(marker) >= len(fence) and not tail.strip():
+                    fence = None
+                continue
+            if fence is not None:
+                continue
+            yield line_no, raw_line
+
     # ------------------------------------------------------------------
     # AGENTS.md contract
     # ------------------------------------------------------------------
@@ -61,8 +90,8 @@ class TestAISpecs(unittest.TestCase):
         content = self.agents_md.read_text(encoding="utf-8")
         lines = content.strip().splitlines()
         self.assertLess(len(lines), 150, f"AGENTS.md should stay concise, got {len(lines)} lines")
-        self.assertIn("llms-wiki/llms.txt", content)
-        self.assertIn("必读 Wiki 契约", content)
+        self.assertIn("docs/README.md", content)
+        self.assertIn("必读文档契约", content)
 
     def test_agents_md_links_resolve(self):
         """Every relative link in AGENTS.md must resolve."""
@@ -72,49 +101,71 @@ class TestAISpecs(unittest.TestCase):
                 self.assertTrue(target.exists(), f"Broken link in {agents.name}: {link} -> {target}")
 
     # ------------------------------------------------------------------
-    # llms.txt index
+    # docs/README.md index
     # ------------------------------------------------------------------
 
-    def test_llms_txt_links_resolve(self):
-        """Every link referenced in llms-wiki/llms.txt must resolve to an existing non-empty file."""
-        self.assertTrue(self.llms_txt.is_file(), "llms-wiki/llms.txt must exist")
-        content = self.llms_txt.read_text(encoding="utf-8")
-        links = re.findall(r"\[.*?\]\((.*?)\)", content)
-        self.assertGreater(len(links), 15, "llms.txt should index core architecture topics")
+    def test_docs_index_links_resolve(self):
+        """Every link referenced in docs/README.md must resolve to an existing non-empty file."""
+        self.assertTrue(self.docs_index.is_file(), "docs/README.md must exist")
+        self.assertFalse((self.root_dir / "llms-wiki").exists(), "retired llms-wiki/ must stay deleted")
+        self.assertFalse((self.root_dir / "fork-notes").exists(), "top-level fork-notes/ moved to docs/archive/fork-notes/")
+        content = self.docs_index.read_text(encoding="utf-8")
+        links = list(self._relative_links(content))
+        self.assertGreater(len(links), 15, "docs/README.md should index core architecture topics")
 
         for link in links:
-            target = (self.wiki_dir / link).resolve()
-            self.assertTrue(target.exists(), f"Broken link in llms.txt: {link} -> {target}")
+            target = (self.docs_dir / link).resolve()
+            self.assertTrue(target.exists(), f"Broken link in docs/README.md: {link} -> {target}")
             self.assertGreater(target.stat().st_size, 0, f"Referenced file is empty: {target}")
 
-    def test_llms_txt_covers_all_live_pages(self):
-        """Bidirectional index closure: every live wiki page is indexed in llms.txt."""
-        content = self.llms_txt.read_text(encoding="utf-8")
+    def test_docs_index_covers_all_live_pages(self):
+        """Bidirectional index closure: every live docs/{reference,tech} page is indexed in docs/README.md."""
+        content = self.docs_index.read_text(encoding="utf-8")
+        ref_pages = list((self.docs_dir / "reference").glob("*.md"))
+        tech_pages = list((self.docs_dir / "tech").glob("*.md"))
+        self.assertGreater(len(ref_pages), 0, "docs/reference/ must contain reference pages")
+        self.assertGreater(len(tech_pages), 0, "docs/tech/ must contain tech spec pages")
+
         for page in self._live_md_files():
-            if page == self.llms_txt or not page.is_relative_to(self.wiki_dir):
+            if page == self.docs_index or not page.is_relative_to(self.docs_dir):
                 continue
-            name = page.relative_to(self.wiki_dir).as_posix()
-            self.assertIn(f"({name})", content, f"Live page not indexed: {name}")
+            name = page.relative_to(self.docs_dir).as_posix()
+            self.assertIn(f"({name})", content, f"Live page not indexed in docs/README.md: {name}")
 
     def test_new_domain_topics_indexed(self):
-        """Ensure domain topics and guidelines are strictly indexed in llms.txt."""
-        content = self.llms_txt.read_text(encoding="utf-8")
+        """Ensure live domain topics and single archive/upstream pointers are indexed in docs/README.md."""
+        content = self.docs_index.read_text(encoding="utf-8")
         for topic in (
-            "i18n.md",
+            "reference/operation-map.md",
+            "reference/manifest-schema.md",
+            "tech/i18n.md",
+            "tech/writing-voice.md",
+            "tech/changelog-spec.md",
+            "tech/tui-charter.md",
+            "tech/tui-design-system.md",
+            "tech/vision.md",
+            "tech/docs-charter.md",
+            "tech/distro-compatibility.md",
+            "tech/fork-rules.md",
+            "upstream/noctalia/00_INDEX.md",
+            "archive/README.md",
+            "archive/roadmap-history.md",
+        ):
+            self.assertIn(topic, content, f"Domain topic {topic} must be indexed in docs/README.md")
+
+        # Frozen archive pages stay behind archive/README.md rather than duplicating in docs/README.md.
+        archive_index = (self.docs_dir / "archive" / "README.md").read_text(encoding="utf-8")
+        for archived in (
             "assets-deploy.md",
             "backup-snapshot.md",
             "packaging.md",
-            "writing-voice.md",
-            "changelog-spec.md",
-            "tui-charter.md",
-            "vision.md",
             "agent-rules-provenance.md",
-            "docs-charter.md",
         ):
-            self.assertIn(topic, content, f"Domain topic {topic} must be indexed in llms.txt")
+            self.assertNotIn(archived, content, f"Archived page {archived} should not be duplicated in docs/README.md")
+            self.assertIn(archived, archive_index, f"Archived page {archived} must be indexed in docs/archive/README.md")
 
     # ------------------------------------------------------------------
-    # Live-area link hygiene (docs-charter: L2 pages must not dangle)
+    # Live-area link & path hygiene (docs-charter: L2 pages must not dangle)
     # ------------------------------------------------------------------
 
     def test_live_docs_links_resolve(self):
@@ -130,9 +181,43 @@ class TestAISpecs(unittest.TestCase):
                 checked += 1
         self.assertGreater(checked, 30, "Live-area link scan should cover the real doc graph")
 
+    def test_live_docs_backtick_repo_paths_exist(self):
+        """Every concrete repo path cited in backticks inside docs/{tech,reference}/*.md must exist on disk."""
+        active_pages = sorted((self.docs_dir / "tech").glob("*.md")) + sorted(
+            (self.docs_dir / "reference").glob("*.md")
+        )
+        checked = 0
+        stale = []
+        for page in active_pages:
+            rel_page = page.relative_to(self.root_dir).as_posix()
+            text = page.read_text(encoding="utf-8")
+            for line_no, raw_line in self._iter_lines_outside_fences(text):
+                for match in _INLINE_CODE_RE.finditer(raw_line):
+                    token = match.group(2).strip()
+                    if not token or " " in token:
+                        continue
+                    if any(ch in _PLACEHOLDER_CHARS for ch in token) or "..." in token or "…" in token:
+                        continue
+                    if token != "install.sh" and not token.startswith(_REPO_PATH_PREFIXES):
+                        continue
+                    checked += 1
+                    candidate = (self.root_dir / token).resolve()
+                    if not candidate.exists():
+                        stale.append(f"{rel_page}:{line_no}: `{token}`")
+
+        self.assertGreaterEqual(checked, 50, "Backtick repo-path scan should cover active docs")
+        self.assertEqual(stale, [], "Stale backtick repo paths in active docs:\n" + "\n".join(stale))
+
     def test_live_docs_do_not_reference_dissolved_paths(self):
         """Retired locations must not creep back into live docs."""
-        banned = ("shell/wiki/", "wiki/tree-inventory", "wiki/upstream-docs", "noctalia-llm-docs")
+        banned = (
+            "llms-wiki/",
+            "llms.txt",
+            "shell/wiki/",
+            "wiki/tree-inventory",
+            "wiki/upstream-docs",
+            "noctalia-llm-docs",
+        )
         for page in self._live_md_files():
             text = page.read_text(encoding="utf-8")
             for fragment in banned:
@@ -142,10 +227,10 @@ class TestAISpecs(unittest.TestCase):
                     f"{page.relative_to(self.root_dir)} still references retired path: {fragment}",
                 )
 
-        # Stricter checks for paths retired in KM3.5 (exempting plugin-model.md §7 death registry and ROADMAP ledger)
+        # Stricter checks for paths retired in KM3.5 (exempting ROADMAP ledger)
         km35_banned = ("configs/", "template_registry")
         for page in self._live_md_files():
-            if page.name in ("plugin-model.md", "ROADMAP.md"):
+            if page.name == "ROADMAP.md":
                 continue
             text = page.read_text(encoding="utf-8")
             for fragment in km35_banned:
@@ -261,47 +346,55 @@ class TestAISpecs(unittest.TestCase):
             self.assertIn("\ndescription:", text, f"{sf.name} missing frontmatter description")
 
     # ------------------------------------------------------------------
-    # Plugin-model death registry (plugin-model.md §7, two-step enforcement)
+    # Plugin-model death registry (archived to docs/archive/roadmap-history.md)
     # ------------------------------------------------------------------
 
     def test_death_registry_cleared(self):
-        """KM5 gate: the death registry (plugin-model.md §7) must be EMPTY of
-        un-enforced rows — every registered object has reached its execution
-        stage and carries the (已执法) mark. 退役清单不空，KM5 不算完成."""
-        content = (self.wiki_dir / "plugin-model.md").read_text(encoding="utf-8")
+        """KM5 gate: plugin-model.md §7 points to the frozen archive table in
+        docs/archive/roadmap-history.md, and every archived row carries the
+        (已执法) mark. 退役清单不空，KM5 不算完成."""
+        plugin_model = (self.docs_dir / "tech" / "plugin-model.md").read_text(encoding="utf-8")
+        self.assertIn(
+            "../archive/roadmap-history.md",
+            plugin_model,
+            "docs/tech/plugin-model.md §7 must link to ../archive/roadmap-history.md",
+        )
+
+        archived = (self.docs_dir / "archive" / "roadmap-history.md").read_text(encoding="utf-8")
         death_table_started = False
-        for line in content.splitlines():
+        rows_checked = 0
+        for line in archived.splitlines():
             if line.startswith("| 死刑对象"):
                 death_table_started = True
                 continue
             if not death_table_started:
                 continue
             if not line.startswith("|"):
-                break  # end of the §7 table
+                break
             if "---" in line:
                 continue
+            rows_checked += 1
             self.assertIn(
                 "已执法", line,
-                f"un-enforced death-row object remains: {line}",
+                f"un-enforced death-row object remains in archived registry: {line}",
             )
+        self.assertGreater(rows_checked, 10, "archived death registry table must remain intact in roadmap-history.md")
 
     def test_km5_death_row_enforced(self):
         """KM5 enforcement step: install.sh demoted to a one-time bootstrap
-        handing off to the dedicated launcher; laxland/migrations/ liquidated;
-        the §7 install.sh row marked enforced. The interactive menu world was
-        retained by author ruling — the cli.py death-row registration was
-        withdrawn (see ROADMAP KM5)."""
+        handing off to the dedicated launcher; laxland/migrations/ liquidated.
+        The interactive menu world was retained by author ruling."""
         root = self.root_dir
-        # 1. §7 install.sh row marked enforced; the withdrawn cli.py row is gone.
-        content = (self.wiki_dir / "plugin-model.md").read_text(encoding="utf-8")
-        rows = [line for line in content.splitlines() if line.startswith("|")]
+        # 1. Archived death registry records install.sh enforced and no withdrawn cli.py row.
+        archived = (self.docs_dir / "archive" / "roadmap-history.md").read_text(encoding="utf-8")
+        rows = [line for line in archived.splitlines() if line.startswith("|")]
         self.assertTrue(
             any("`install.sh` 安装器职责" in row and "KM5（已执法" in row for row in rows),
-            "death-row object 'install.sh' must be marked KM5（已执法） in plugin-model.md §7",
+            "archived death registry must record install.sh KM5（已执法）",
         )
         self.assertFalse(
             any("硬编码专用命令" in row for row in rows),
-            "the withdrawn cli.py death-row registration must be deleted from §7",
+            "the withdrawn cli.py death-row registration must stay absent from the archived table",
         )
 
         # 2. Physical absence of migrations; presence of the launcher.
@@ -327,21 +420,13 @@ class TestAISpecs(unittest.TestCase):
 
     def test_km3_module_death_row_enforced(self):
         """KM3 enforcement step: laxland/modules/ is physically deleted — the
-        dedicated business modules live on as configs/<plugin>/hooks/ scripts,
-        the engine holds zero references, and §7 marks the row enforced.
+        dedicated business modules live on as plugins/<plugin>/hooks/ scripts,
+        and the engine holds zero references.
         """
-        # 1. §7 row marked enforced.
-        content = (self.wiki_dir / "plugin-model.md").read_text(encoding="utf-8")
-        rows = [line for line in content.splitlines() if line.startswith("|")]
-        self.assertTrue(
-            any("/modules/" in row and "KM3（已执法" in row for row in rows),
-            "death-row object 'modules/' must be marked KM3（已执法） in plugin-model.md §7",
-        )
-
-        # 2. Physical absence of the package.
+        # 1. Physical absence of the package.
         self.assertFalse((self.root_dir / "laxland" / "modules").exists())
 
-        # 3. Zero engine references to the retired package.
+        # 2. Zero engine references to the retired package.
         for py in (self.root_dir / "laxland").rglob("*.py"):
             self.assertNotIn(
                 "laxland.modules",
@@ -349,12 +434,12 @@ class TestAISpecs(unittest.TestCase):
                 f"{py.relative_to(self.root_dir)} still references the retired laxland.modules package",
             )
 
-        # 4. The retired wiki page is gone and not indexed.
-        self.assertFalse((self.wiki_dir / "modules.md").exists())
-        llms_txt = (self.wiki_dir / "llms.txt").read_text(encoding="utf-8")
-        self.assertNotIn("modules.md", llms_txt)
+        # 3. The retired doc page is gone and not indexed.
+        self.assertFalse((self.docs_dir / "tech" / "modules.md").exists())
+        docs_index = self.docs_index.read_text(encoding="utf-8")
+        self.assertNotIn("modules.md", docs_index)
 
-        # 5. The plugin-owned hook scripts took over.
+        # 4. The plugin-owned hook scripts took over.
         hooks = self.root_dir / "plugins"
         for plugin, name in (
             ("fcitx5-rime", "activate"), ("fcitx5-rime", "deactivate"),
@@ -366,19 +451,9 @@ class TestAISpecs(unittest.TestCase):
 
     def test_km1_death_row_enforced(self):
         """KM1 enforcement step: the three sidecar mechanisms are physically
-        deleted — their registration rows are retired, §7 marks them enforced,
-        the blueprint carries no trace, and the engine holds zero references.
+        deleted — the blueprint carries no trace, and the engine holds zero references.
         """
-        # 1. §7 rows marked enforced.
-        content = (self.wiki_dir / "plugin-model.md").read_text(encoding="utf-8")
-        rows = [line for line in content.splitlines() if line.startswith("|")]
-        for name in (".optional-apps.toml", "starship.toml.module.toml", "*.module.toml"):
-            self.assertTrue(
-                any(name in row and "KM1（已执法" in row for row in rows),
-                f"death-row object '{name}' must be marked KM1（已执法） in plugin-model.md §7",
-            )
-
-        # 2. Physical absence in the blueprint.
+        # 1. Physical absence in the blueprint.
         configs = self.root_dir / "plugins"
         self.assertFalse((configs / ".optional-apps.toml").exists())
         self.assertFalse((configs / "starship.toml").exists())
@@ -387,7 +462,7 @@ class TestAISpecs(unittest.TestCase):
         self.assertTrue((configs / "starship" / "starship.toml").is_file())
         self.assertTrue((configs / "starship" / "manifest.toml").is_file())
 
-        # 3. Engine source holds zero references to the dead names.
+        # 2. Engine source holds zero references to the dead names.
         for py in sorted((self.root_dir / "laxland").rglob("*.py")):
             text = py.read_text(encoding="utf-8")
             for dead in (".module.toml", ".optional-apps.toml"):
@@ -404,19 +479,9 @@ class TestAISpecs(unittest.TestCase):
         the catalog relocation: the declarations moved back into the blueprint
         as manifest-only plugin dirs."""
         root = self.root_dir
-        # 1. §7 rows marked enforced.
-        content = (self.wiki_dir / "plugin-model.md").read_text(encoding="utf-8")
-        rows = [line for line in content.splitlines() if line.startswith("|")]
-        for name in ("RETIREMENTS", "template_registry", "17 个零文件假单元",
-                     "deploy/assets.py", "蓝图正名 `configs/` → `units/`",
-                     "根 `catalog.toml`"):
-            stage = "KM3.5（已执法" if name != "根 `catalog.toml`" else "R0-2（已执法"
-            self.assertTrue(
-                any(name in row and stage in row for row in rows),
-                f"death-row object '{name}' must be marked enforced in plugin-model.md §7",
-            )
+        plugin_model = (self.docs_dir / "tech" / "plugin-model.md").read_text(encoding="utf-8")
 
-        # 2. Physical absence / presence.
+        # 1. Physical absence / presence.
         self.assertFalse((root / "configs").exists(), "blueprint must be renamed")
         plugins = root / "plugins"
         self.assertTrue(plugins.is_dir())
@@ -445,7 +510,7 @@ class TestAISpecs(unittest.TestCase):
                          "R0-2 catalog 并轨：供给声明住各插件 manifest，根清单处决")
         self.assertFalse((root / "laxland" / "pkg" / "catalog.py").exists())
 
-        # 3. The packages-only supply surface is executed: the 18 manifest-only
+        # 2. The packages-only supply surface is executed: the 18 manifest-only
         # recommendation plugins are gone, no shipped manifest declares the
         # retired keys, and the personal icon overlay ships real config.
         retired_keys = ("deploy", "detect")
@@ -465,11 +530,12 @@ class TestAISpecs(unittest.TestCase):
         self.assertTrue((plugins / "gtk-theme" / "gtk-4.0.css").is_file())
         self.assertTrue((plugins / "qt-theme" / "kde-material-you.colors").is_file())
         self.assertTrue((plugins / "nautilus" / "laxland_open_terminal.py").is_file())
+        self.assertTrue((plugins / "nautilus" / "laxland_copy_path.py").is_file())
         self.assertTrue((plugins / "mpv" / "mpv.conf").is_file())
         for gone in ("telegram", "steam", "vscode", "shelly", "quickshell"):
             self.assertFalse((plugins / gone).exists(), f"{gone} supply plugin must be gone")
 
-        # 4. The engine holds zero references to the dead names.
+        # 3. The engine holds zero references to the dead names.
         for py in sorted((root / "laxland").rglob("*.py")):
             text = py.read_text(encoding="utf-8")
             for dead in ("template_registry", "laxland.constants", "laxland.i18n",
@@ -490,27 +556,27 @@ class TestAISpecs(unittest.TestCase):
                     f"{py.relative_to(root)} still reads the retired attribute {dead_attr}",
                 )
 
-        # 5. Contract line: declaration-only units keep their install path.
-        self.assertIn("declaration-only", content)
+        # 4. Contract line: declaration-only units keep their install path.
+        self.assertIn("declaration-only", plugin_model)
 
-        # 6. Test tree mirrors the source tree.
+        # 5. Test tree mirrors the source tree.
         tests = root / "tests"
         for sub in ("kernel", "deploy", "pkg", "state", "desktop", "installer",
                     "tools"):
             self.assertTrue((tests / sub).is_dir(), f"tests/{sub}")
 
     def test_cli_commands_documented_in_operation_map(self):
-        """Ensure all CLI commands in cli.py COMMANDS are documented in operation-map.md."""
+        """Ensure all CLI commands in cli.py COMMANDS are documented in docs/reference/operation-map.md."""
         from laxland.cli import COMMANDS
 
-        op_map = (self.wiki_dir / "operation-map.md").read_text(encoding="utf-8")
+        op_map = (self.docs_dir / "reference" / "operation-map.md").read_text(encoding="utf-8")
         for cmd in COMMANDS:
             if cmd in ("-h", "--help"):
                 continue
             self.assertIn(
                 f"`{cmd}",
                 op_map,
-                f"CLI command '{cmd}' is implemented in cli.py but missing from operation-map.md",
+                f"CLI command '{cmd}' is implemented in cli.py but missing from docs/reference/operation-map.md",
             )
 
     # ------------------------------------------------------------------
