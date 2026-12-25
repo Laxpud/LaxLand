@@ -2,7 +2,15 @@
 Name=Laxland Icons
 Comment=Personal icon overlay inheriting Adwaita and hicolor
 Inherits=Adwaita,hicolor
-Directories=apps
+FollowsColorScheme=true
+Directories=status,apps
+
+[status]
+Size=48
+Type=Scalable
+MinSize=16
+MaxSize=512
+Context=Status
 
 [apps]
 Size=48

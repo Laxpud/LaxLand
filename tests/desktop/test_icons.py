@@ -21,7 +21,8 @@ class TestIcons(unittest.TestCase):
         self.home = self.box.home
         self.hooks = self.box.env.plugins_src / 'icons/hooks'
         self.theme = self.home / '.local/share/icons/Laxland-Icons'
-        self.svg = self.theme / 'apps/fcitx-rime.svg'
+        self.svg = self.theme / 'status/fcitx-rime.svg'
+        self.legacy_svg = self.theme / 'apps/fcitx-rime.svg'
         self.root = self.box.env.state_dir / 'icons/icons'
         self.noctalia = self.box.env.config_dir / 'noctalia'
         self.fragment = self.noctalia / 'zz-laxland-icons-rime.toml'
@@ -84,6 +85,11 @@ class TestIcons(unittest.TestCase):
         kdl.chmod(0o640)
         self.stub('xsettingsd', 'raise SystemExit("service is not started by installation")')
         self.on()
+        index_theme = (self.theme / 'index.theme').read_text()
+        self.assertIn('FollowsColorScheme=true', index_theme)
+        self.assertIn('Directories=status,apps', index_theme)
+        self.assertIn('[status]\nSize=48\nType=Scalable\nMinSize=16\nMaxSize=512\nContext=Status', index_theme)
+        self.assertEqual(self.svg.parent.name, 'status')
         aliases = [self.svg.with_name(name) for name in ('org.fcitx.Fcitx5.fcitx-rime.svg',
                    'fcitx_rime_im.svg', 'org.fcitx.Fcitx5.fcitx_rime_im.svg')]
         self.assertIn(b'#e5e1e3', self.svg.read_bytes())
@@ -211,15 +217,80 @@ class TestIcons(unittest.TestCase):
         self.off()
         self.assertIn('mine', other.read_text())
 
+    def test_stale_apps_rime_icons_cleaned_on_activate_and_commit(self):
+        self.noctalia.mkdir()
+        self.config.write_text('[theme]\nmode="dark"\n')
+        apps_dir = self.legacy_svg.parent
+        apps_dir.mkdir(parents=True)
+        self.legacy_svg.write_bytes(b'<svg/>')
+        stale_variant = apps_dir / 'fcitx-rime-symbolic.svg'
+        stale_variant.write_bytes(b'<svg/>')
+        legacy_aliases = [apps_dir / name for name in (
+            'org.fcitx.Fcitx5.fcitx-rime.svg', 'fcitx_rime_im.svg', 'org.fcitx.Fcitx5.fcitx_rime_im.svg')]
+        for alias in legacy_aliases:
+            alias.symlink_to('fcitx-rime.svg')
+
+        # 激活时应把 Rime 图标部署到 status/ 并清理 apps/ 下的残留与空目录
+        self.on()
+        self.assertTrue(self.svg.is_file())
+        self.assertFalse(apps_dir.exists())
+
+        # commit-icon 同样会清理残留的 apps/fcitx-rime*.svg 与旧别名，但保留无关文件
+        apps_dir.mkdir(parents=True)
+        self.legacy_svg.write_bytes(b'<svg/>')
+        stale_variant.write_bytes(b'<svg/>')
+        (apps_dir / 'fcitx_rime_im.svg').symlink_to('fcitx-rime.svg')
+        unrelated = apps_dir / 'custom-app.svg'
+        unrelated.write_bytes(b'<svg/>')
+        registration = self.registration()
+        rendered = Path(registration['input_path']).read_text().replace('{{ colors.on_surface.default.hex }}', '#445566')
+        Path(registration['output_path']).write_text(rendered)
+        self.invoke(*shlex.split(registration['post_hook']))
+        self.assertEqual(self.svg.read_text(), rendered)
+        self.assertFalse(self.legacy_svg.exists())
+        self.assertFalse(stale_variant.exists())
+        self.assertFalse((apps_dir / 'fcitx_rime_im.svg').exists() or (apps_dir / 'fcitx_rime_im.svg').is_symlink())
+        self.assertEqual(unrelated.read_bytes(), b'<svg/>')
+
+        # 模拟旧版收据仍在追踪 apps/fcitx-rime.svg，刷新激活应继承上次渲染内容并清理旧收据
+        unrelated.unlink()
+        migrated_svg = rendered.replace('#445566', '#778899').encode()
+        self.legacy_svg.write_bytes(migrated_svg)
+        (apps_dir / 'fcitx_rime_im.svg').symlink_to('fcitx-rime.svg')
+        for path in [self.svg, *(self.svg.with_name(a.name) for a in legacy_aliases)]:
+            path.unlink()
+        receipt_path = self.root / 'files.json'
+        receipt = json.loads(receipt_path.read_bytes())
+        for key in list(receipt['files']):
+            if '/status/' in key:
+                receipt['files'].pop(key)
+        import hashlib
+        receipt['files'][str(self.legacy_svg.relative_to(self.home))] = hashlib.sha256(migrated_svg).hexdigest()
+        receipt['files'][str((apps_dir / 'fcitx_rime_im.svg').relative_to(self.home))] = 'link:fcitx-rime.svg'
+        receipt_path.write_bytes(json.dumps(receipt).encode())
+
+        self.on(refresh=True)
+        self.assertEqual(self.svg.read_bytes(), migrated_svg)
+        self.assertFalse(apps_dir.exists())
+        updated_receipt = json.loads(receipt_path.read_bytes())['files']
+        self.assertFalse(any('/apps/' in key for key in updated_receipt))
+        self.off()
+
     def test_symlink_parents_are_not_output_directories(self):
         elsewhere = self.home / 'untouched'
         elsewhere.mkdir()
+        elsewhere_apps = self.home / 'untouched-apps'
+        elsewhere_apps.mkdir()
+        (elsewhere_apps / 'fcitx-rime.svg').write_bytes(b'untouched')
         self.theme.mkdir(parents=True)
-        (self.theme / 'apps').symlink_to(elsewhere)
+        (self.theme / 'status').symlink_to(elsewhere)
+        (self.theme / 'apps').symlink_to(elsewhere_apps)
         self.niri.symlink_to(elsewhere)
         self.on()
         self.off()
         self.assertEqual(list(elsewhere.iterdir()), [])
+        self.assertEqual((elsewhere_apps / 'fcitx-rime.svg').read_bytes(), b'untouched')
+        self.assertTrue((self.theme / 'status').is_symlink())
         self.assertTrue((self.theme / 'apps').is_symlink())
         self.assertTrue(self.niri.is_symlink())
 

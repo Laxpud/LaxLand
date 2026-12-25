@@ -18,7 +18,8 @@ import niri
 
 HOOKS = Path(__file__).resolve().parent
 THEME = Path.home() / '.local/share/icons/Laxland-Icons'
-SVG = THEME / 'apps/fcitx-rime.svg'
+SVG = THEME / 'status/fcitx-rime.svg'
+LEGACY_SVG = THEME / 'apps/fcitx-rime.svg'
 TEMPLATE = THEME / 'templates/fcitx-rime.svg'
 ALIASES = ('org.fcitx.Fcitx5.fcitx-rime.svg', 'fcitx_rime_im.svg', 'org.fcitx.Fcitx5.fcitx_rime_im.svg')
 CACHE = THEME / 'icon-theme.cache'
@@ -30,6 +31,25 @@ NAME = 'icons_rime_icon'
 def matches(state, path):
     value = state.files.get(str(path.relative_to(Path.home())))
     return value is not None and value == identity(path)
+
+
+def cleanup_legacy_apps(state):
+    """清理旧版位于 apps/ 下的 Rime 图标与别名，避免图标查找命中旧文件。"""
+    apps_dir = LEGACY_SVG.parent
+    for path in [LEGACY_SVG.with_name(name) for name in ALIASES] + [LEGACY_SVG]:
+        state.withdraw(path)
+    if apps_dir.resolve() != apps_dir or not apps_dir.is_dir():
+        return
+    # 同时清理未被当前收据登记的残留 fcitx-rime*.svg 与指向旧图标的别名软链
+    for path in apps_dir.glob('fcitx-rime*.svg'):
+        if path.is_symlink() or path.is_file():
+            path.unlink(missing_ok=True)
+    for name in ALIASES:
+        alias = apps_dir / name
+        if alias.is_symlink() and os.readlink(alias) == LEGACY_SVG.name:
+            alias.unlink(missing_ok=True)
+    with suppress(OSError):
+        apps_dir.rmdir()
 
 
 def aliases_and_cache(state):
@@ -147,9 +167,14 @@ def activate():
         if not state.data.get('enabled'):
             state.data['generation'] = secrets.token_hex(16)
         state.data['enabled'] = True
+        # 从旧版 apps/ 迁移到 status/ 时，若旧文件与收据一致则继承上次渲染结果，避免离线刷新回退默认色
+        initial = None
+        if not matches(state, SVG) and matches(state, LEGACY_SVG) and regular(LEGACY_SVG):
+            initial = LEGACY_SVG.read_bytes()
+        cleanup_legacy_apps(state)
         # Refresh must not repaint the last successful palette with the offline color.
         if not matches(state, SVG):
-            fallback = (HOOKS.parent / 'templates/fcitx-rime.svg').read_bytes().replace(b'{{ colors.on_surface.default.hex }}', b'#e5e1e3')
+            fallback = initial if initial is not None else (HOOKS.parent / 'templates/fcitx-rime.svg').read_bytes().replace(b'{{ colors.on_surface.default.hex }}', b'#e5e1e3')
             state.put(SVG, fallback)
         if matches(state, SVG):
             aliases_and_cache(state)
@@ -175,6 +200,7 @@ def commit(generation):
         if b'{{' in data or ET.fromstring(data).tag != '{http://www.w3.org/2000/svg}svg':
             raise ValueError('Noctalia did not produce a rendered SVG')
         if state.put(SVG, data):
+            cleanup_legacy_apps(state)
             aliases_and_cache(state)
 
 
@@ -196,7 +222,9 @@ def deactivate():
         clash_verge.remove(state)
         for path in [SVG.with_name(name) for name in ALIASES] + [SVG, CACHE]:
             state.withdraw(path)
-        for path in (SVG.parent, THEME):
+        for path in [LEGACY_SVG.with_name(name) for name in ALIASES] + [LEGACY_SVG]:
+            state.withdraw(path)
+        for path in (SVG.parent, LEGACY_SVG.parent, THEME):
             if path.resolve() == path:
                 with suppress(OSError):
                     path.rmdir()
