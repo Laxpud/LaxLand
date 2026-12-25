@@ -145,6 +145,7 @@ class TestNautilusMpvManifests(unittest.TestCase):
     def test_python_sources_compile_and_hooks_executable(self):
         py_files = [
             PLUGINS / "nautilus" / "laxland_open_terminal.py",
+            PLUGINS / "nautilus" / "laxland_copy_path.py",
             PLUGINS / "nautilus" / "hooks" / "activate",
             PLUGINS / "nautilus" / "hooks" / "deactivate",
             PLUGINS / "nautilus" / "hooks" / "mime_state.py",
@@ -444,6 +445,324 @@ class TestNautilusOpenTerminalExtension(unittest.TestCase):
             self.assertEqual(ext.get_file_items([regular_file]), [])
 
 
+class TestNautilusCopyPathExtension(unittest.TestCase):
+    def setUp(self):
+        self.mod = _load_module(
+            "laxland_copy_path_under_test",
+            PLUGINS / "nautilus" / "laxland_copy_path.py",
+        )
+
+    def test_clipboard_command_resolution_order(self):
+        bins = {
+            "wl-copy": "/usr/bin/wl-copy",
+            "xclip": "/usr/bin/xclip",
+            "xsel": "/usr/bin/xsel",
+        }
+        which = lambda cmd: bins.get(cmd)
+
+        self.assertEqual(
+            self.mod.resolve_clipboard_commands(env={"WAYLAND_DISPLAY": "wayland-1"}, which=which),
+            [
+                ["/usr/bin/wl-copy"],
+                ["/usr/bin/xclip", "-selection", "clipboard"],
+                ["/usr/bin/xsel", "--clipboard", "--input"],
+            ],
+        )
+        self.assertEqual(
+            self.mod.resolve_clipboard_commands(
+                env={"DISPLAY": ":0", "WAYLAND_DISPLAY": "wayland-1"}, which=which
+            ),
+            [
+                ["/usr/bin/wl-copy"],
+                ["/usr/bin/xclip", "-selection", "clipboard"],
+                ["/usr/bin/xsel", "--clipboard", "--input"],
+            ],
+        )
+        self.assertEqual(
+            self.mod.resolve_clipboard_commands(env={"DISPLAY": ":0"}, which=which),
+            [
+                ["/usr/bin/xclip", "-selection", "clipboard"],
+                ["/usr/bin/xsel", "--clipboard", "--input"],
+                ["/usr/bin/wl-copy"],
+            ],
+        )
+        self.assertEqual(
+            self.mod.resolve_clipboard_commands(env={}, which=lambda _cmd: None),
+            [],
+        )
+
+    def test_copy_text_and_paths_with_fallbacks(self):
+        calls = []
+
+        class _FakeProc:
+            def __init__(self, argv, *, returncode=0, raise_timeout=False):
+                self.argv = argv
+                self.returncode = returncode
+                self.raise_timeout = raise_timeout
+                self.payload = None
+                self.killed = False
+
+            def communicate(self, data=None, timeout=None):
+                if self.raise_timeout:
+                    self.raise_timeout = False
+                    raise subprocess.TimeoutExpired(self.argv, timeout)
+                if data is not None:
+                    self.payload = data
+                return (b"", b"")
+
+            def kill(self):
+                self.killed = True
+
+        # Exact argv, DEVNULL, start_new_session, UTF-8 payload, no trailing newline.
+        def ok_popen(argv, **kwargs):
+            proc = _FakeProc(argv, returncode=0)
+            calls.append((argv, kwargs, proc))
+            return proc
+
+        gtk_called = []
+        self.assertFalse(
+            self.mod.copy_text_to_clipboard("", which=lambda _c: "/usr/bin/wl-copy", popen=ok_popen)
+        )
+        self.assertFalse(
+            self.mod.copy_paths([], which=lambda _c: "/usr/bin/wl-copy", popen=ok_popen)
+        )
+        self.assertTrue(
+            self.mod.copy_paths(
+                ["/tmp/中文文件.txt"],
+                env={"WAYLAND_DISPLAY": "wayland-1"},
+                which=lambda c: "/usr/bin/wl-copy" if c == "wl-copy" else None,
+                popen=ok_popen,
+                gtk_fallback=lambda t: gtk_called.append(t) or True,
+            )
+        )
+        self.assertEqual(len(calls), 1)
+        argv, kwargs, proc = calls[0]
+        self.assertEqual(argv, ["/usr/bin/wl-copy"])
+        self.assertEqual(kwargs["stdin"], subprocess.PIPE)
+        self.assertEqual(kwargs["stdout"], subprocess.DEVNULL)
+        self.assertEqual(kwargs["stderr"], subprocess.DEVNULL)
+        self.assertTrue(kwargs["start_new_session"])
+        self.assertEqual(proc.payload, "/tmp/中文文件.txt".encode("utf-8"))
+        self.assertEqual(gtk_called, [])
+
+        # Multi-selection joins with '\n' without trailing newline.
+        calls.clear()
+        self.assertTrue(
+            self.mod.copy_paths(
+                ["/tmp/a", "/tmp/b"],
+                env={"WAYLAND_DISPLAY": "wayland-1"},
+                which=lambda c: "/usr/bin/wl-copy" if c == "wl-copy" else None,
+                popen=ok_popen,
+                gtk_fallback=lambda _t: False,
+            )
+        )
+        self.assertEqual(calls[0][2].payload, b"/tmp/a\n/tmp/b")
+
+        # Falls back across non-zero exit, OSError, and TimeoutExpired to working CLI tool.
+        bins = {
+            "wl-copy": "/usr/bin/wl-copy",
+            "xclip": "/usr/bin/xclip",
+            "xsel": "/usr/bin/xsel",
+        }
+        attempts = []
+
+        def flaky_popen(argv, **kwargs):
+            attempts.append(argv[0])
+            if argv[0] == "/usr/bin/wl-copy":
+                return _FakeProc(argv, returncode=1)
+            if argv[0] == "/usr/bin/xclip":
+                raise OSError("exec failed")
+            return _FakeProc(argv, returncode=0)
+
+        self.assertTrue(
+            self.mod.copy_text_to_clipboard(
+                "/tmp/item",
+                env={"WAYLAND_DISPLAY": "wayland-1"},
+                which=lambda c: bins.get(c),
+                popen=flaky_popen,
+                gtk_fallback=lambda _t: False,
+            )
+        )
+        self.assertEqual(attempts, ["/usr/bin/wl-copy", "/usr/bin/xclip", "/usr/bin/xsel"])
+
+        # Timeout kills child and falls back to GTK when all CLI tools fail.
+        timed_out_procs = []
+
+        def timeout_popen(argv, **kwargs):
+            proc = _FakeProc(argv, returncode=1, raise_timeout=True)
+            timed_out_procs.append(proc)
+            return proc
+
+        self.assertTrue(
+            self.mod.copy_text_to_clipboard(
+                "/tmp/fallback",
+                env={"WAYLAND_DISPLAY": "wayland-1"},
+                which=lambda c: "/usr/bin/wl-copy" if c == "wl-copy" else None,
+                popen=timeout_popen,
+                gtk_fallback=lambda t: gtk_called.append(t) or True,
+            )
+        )
+        self.assertTrue(timed_out_procs[0].killed)
+        self.assertEqual(gtk_called, ["/tmp/fallback"])
+
+    def test_menu_label_and_path_extraction(self):
+        self.assertEqual(
+            self.mod.menu_label(1, env={"LANG": "zh_CN.UTF-8"}),
+            ("复制路径", "复制绝对路径"),
+        )
+        self.assertEqual(
+            self.mod.menu_label(3, env={"LANG": "zh_CN.UTF-8"}),
+            ("复制路径", "复制 3 项的绝对路径"),
+        )
+        self.assertEqual(
+            self.mod.menu_label(1, is_background=True, env={"LANG": "zh_CN.UTF-8"}),
+            ("复制当前目录路径", "复制当前目录的绝对路径"),
+        )
+        self.assertEqual(
+            self.mod.menu_label(1, env={"LANG": "en_US.UTF-8"}),
+            ("Copy Path", "Copy absolute path"),
+        )
+        self.assertEqual(
+            self.mod.menu_label(2, env={"LANG": "en_US.UTF-8"}),
+            ("Copy Paths", "Copy absolute paths of 2 items"),
+        )
+        self.assertEqual(
+            self.mod.menu_label(1, is_background=True, env={"LANG": "en_US.UTF-8"}),
+            ("Copy Directory Path", "Copy the absolute path of this directory"),
+        )
+
+        class _Loc:
+            def __init__(self, path):
+                self._path = path
+
+            def get_path(self):
+                return self._path
+
+        class _Info:
+            def __init__(self, scheme, path, uri=""):
+                self._scheme = scheme
+                self._path = path
+                self._uri = uri
+
+            def get_uri_scheme(self):
+                return self._scheme
+
+            def get_location(self):
+                return _Loc(self._path) if self._path is not None else None
+
+            def get_uri(self):
+                return self._uri
+
+        infos = [
+            _Info("file", "/tmp/plain-file.txt"),
+            _Info("file", "/tmp/some-dir"),
+            _Info("file", None, "file:///tmp/%E4%B8%AD%E6%96%87%20file.md"),
+            _Info("sftp", "/remote/path"),
+            _Info("trash", None, "trash:///deleted"),
+            _Info("file", None, ""),
+        ]
+        self.assertEqual(
+            self.mod.paths_from_file_infos(infos),
+            ["/tmp/plain-file.txt", "/tmp/some-dir", "/tmp/中文 file.md"],
+        )
+        self.assertIsNone(self.mod.path_from_file_info(None))
+
+    def test_nautilus_4_and_3_menu_provider_signatures(self):
+        import types
+
+        class _FakeMenuItem:
+            def __init__(self, *, name, label, tip, icon):
+                self.name = name
+                self.label = label
+                self.tip = tip
+                self.icon = icon
+                self.callbacks = []
+
+            def connect(self, signal, fn, *args):
+                self.callbacks.append((signal, fn, args))
+
+        class _GObjectBase:
+            pass
+
+        class _MenuProviderBase:
+            pass
+
+        fake_gobject = types.SimpleNamespace(GObject=_GObjectBase)
+        fake_nautilus = types.SimpleNamespace(MenuProvider=_MenuProviderBase, MenuItem=_FakeMenuItem)
+        fake_repo = types.ModuleType("gi.repository")
+        fake_repo.GObject = fake_gobject
+        fake_repo.Nautilus = fake_nautilus
+        fake_gi = types.ModuleType("gi")
+        fake_gi.require_version = lambda _ns, _ver: None
+        fake_gi.repository = fake_repo
+
+        with patch.dict(sys.modules, {"gi": fake_gi, "gi.repository": fake_repo}):
+            mod = _load_module(
+                "laxland_copy_path_with_fake_gi",
+                PLUGINS / "nautilus" / "laxland_copy_path.py",
+            )
+
+        ext = mod.LaxlandCopyPathExtension()
+
+        class _Loc:
+            def __init__(self, path):
+                self._path = path
+
+            def get_path(self):
+                return self._path
+
+        class _Info:
+            def __init__(self, path, scheme="file"):
+                self._path = path
+                self._scheme = scheme
+
+            def get_uri_scheme(self):
+                return self._scheme
+
+            def get_location(self):
+                return _Loc(self._path)
+
+            def get_uri(self):
+                return f"{self._scheme}://{self._path}"
+
+        f1 = _Info("/tmp/alpha.txt")
+        f2 = _Info("/tmp/beta")
+        remote = _Info("/remote/file", scheme="sftp")
+
+        # Nautilus 4 API: single arg (files,) and (current_folder,)
+        items_v4 = ext.get_file_items([f1, f2])
+        bg_v4 = ext.get_background_items(f2)
+        self.assertEqual(len(items_v4), 1)
+        self.assertEqual(items_v4[0].name, "LaxlandCopyPath::copy_paths")
+        self.assertEqual(items_v4[0].icon, "edit-copy")
+        self.assertEqual(len(bg_v4), 1)
+        self.assertEqual(bg_v4[0].name, "LaxlandCopyPath::copy_background")
+        self.assertEqual(bg_v4[0].icon, "edit-copy")
+
+        # Nautilus 3 API: two args (window, files) and (window, current_folder)
+        items_v3 = ext.get_file_items(None, [f1])
+        bg_v3 = ext.get_background_items(None, f2)
+        self.assertEqual(len(items_v3), 1)
+        self.assertEqual(len(bg_v3), 1)
+
+        # Activation triggers copy_paths with exact paths.
+        with patch.object(mod, "copy_paths", return_value=True) as mock_copy:
+            signal, fn, args = items_v4[0].callbacks[0]
+            self.assertEqual(signal, "activate")
+            fn(items_v4[0], *args)
+            mock_copy.assert_called_once_with(["/tmp/alpha.txt", "/tmp/beta"])
+
+        with patch.object(mod, "copy_paths", return_value=True) as mock_copy:
+            signal, fn, args = bg_v4[0].callbacks[0]
+            self.assertEqual(signal, "activate")
+            fn(bg_v4[0], *args)
+            mock_copy.assert_called_once_with(["/tmp/beta"])
+
+        # Non-local items yield no menu entry.
+        self.assertEqual(ext.get_file_items([remote]), [])
+        self.assertEqual(ext.get_background_items(remote), [])
+
+
 class TestNautilusMpvLifecycleAndMime(unittest.TestCase):
     def test_nautilus_deploy_preserves_other_extensions_and_cleanly_removes(self):
         with TempEnv() as ctx, redirect_stdout(StringIO()), patch(
@@ -458,8 +777,11 @@ class TestNautilusMpvLifecycleAndMime(unittest.TestCase):
             self.assertTrue(all(s.ok for s in steps), steps)
 
             installed = ext_dir / "laxland_open_terminal.py"
+            installed_copy = ext_dir / "laxland_copy_path.py"
             self.assertTrue(installed.is_file())
             self.assertFalse(installed.is_symlink())
+            self.assertTrue(installed_copy.is_file())
+            self.assertFalse(installed_copy.is_symlink())
             self.assertTrue(other_ext.is_file())
 
             mimeapps = ctx.env.config_dir / "niri-mimeapps.list"
@@ -473,6 +795,7 @@ class TestNautilusMpvLifecycleAndMime(unittest.TestCase):
             off_steps = plugin_off("nautilus")
             self.assertTrue(all(s.ok for s in off_steps), off_steps)
             self.assertFalse(installed.exists())
+            self.assertFalse(installed_copy.exists())
             self.assertTrue(other_ext.is_file())
             self.assertFalse(mimeapps.exists())
             self.assertFalse((ctx.env.state_dir / "mime" / "nautilus.json").exists())

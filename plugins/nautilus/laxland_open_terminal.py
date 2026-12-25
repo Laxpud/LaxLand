@@ -153,7 +153,7 @@ def directory_from_file_info(file_info) -> str | None:
 try:
     import gi
 
-    for _version in ("4.0", "3.0"):
+    for _version in ("4.1", "4.0", "3.0"):
         try:
             gi.require_version("Nautilus", _version)
             break
