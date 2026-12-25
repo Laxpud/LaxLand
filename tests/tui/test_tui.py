@@ -92,6 +92,39 @@ class TestRuntimeGuard(unittest.TestCase):
                 fake["textual.theme"].BUILTIN_THEMES.clear()
                 self.assertIn("theme", runtime_problem())
 
+    def test_ensure_textual_bootstraps_distro_system_schemes(self):
+        import sysconfig
+        from laxland.tui import ensure_textual
+
+        with TempEnv() as env:
+            local_lib = env.home / "usr-local-lib"
+            rpm_purelib = env.home / "usr-lib"
+            rpm_platlib = env.home / "usr-lib64"
+            for d in (local_lib, rpm_purelib, rpm_platlib):
+                d.mkdir()
+            (rpm_purelib / "textual.py").write_text("SENTINEL = 'from-rpm-prefix'\n", encoding="utf-8")
+
+            schemes = {
+                "posix_prefix": {"purelib": str(local_lib), "platlib": str(local_lib)},
+                "rpm_prefix": {"purelib": str(rpm_purelib), "platlib": str(rpm_platlib)},
+            }
+            saved_path = list(sys.path)
+            saved_textual = sys.modules.pop("textual", None)
+            try:
+                sys.path[:] = [p for p in sys.path if "site-packages" not in p and "dist-packages" not in p]
+                with patch.object(sysconfig, "get_scheme_names", return_value=tuple(schemes)), \
+                     patch.object(sysconfig, "get_default_scheme", return_value="posix_prefix"), \
+                     patch.object(sysconfig, "get_paths", side_effect=lambda s="posix_prefix": schemes[s]):
+                    ensure_textual()
+                self.assertIn(str(rpm_purelib), sys.path)
+                self.assertIn(str(rpm_platlib), sys.path)
+                self.assertEqual(sys.modules["textual"].SENTINEL, "from-rpm-prefix")
+            finally:
+                sys.path[:] = saved_path
+                sys.modules.pop("textual", None)
+                if saved_textual is not None:
+                    sys.modules["textual"] = saved_textual
+
     def test_incompatible_runtime_hands_off_before_locking(self):
         from laxland.tui.__main__ import _main
 

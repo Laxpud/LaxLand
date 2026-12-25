@@ -34,7 +34,6 @@ from laxland.tui.flows.forms import (
 from laxland.tui.flows.install import (
     _build_preflight_context,
     _confirm_preflight,
-    _ensure_laxland_shell_deps_tui,
     _express_selection,
     _preflight_selection,
     _run_install_with_plan,

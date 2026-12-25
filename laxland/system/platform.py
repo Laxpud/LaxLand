@@ -421,6 +421,18 @@ def supply_blocked(missing: list[str]) -> bool:
     return any(name.startswith(("manual: ", "unsupported: ")) for name in missing)
 
 
+def textual_package(platform: str | None = None) -> tuple[str, str]:
+    """Return (package_name, manual_install_command) for the optional Textual TUI."""
+    platform = platform or current_platform()
+    if platform == "fedora":
+        return "python3-textual", f"sudo {dnf_command()} install python3-textual"
+    if platform == "ubuntu":
+        return "python3-textual", "sudo apt install python3-textual"
+    if platform == "arch":
+        return "python-textual", "sudo pacman -S python-textual"
+    return "python-textual", "textual"
+
+
 def core_requirements(platform: str | None = None) -> PackageRequirements:
     platform = platform or current_platform()
     if platform == "arch":

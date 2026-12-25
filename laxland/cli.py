@@ -1156,17 +1156,19 @@ def main() -> None:
 
 
 def _launch_tui() -> int:
-    """T2 M3 handoff: bare `laxland` IS the Textual panel. python-textual is a
+    """T2 M3 handoff: bare `laxland` IS the Textual panel. Textual is a
     soft dependency — when missing, ask once and install it through the pkg
     machinery, then enter the panel in place; a decline or failed install
     falls back to the line-mode verbs (the old full-screen menus stay retired)."""
+    from laxland.system.platform import textual_package
     from laxland.tui import ensure_textual
 
     try:
         ensure_textual()
     except ImportError:
-        if not _bootstrap_textual(ensure_textual):
-            print(msg("tui_textual_fallback"))
+        pkg_name, install_cmd = textual_package()
+        if not _bootstrap_textual(ensure_textual, pkg_name):
+            print(msg("tui_textual_fallback", pkg_name, install_cmd))
             print_help()
             return 1
     from laxland.tui import main as tui_main
@@ -1174,22 +1176,22 @@ def _launch_tui() -> int:
     return tui_main()
 
 
-def _bootstrap_textual(ensure_textual) -> bool:
-    """One-shot offer to install python-textual; True only once it imports."""
+def _bootstrap_textual(ensure_textual, pkg_name: str) -> bool:
+    """One-shot offer to install Textual; True only once it imports."""
     from laxland.system.ask import prompt_confirm
 
-    if not prompt_confirm("tui_textual_install_prompt", "y"):
+    if not prompt_confirm("tui_textual_install_prompt", "y", args=(pkg_name,)):
         return False
     from laxland.system.pkg import install
 
-    print(msg("tui_textual_installing"))
-    if not install(["python-textual"]):
-        print(msg("tui_textual_install_failed"))
+    print(msg("tui_textual_installing", pkg_name))
+    if not install([pkg_name]):
+        print(msg("tui_textual_install_failed", pkg_name))
         return False
     try:
         ensure_textual()
     except ImportError:
-        print(msg("tui_textual_install_failed"))
+        print(msg("tui_textual_install_failed", pkg_name))
         return False
     return True
 

@@ -9,25 +9,33 @@ def ensure_textual() -> None:
     """Make `import textual` work, raising ImportError when it is missing.
 
     The launcher runs `python3 -I -S`: -S skips site initialization, so
-    pacman's python-textual is invisible on sys.path even when installed.
-    Bootstrap the purelib path first (stdlib sysconfig works without the
-    site module); the second import raises the real ImportError for callers
-    that want to render guidance from it.
+    system-packaged Textual is invisible on sys.path even when installed.
+    Bootstrap purelib/platlib paths from the default and distro system schemes
+    first (stdlib sysconfig works without the site module, covering Arch's
+    `posix_prefix`, Fedora's `rpm_prefix`, and Debian/Ubuntu's `deb_system`);
+    the second import raises the real ImportError for callers that want to
+    render guidance from it.
     """
     try:
         import textual  # noqa: F401
         return
     except ImportError:
         pass
+    import os
     import sys
     import sysconfig
 
-    purelib = sysconfig.get_paths().get("purelib")
-    if purelib and purelib not in sys.path:
-        import os
-
-        if os.path.isdir(purelib):
-            sys.path.append(purelib)
+    available = set(sysconfig.get_scheme_names())
+    schemes = []
+    for scheme in (sysconfig.get_default_scheme(), "rpm_prefix", "deb_system", "posix_prefix"):
+        if scheme in available and scheme not in schemes:
+            schemes.append(scheme)
+    for scheme in schemes:
+        paths = sysconfig.get_paths(scheme)
+        for key in ("purelib", "platlib"):
+            directory = paths.get(key)
+            if directory and directory not in sys.path and os.path.isdir(directory):
+                sys.path.append(directory)
     import textual  # noqa: F401
 
 

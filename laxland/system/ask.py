@@ -68,8 +68,10 @@ class LineBackend:
             return
         cls._hinted = True
         from laxland.system.i18n import msg
+        from laxland.system.platform import textual_package
 
-        print(msg("tui_textual_fallback"))
+        pkg_name, install_cmd = textual_package()
+        print(msg("tui_textual_fallback", pkg_name, install_cmd))
 
     def interactive(self) -> bool:
         try:

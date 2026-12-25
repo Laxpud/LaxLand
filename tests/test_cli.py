@@ -104,19 +104,21 @@ class TestTuiHandoff(unittest.TestCase):
         self.assertEqual(code, 7)
 
     def test_missing_textual_offers_install_then_launches(self):
-        with patch("laxland.tui.ensure_textual",
+        with patch("laxland.system.platform.current_platform", return_value="arch"), \
+             patch("laxland.tui.ensure_textual",
                    side_effect=[ImportError("No module named 'textual'"), None]), \
              patch("laxland.tui.main", return_value=7) as tui, \
              patch("laxland.system.ask.prompt_confirm", return_value=True) as ask, \
              patch("laxland.system.pkg.install", return_value=True) as inst:
             code, out, _ = self._run_main()
-        ask.assert_called_once_with("tui_textual_install_prompt", "y")
+        ask.assert_called_once_with("tui_textual_install_prompt", "y", args=("python-textual",))
         inst.assert_called_once_with(["python-textual"])
         tui.assert_called_once_with()
         self.assertEqual(code, 7)
 
     def test_declined_install_falls_back_to_cli_with_guidance(self):
-        with patch("laxland.tui.ensure_textual",
+        with patch("laxland.system.platform.current_platform", return_value="arch"), \
+             patch("laxland.tui.ensure_textual",
                    side_effect=ImportError("No module named 'textual'")), \
              patch("laxland.tui.main") as tui, \
              patch("laxland.system.ask.prompt_confirm", return_value=False), \
@@ -129,7 +131,8 @@ class TestTuiHandoff(unittest.TestCase):
         self.assertIn("Usage", out)
 
     def test_failed_install_falls_back_to_cli_with_guidance(self):
-        with patch("laxland.tui.ensure_textual",
+        with patch("laxland.system.platform.current_platform", return_value="arch"), \
+             patch("laxland.tui.ensure_textual",
                    side_effect=ImportError("No module named 'textual'")), \
              patch("laxland.tui.main") as tui, \
              patch("laxland.system.ask.prompt_confirm", return_value=True), \
@@ -140,6 +143,28 @@ class TestTuiHandoff(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("Failed to install python-textual", out)
         self.assertIn("Usage", out)
+
+    def test_fedora_and_ubuntu_missing_textual_use_platform_package_and_guidance(self):
+        cases = (
+            ("fedora", "python3-textual", "sudo dnf install python3-textual"),
+            ("ubuntu", "python3-textual", "sudo apt install python3-textual"),
+        )
+        for distro, expected_pkg, expected_cmd in cases:
+            with self.subTest(distro=distro), \
+                 patch("laxland.system.platform.current_platform", return_value=distro), \
+                 patch("laxland.system.platform.dnf_command", return_value="dnf"), \
+                 patch("laxland.tui.ensure_textual",
+                       side_effect=ImportError("No module named 'textual'")), \
+                 patch("laxland.tui.main") as tui, \
+                 patch("laxland.system.ask.prompt_confirm", return_value=True) as ask, \
+                 patch("laxland.system.pkg.install", return_value=False) as inst:
+                code, out, _ = self._run_main()
+            ask.assert_called_once_with("tui_textual_install_prompt", "y", args=(expected_pkg,))
+            inst.assert_called_once_with([expected_pkg])
+            tui.assert_not_called()
+            self.assertEqual(code, 1)
+            self.assertIn(f"Failed to install {expected_pkg}", out)
+            self.assertIn(expected_cmd, out)
 
 
 class TestUpdateForcePath(unittest.TestCase):
