@@ -7,6 +7,11 @@
 
 ### Fedora 44+ 实机全链路验收（[distro-compatibility](docs/tech/distro-compatibility.md)）
 - 红线：拒绝 EOL / Rawhide / 不可变系统；第三方源仅走交互式预检，禁止静默改源
+- [x] 修复 Fedora 实机 TUI 启动与缺包引导两项缺陷：`ensure_textual()` 在 `python3 -I -S` 下补齐 `rpm_prefix` 路径、缺包安装与提示按平台映射 `python3-textual`（详情见 [distro-compatibility](docs/tech/distro-compatibility.md)）
+- [ ] 修复启用 `pam_fprintd` 指纹认证时 TUI `ensure_sudo()` 超时误报失败的问题，并清理 `fcitx5-rime` 描述中的 Arch / AUR 硬编码（见 [distro-compatibility](docs/tech/distro-compatibility.md)）
+- [ ] 复核 Terra 45 已有包并推进适配：验收 `umbriel 1.1.0` 与 `mangowm 0.19.21` 配置兼容性，按结果解除 `supported = false` 或更新原因（见 [distro-compatibility](docs/tech/distro-compatibility.md)）
+- [ ] 修复 TUI 失败态与默认源问题：启用被 `unsupported` 阻断时不再误显绿勾 `✓`、支持 `reason` 双语提示，并移除 404 的默认 `laxland-plugins` 仓（见 [distro-compatibility](docs/tech/distro-compatibility.md)）
+- [ ] 跟进 Fedora 实机字体与体检细节：评估纳入 `rsms-inter-fonts` 解决 Noctalia 字体回退，并评估 `laxland doctor` 探测历史 Niri 竞争服务（如 DMS 残留）（见 [distro-compatibility](docs/tech/distro-compatibility.md)）
 - [ ] 在 Fedora 44+ 实机按新 README 完成 `laxland` 安装、RPM Fusion + Terra 交互预检与插件 `on/off` Vault 撤回演练
 - [ ] 验证 Fedora Niri + Noctalia V5 图形登录会话、深浅主题同步与 `laxland doctor` 体检
 
@@ -23,7 +28,7 @@
 | 项 | 域 | 范围 |
 | --- | --- | --- |
 | Fedora Greeter 适配 | 发行版 | 验证 Terra `noctalia-greeter`、`_greetd`/`greetd` 用户、SELinux `restorecon` 与 `0750` polkit 回滚钩子 |
-| Umbriel 跨发行版跟进 | 合成器 | 跟踪 Ubuntu / Fedora 官方或社区源可用性后再解除 `supported = false` |
+| Umbriel 跨发行版跟进 | 合成器 | 跟踪 Ubuntu 官方或社区源可用性后再解除 Ubuntu 侧 `supported = false`（Fedora Terra `1.1.0` 已纳入上方实机验收） |
 | 硬件与多屏实机测试 | 全局 | 核验双屏缩放、高刷 VRR 与多 GPU 环境下的默认中立表现 |
 | Arch 打包同步 | 打包 | 视对外发布需要决定是否同步更新独立 `laxland-git` AUR 配方（[packaging/README.md](packaging/README.md)） |
 

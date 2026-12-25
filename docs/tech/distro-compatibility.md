@@ -10,8 +10,8 @@
 | --- | --- | --- | --- |
 | **核心依赖** (`core_requirements`) | 官方 APT 15 项 + 手动 `JetBrainsMono Nerd Font` | 官方 RPM 14 项 + 手动 `starship`、`JetBrainsMono Nerd Font` | Fedora `ffmpeg-free` 可由已装 RPM Fusion `ffmpeg` 满足；`mpvpaper` 属可选视频壁纸能力，不进核心 |
 | `niri` | 需预配 APT 源（`niri`） | 官方 RPM（`niri`） | 蓝图要求 Niri `>= 26.04`；Fedora 44 须启用 `updates` 源 |
-| `umbriel` | 不支持（`supported = false`） | 不支持（`supported = false`） | Arch 原生支持（实验性）；Ubuntu / Fedora 暂缺官方稳定包 |
-| `mango` | 不支持（`supported = false`） | 不支持（`supported = false`） | Fedora 官方无包；Terra `0.19.8` 尚不支持 `dwindle_smart_resize` |
+| `umbriel` | 不支持（`supported = false`） | 不支持（`supported = false`） | Arch 原生支持（实验性）；Ubuntu 暂缺官方稳定包，Fedora Terra 45 已有 `1.1.0` 待适配验收 |
+| `mango` | 不支持（`supported = false`） | 不支持（`supported = false`） | Fedora 官方无包；此前按 Terra `0.19.8` 缺 `dwindle_smart_resize` 禁用，Terra 45 已升至 `0.19.21` 待复核 |
 | `noctalia` | 需预配源（`noctalia`）+ 官方 APT 5 项 | 官方 RPM 5 项（或 Terra `noctalia`） | Fedora 44 须启用 `updates` 源获取 Noctalia V5；Ubuntu 额外拆分 `python3-gi-cairo` |
 | `theme` | 手动探测（`adw-gtk3`） | 官方 RPM（`adw-gtk3-theme`） | Ubuntu 探测系统或用户主题目录下的 `adw-gtk3` / `adw-gtk3-dark` |
 | `gtk-theme` | 无系统包（`packages = []`） | 无系统包（`packages = []`） | GTK3/GTK4 Material You 配色模板，经 Noctalia drop-in 钩子自治 |
@@ -63,7 +63,13 @@
 - **官方源与 `updates` 门槛**：F44 须启用 `updates` 源才能获取 `niri >= 26.04`（F44 release 为 `25.11`）与 `noctalia` V5（`DependencyProbe` 与 `doctor` 通过 `niri --version` 与 `niri validate` 复核）；`cliphist`、`adw-gtk3-theme` 与 `xdg-desktop-portal-wlr` 均在 F44+ 官方源中。
 - **关键实测坑点**：
   1. **`matugen` 版本兼容**：F44/45 官方 RPM 为 `3.1.0`，不支持 `--source-color-index` 与 `.default.color` 输出结构；`DependencyProbe.missing()` 探测 `matugen --source-color-index 0 image --help` 并在失败时提示不兼容；第三方 Terra 的 `matugen 4.2.0` 已验证兼容。
-  2. **`python3-textual` 实测可用**：F44（`4.0.0`）与 F45（`8.1.1`）官方包均支持 LaxLand Textual TUI 契约，解包实测全部无头 TUI 测试通过。
-  3. **`mango` / `umbriel` / `greeter`（`supported = false`）**：Terra `mangowm 0.19.8` 尚不支持 `dwindle_smart_resize`；`umbriel` 暂缺稳定 RPM；`greeter` 尚未完成 Fedora 专属 `greetd` / SELinux `restorecon` / `0750` polkit 钩子验收。
-  4. **手动与推荐来源**：`starship`、`zed`、`mpvpaper`（可选视频壁纸）与 `JetBrainsMono Nerd Font` 均不在官方源，可按需通过 Terra 或手动方式提供；`rime-ice` 为纯手动数据资源。
+  2. **`python3-textual` 路径与跨发行版引导**：F44（`4.0.0`）与 F45（`8.1.1`）官方包均满足 LaxLand Textual TUI 契约；因 Fedora 在 `python3 -I -S` 下默认 scheme 指向 `/usr/local`，`laxland/tui/__init__.py` 中的 `ensure_textual()` 同时加载默认 scheme 与 `rpm_prefix` / `deb_system` / `posix_prefix` 的 `purelib` / `platlib`，缺包安装与回退提示由 `laxland/system/platform.py` 中的 `textual_package()` 按发行版映射（Fedora / Ubuntu 使用 `python3-textual` 与 `dnf` / `apt`）。
+  3. **`umbriel` / `mango` / `greeter`（当前 `supported = false`）**：Terra 45 现已提供 `umbriel 1.1.0` 与 `xdg-desktop-portal-umbriel 1.1.0`（待补 `plugins/umbriel/manifest.toml` 与 `laxland/system/platform.py` 的 Terra 映射并验收配置兼容）；Terra 45 的 `mangowm` 已升至 `0.19.21`（旧禁用依据为 `0.19.8` 不支持 `dwindle_smart_resize`，待复核新版）；Terra 45 已有 `noctalia-greeter 1.7.3`，但因尚未完成 Fedora 专属 `greetd` / SELinux `restorecon` / `0750` polkit 钩子验收仍保持禁用。
+  4. **`pam_fprintd` 指纹认证导致 TUI 密码框必败（待修）**：Fedora 笔记本在 `/etc/pam.d/system-auth` 启用 `pam_fprintd.so` 时，`laxland/tui/backend.py` 的 `_verify_sudo_password()` 执行 `sudo -S -p "" -v`（`capture_output=True`、`timeout=15`）会先阻塞等待指纹扫描约 30 秒且吞掉提示，15 秒超时后误报密码验证失败；临时绕过为启动前先在终端执行 `sudo -v`，待改由 `ensure_sudo()` 在指纹 PAM 场景下挂起 TUI 走原生交互 `sudo -v`。
+  5. **跨发行版插件文案残留 Arch 措辞（待修）**：`plugins/fcitx5-rime/manifest.toml` 的 `description` 写死「含 AUR 包 / uses AUR」，在 Fedora / Ubuntu 面板中展示不准确，待改为平台中立描述。
+  6. **TUI 失败态提示与 404 默认社区源（待修）**：在 TUI 中启用被 `supported = false` 阻断的插件（如 `greeter`、`mango`）时，步骤失败但顶部标题仍误显绿勾 `✓`，且 `plugins/*/manifest.toml` 的 `reason` 与 `unsupported:` 前缀未做中文双语化；另外 `laxland/deploy/repos.py` 仍内置不存在的默认仓 `https://github.com/Laxpud/laxland-plugins`（HTTP 404），导致仓库页始终显示「未同步 / 0 个插件」。
+  7. **缺失 `Inter` 字体影响 Noctalia 组件排版（待定）**：Fedora 45 实机中，除 `JetBrainsMono Nerd Font` 外，`Inter` 也不在默认或核心 RPM 列表中；缺失时 `fc-match` 会回退到 Noto CJK，影响 Noctalia `orbit` 与 `wallpaper_picker` 渲染。Fedora 官方源提供 `rsms-inter-fonts`，待评估纳入 Fedora 核心依赖或保留文档提示。
+  8. **`starship` 经 `mise` 安装时的同会话 `doctor` 假阴性**：当用户选择通过 `mise` 与 `~/.config/environment.d/` 提供 `starship` 且尚未注销重登桌面会话时，当前会话的 `PATH` 还未包含 `~/.local/share/mise/shims`，`laxland doctor` 会报 `PATH 中缺少 starship`，重登桌面会话后自动消失。
+  9. **旧桌面环境（如 DMS）迁移残留冲突**：在曾安装过 DMS（DankMaterialShell）的 Fedora 机器上，`~/.config/systemd/user/niri.service.wants/dms.service` 仍会随 Niri 自启并与 Noctalia 争抢桌面外壳；`laxland doctor` 暂未探测此类历史 Niri 会话竞争服务，迁移前需手动停用或清理。
+  10. **手动与推荐来源**：`starship`、`zed`、`mpvpaper`（可选视频壁纸）与 `JetBrainsMono Nerd Font` 均不在官方源，可按需通过 Terra 或手动方式提供；`rime-ice` 为纯手动数据资源。
 - **验证边界**：F44/45 包名、版本、交互预检与二进制特性已对照官方/Terra 元数据、解包 RPM 与单测核实，**实机 Fedora 图形登录会话验收待补**（见 [ROADMAP](../../ROADMAP.md)）。
