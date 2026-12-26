@@ -13,23 +13,34 @@ from laxland.state.store import get_plugin
 from tests.utils import TempEnv
 
 
-BAR = "zz-laxpud-bar.toml"
+BAR = "zz-laxbar.toml"
 
 
 class TestNoctaliaForm(unittest.TestCase):
     def test_official_form_is_one_bar_overlay(self):
         with TempEnv() as ctx:
             root = ctx.env.plugins_src / "noctalia"
-            variant = root / "__forms__" / "laxpud"
-            self.assertIn(("laxpud", "official", False), collect_forms("noctalia"))
+            variant = root / "__forms__" / "laxbar"
+            self.assertIn(("laxbar", "official", False), collect_forms("noctalia"))
             self.assertEqual([p.name for p in variant.iterdir()], [BAR])
             self.assertEqual(tomllib.loads((root / BAR).read_text()),
-                             {"bar": {"Laxpud_bar": {"enabled": False}}})
+                             {"bar": {"LaxBar": {"enabled": False}}})
             custom = tomllib.loads((variant / BAR).read_text())
             self.assertEqual(set(custom), {"bar", "widget"})
-            self.assertEqual(custom["bar"]["order"], ["Laxpud_bar"])
-            self.assertTrue(custom["bar"]["Laxpud_bar"]["enabled"])
+            self.assertEqual(custom["bar"]["order"], ["LaxBar"])
+            laxbar = custom["bar"]["LaxBar"]
+            self.assertTrue(laxbar["enabled"])
             self.assertFalse(custom["bar"]["bar"]["enabled"])
+            self.assertEqual(laxbar["start"], ["launcher", "clock", "weather"])
+            self.assertEqual(laxbar["center"], ["media", "group:g3", "group:g2", "group:quick"])
+            self.assertEqual(laxbar["end"], ["group:g1", "group:devices"])
+            groups = {g["id"]: g["members"] for g in laxbar["capsule_group"]}
+            self.assertEqual(groups["quick"], ["wallpaper", "screenshot"])
+            self.assertEqual(groups["g1"], ["notifications", "tray"])
+            self.assertEqual(groups["g2"], ["active_window", "workspaces"])
+            self.assertEqual(groups["g3"], ["control-center", "Laxpud"])
+            self.assertEqual(custom["widget"]["Laxpud"], {"type": "text", "text": "Laxpud"})
+            self.assertEqual(custom["widget"]["active_window"], {"display": "icon_only"})
 
     def test_use_preserves_unmanaged_base_without_claiming_it(self):
         with TempEnv() as ctx, redirect_stdout(StringIO()):
@@ -39,7 +50,7 @@ class TestNoctaliaForm(unittest.TestCase):
             contents = '[shell]\nfont_family = "Personal Sans"\n[brightness]\nenable_ddcutil = true\n'
             config.write_text(contents)
             before = config.stat()
-            for form in ("laxpud", "default"):
+            for form in ("laxbar", "default"):
                 self.assertEqual(COMMANDS["use"][0](["noctalia", form]), 0)
                 self.assertEqual(set(p.name for p in dest.iterdir()), {config.name, BAR})
                 self.assertEqual(config.read_text(), contents)
@@ -50,11 +61,11 @@ class TestNoctaliaForm(unittest.TestCase):
 
     def test_fresh_use_installs_inherited_base(self):
         with TempEnv() as ctx, redirect_stdout(StringIO()):
-            self.assertEqual(COMMANDS["use"][0](["noctalia", "laxpud"]), 0)
+            self.assertEqual(COMMANDS["use"][0](["noctalia", "laxbar"]), 0)
             dest = ctx.env.config_dir / "noctalia"
             self.assertTrue((dest / "noctalia-config.toml").is_file())
             self.assertTrue((dest / "tools" / "orbit-launcher.py").is_file())
-            self.assertTrue(tomllib.loads((dest / BAR).read_text())["bar"]["Laxpud_bar"]["enabled"])
+            self.assertTrue(tomllib.loads((dest / BAR).read_text())["bar"]["LaxBar"]["enabled"])
 
     def test_use_round_trip_changes_only_bar(self):
         with TempEnv() as ctx, redirect_stdout(StringIO()):
@@ -63,7 +74,7 @@ class TestNoctaliaForm(unittest.TestCase):
             dest = ctx.env.config_dir / "noctalia"
             config = dest / "noctalia-config.toml"
             gui = dest / "settings.toml"
-            gui.write_text('[bar.Laxpud_bar]\nenabled = true\n')
+            gui.write_text('[bar.LaxBar]\nenabled = true\n')
             tool = dest / "tools" / "orbit-launcher.py"
             tool.write_text(tool.read_text() + "\n# local\n")
 
@@ -73,7 +84,7 @@ class TestNoctaliaForm(unittest.TestCase):
                         for p in dest.rglob("*") if p.is_file() and p != dest / BAR}
 
             before = unchanged_files()
-            for form, src in (("laxpud", root / "__forms__" / "laxpud"), ("default", root)):
+            for form, src in (("laxbar", root / "__forms__" / "laxbar"), ("default", root)):
                 with self.subTest(form=form):
                     self.assertEqual(COMMANDS["use"][0](["noctalia", form]), 0)
                     self.assertEqual((dest / BAR).read_bytes(), (src / BAR).read_bytes())
@@ -96,7 +107,7 @@ class TestNoctaliaForm(unittest.TestCase):
                     self.assertEqual(audit_plugins("noctalia"), {"noctalia": "Synced"})
 
                 # Change GUI settings between switches, including hardware-specific values.
-                if form == "laxpud":
+                if form == "laxbar":
                     edited = config.read_text().replace('"Noto Sans CJK SC"', '"Personal Sans"')
                     edited = edited.replace('source = "wallpaper"', 'source = "static"')
                     edited = edited.replace(str(ctx.home / "Pictures" / "Wallpapers"), "/media/my-gallery")

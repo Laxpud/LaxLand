@@ -1,0 +1,4 @@
+# Hide this bar outside the laxbar form. Noctalia also recreates same-named bars
+# from GUI overrides, so simply omitting the layout wouldn't disable it.
+[bar.LaxBar]
+enabled = false

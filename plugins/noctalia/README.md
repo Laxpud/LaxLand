@@ -9,8 +9,8 @@ plugins/noctalia/
 ├── manifest.toml                  # 插件清单（Arch/Ubuntu/Fedora 依赖、chmod、hooks、forms）
 ├── noctalia-config.toml           # Noctalia V5 主配置（顶栏、hooks、user templates、mpvpaper）
 ├── zz-laxland-mpv.toml            # mpv (uosc) 动态 Material You 配色模板注册
-├── zz-laxpud-bar.toml             # 默认形态显式禁用 Laxpud_bar（防 GUI 状态复生）
-├── __forms__/laxpud/              # laxpud 形态覆写（启用自定义 zz-laxpud-bar.toml）
+├── zz-laxbar.toml                 # 默认形态显式禁用 LaxBar（防 GUI 状态复生）
+├── __forms__/laxbar/              # laxbar 形态覆写（启用自定义 zz-laxbar.toml）
 ├── hooks/
 │   ├── render-gtk                 # post_install：在守护进程运行时安全触发模板渲染并记收据
 │   ├── remove-gtk-css             # post_remove：仅清理本插件签收的 gtk.css
@@ -55,9 +55,9 @@ plugins/noctalia/
 ## 常用操作
 
 ```bash
-# 启用插件或切换 laxpud 形态
+# 启用插件或切换 laxbar 形态
 laxland on noctalia
-laxland use noctalia laxpud
+laxland use noctalia laxbar
 
 # 手动切换 / 同步系统深浅主题
 laxland theme toggle

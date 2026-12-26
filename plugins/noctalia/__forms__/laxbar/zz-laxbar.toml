@@ -1,12 +1,12 @@
-# Laxpud bar: swaps only the bar and its widget settings, keeping the active font and theme.
+# LaxBar: swaps only the bar and its widget settings, keeping the active font and theme.
 # Monitor margins, pinned tray items, and extra plugins belong in personal config, not this form.
 [bar]
-order = ["Laxpud_bar"]
+order = ["LaxBar"]
 
 [bar.bar]
 enabled = false
 
-[bar.Laxpud_bar]
+[bar.LaxBar]
 enabled = true
 position = "top"
 reserve_space = true
@@ -23,20 +23,20 @@ widget_spacing = 8
 font_weight = 700
 capsule_thickness = 0.67
 color = "on_surface"
-# Clock and weather on the left; label, workspaces, and quick actions centered; system status on the right.
-start = ["clock", "weather"]
-center = ["group:g2", "group:quick"]
+# Launcher, clock, and weather on the left; media, control center, workspaces, and quick actions centered; system status on the right.
+start = ["launcher", "clock", "weather"]
+center = ["media", "group:g3", "group:g2", "group:quick"]
 end = ["group:g1", "group:devices"]
 
-[[bar.Laxpud_bar.capsule_group]]
+[[bar.LaxBar.capsule_group]]
 id = "quick"
-members = ["launcher", "wallpaper", "screenshot"]
+members = ["wallpaper", "screenshot"]
 fill = "surface_container"
 padding = 8.0
 radius = 12.0
 widget_spacing = 5
 
-[[bar.Laxpud_bar.capsule_group]]
+[[bar.LaxBar.capsule_group]]
 id = "devices"
 members = ["volume", "bluetooth", "network", "battery"]
 fill = "surface_container"
@@ -44,21 +44,30 @@ padding = 8.0
 radius = 12.0
 widget_spacing = 5
 
-[[bar.Laxpud_bar.capsule_group]]
+[[bar.LaxBar.capsule_group]]
 id = "g1"
 members = ["notifications", "tray"]
 fill = "surface_container"
 padding = 6.0
 
-[[bar.Laxpud_bar.capsule_group]]
+[[bar.LaxBar.capsule_group]]
 id = "g2"
-members = ["Laxpud", "workspaces"]
+members = ["active_window", "workspaces"]
+fill = "surface_container"
+padding = 6.0
+
+[[bar.LaxBar.capsule_group]]
+id = "g3"
+members = ["control-center", "Laxpud"]
 fill = "surface_container"
 padding = 6.0
 
 [widget.Laxpud]
 type = "text"
 text = "Laxpud"
+
+[widget.active_window]
+display = "icon_only"
 
 [widget.clock]
 font_scale = 0.98

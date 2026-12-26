@@ -10,8 +10,8 @@ post_install = "render-gtk"
 post_remove = "remove-gtk-css"
 
 [forms]
-# The laxpud form overrides the bar and inherits the base configuration and tools.
-allow = ["laxpud"]
+# The laxbar form overrides the bar and inherits the base configuration and tools.
+allow = ["laxbar"]
 
 [platforms.ubuntu]
 packages = ["noctalia", "python3-gi", "gir1.2-gtklayershell-0.1", "wl-clipboard", "python3-cairo", "python3-gi-cairo"]
